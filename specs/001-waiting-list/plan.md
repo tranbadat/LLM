@@ -1,0 +1,275 @@
+# Implementation Plan: Quản lý linh hoạt danh sách chờ (Waiting List)
+
+**Branch**: `001-waiting-list` (thư mục tính năng; không tạo nhánh git) | **Date**: 2026-11-25 | **Spec**: [spec.md](./spec.md)
+
+**Input**: Feature specification from `/specs/001-waiting-list/spec.md`
+
+**Người thực hiện**: Trần Bá Đạt - MSSV 20252129M - Cá nhân - IT5433, Day 2 (WB-2)
+
+**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+
+**Đầu vào của lệnh** (bước 8 của hướng dẫn): ngăn xếp cố định theo constitution (Node 20, Express 4,
+PostgreSQL 16, SQL thuần, frontend thuần, không thêm dependency runtime); đánh giá ba phương án A, B, C
+cho Offer Engine; chọn B; thiết kế `AppointmentOffer` là thực thể độc lập, gọi Engine sau commit và ngoài
+giao dịch, không giữ trạng thái trong bộ nhớ, chỉ gọi xuống repository, thông báo qua `GET /api/my-offers`;
+sinh `data-model.md`, `contracts/` (chỉ endpoint mới), `quickstart.md`. Cộng với quyết định D-24 của Human.
+
+## Summary
+
+Khi một slot trở về `available` do hủy lịch hẹn đang hoạt động hoặc do nhân viên mở lại, MedBook tự chọn
+mục chờ phù hợp nhất (BR-03, BR-04), tạo một đề xuất có hạn phản hồi 15 phút (BR-05, BR-06, BR-16), bệnh
+nhân xem đề xuất trong ứng dụng và chấp nhận hoặc từ chối (BR-07, BR-08, BR-11); đề xuất quá hạn được một
+sweeper chuyển `expired` và chuyển cho người kế tiếp (BR-09). Luồng đặt trực tiếp hiện có không đổi; ai
+giữ slot trước thắng (BR-10).
+
+Cách tiếp cận kỹ thuật (Human D-24, phân tích ở [research.md](./research.md) R-01): **Offer Engine
+in-process**, cơ sở dữ liệu là nguồn sự thật, **sweeper `setInterval`**. Thêm hai bảng
+(`waiting_list_entries`, `appointment_offers`), sáu endpoint mới, một module Engine, một sweeper; chỉ sửa
+phần nội bộ của hai service hiện có để gọi Engine sau commit. Không đổi hợp đồng 16 endpoint, không thêm
+dependency.
+
+## Phân tách nguồn quyết định
+
+| Loại | Nội dung |
+| --- | --- |
+| **Human quyết định** | D-24: phương án B và các ràng buộc thiết kế đi kèm; D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37 (Clarifications của spec, năm phiên; D-32, D-33 từ rà soát bảo mật và độ tin cậy Activity 2); danh mục BR-01 đến BR-16. D-34 quyết định việc sweeper và thao tác chấp nhận, từ chối chuyển đề xuất sang `superseded` khi slot đã bị giữ |
+| **AI đề xuất** (chờ Human checkpoint) | Ma trận trade-off; thứ tự kiểm tra trong giao dịch chấp nhận và cách gỡ mục chờ thực hiện D-26, D-27, D-29 (R-13); vị trí `src/engine/` (R-02); chờ Engine đồng bộ sau commit (R-03); đưa nhánh mở lại slot vào giao dịch (R-04); thuật toán khóa khi chọn ứng viên (R-05); cách tính múi giờ (R-06); chu kỳ quét 30 giây và thứ tự các bước quét (R-07); biến `OFFER_SWEEP_INTERVAL_SECONDS` (R-08); helper lỗi an toàn (R-09); đường dẫn, mã lỗi của endpoint mới (`contracts/`); tên cột, chỉ mục (`data-model.md`) |
+| **Cần xác nhận** | Không còn. OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33) |
+
+## Technical Context
+
+**Language/Version**: JavaScript, Node.js 20 (CommonJS, giống code hiện có)
+
+**Primary Dependencies**: `express` ^4.19.2, `pg` ^8.12.0 (không thêm; module có sẵn của Node như `timers`
+không phải dependency)
+
+**Storage**: PostgreSQL 16, SQL thuần tham số hóa; thêm bảng `waiting_list_entries`, `appointment_offers`
+(chi tiết ở [data-model.md](./data-model.md))
+
+**Testing**: `node --test` với `node:assert`, test tích hợp qua HTTP thật và cơ sở dữ liệu thật, không
+mock; file mới `tests/waitlist.test.js`; `tests/api.test.js` (14 test) không sửa; ESLint 8 (`npm run lint`)
+
+**Target Platform**: máy chủ Linux trong container `node:20-alpine`, chạy bằng `docker compose up`
+
+**Project Type**: ứng dụng web một khối (backend Express và frontend HTML/CSS/JS thuần trong cùng repo)
+
+**Performance Goals**: không có SLA cứng (D-12); đề xuất quá hạn được xử lý trong tối đa 60 giây (chu kỳ
+quét mặc định 30 giây); thao tác hủy và mở lại chỉ thêm vài truy vấn có chỉ mục sau commit
+
+**Constraints**: không thêm dependency runtime; 16 endpoint và 14 test giữ nguyên; mọi đổi `slots.status`
+trong giao dịch có khóa dòng; múi giờ tính toán Asia/Ho_Chi_Minh (D-21) trong khi máy chủ chạy UTC;
+thông báo lỗi tiếng Việt không lộ SQL; chạy bằng một lệnh
+
+**Scale/Scope**: quy mô demo (5 bệnh nhân, 6 bác sĩ, 12 slot mẫu); thiết kế có chỉ mục để chịu được vài
+nghìn mục chờ và đề xuất trong một tiến trình; 6 user story, 32 FR, 53 tiêu chí chấp nhận
+
+## Constitution Check
+
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+
+Đối chiếu với `.specify/memory/constitution.md` v1.0.0.
+
+| Nguyên tắc | Cách kế hoạch tuân thủ | Trước thiết kế | Sau thiết kế |
+| --- | --- | :---: | :---: |
+| I. Không phá hợp đồng đang chạy | Chỉ thêm API-01 đến API-06; `cancel` và `PUT /api/slots/:id` giữ nguyên request, response, mã lỗi, thông báo; lỗi Engine bị bắt sau commit, không đổi kết quả (R-03); `tests/api.test.js` không sửa; bộ xử lý lỗi chung không sửa (R-09) | PASS | PASS |
+| II. Không thêm dependency runtime | `package.json` giữ `express`, `pg`; sweeper dùng `setInterval` có sẵn; không có broker (phương án C bị loại) | PASS | PASS |
+| III. Phân lớp, không nhảy tầng | Route mới chỉ nhận, trả HTTP; `waitingListService`, `offerService` chứa luật và giao dịch; repository mới chỉ chứa SQL; Engine ở `src/engine/` là thành phần lá, chỉ phụ thuộc repository, không `require` service hay route; service gọi Engine một chiều nên không có service gọi service và không có vòng phụ thuộc (R-02, D-24) | PASS | PASS |
+| IV. SQL thuần, tham số hóa | Mọi truy vấn mới dùng `$1, $2, ...`; múi giờ, thời hạn truyền bằng tham số; không ORM | PASS | PASS |
+| V. Đổi trạng thái đồng thời an toàn | Chấp nhận: giao dịch khóa slot, cập nhật có điều kiện; mở lại slot: đưa vào giao dịch có khóa (R-04, lấp HT-GAP-10 cho nhánh này); từ chối, hết hạn, gỡ: câu lệnh có điều kiện; chỉ mục duy nhất từng phần cho BR-02, BR-05 (slot và mục chờ) cùng chỉ mục hiện có `one_active_appointment_per_slot` | PASS | PASS |
+| VI. Mọi quy tắc có mã, nguồn, chủ | BR-01 đến BR-16 có mã, nguồn D-xx và một thành phần chịu trách nhiệm (bảng "Quy tắc và thành phần chịu trách nhiệm" bên dưới); điểm chưa quyết ghi OQ-xx | PASS | PASS |
+| VII. Tài liệu trước, code sau | Phần A chỉ sinh tài liệu; quyết định D-26 đến D-31 đã được áp vào spec, research, data model, contracts trước khi có code; D-32, D-33 (Activity 2) cũng đã được áp vào tài liệu trước khi có code | PASS | PASS |
+| VIII. Kiểm thử từ tiêu chí | Mỗi AC có mã ổn định `AC-x.y`; `tests/waitlist.test.js` ghi mã AC trong từng test; kiểm thử đồng thời cho AC-1.4, AC-2.11, AC-3.4, AC-3.5, AC-4.6, AC-4.7 (R-10) | PASS | PASS |
+| Ràng buộc kỹ thuật bổ sung | Ngăn xếp cố định; xác thực demo giữ nguyên; quyền sở hữu đề xuất kiểm ở `offerService`; lỗi tiếng Việt, 500 thành `Lỗi máy chủ` ở route mới; không seed dữ liệu mới, `resetData` chỉ thêm bảng mới vào `truncate` | PASS | PASS |
+
+**Kết quả cổng**: PASS trước Phase 0 và PASS sau Phase 1. Không có vi phạm cần biện minh (xem Complexity
+Tracking).
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/001-waiting-list/
+  plan.md              # File này (/speckit-plan)
+  research.md          # Phase 0 (/speckit-plan)
+  data-model.md        # Phase 1 (/speckit-plan)
+  quickstart.md        # Phase 1 (/speckit-plan)
+  contracts/           # Phase 1 (/speckit-plan)
+    README.md          #   quy ước chung, danh sách API-01 đến API-06, bảng lỗi mới
+    waiting-list.md    #   API-01, API-02, API-03 (nhân viên)
+    offers.md          #   API-04, API-05, API-06 (bệnh nhân)
+  checklists/
+    requirements.md    # /speckit-specify
+    offer-engine.md    # /speckit-checklist
+  tasks.md             # Phase 2 (/speckit-tasks, chưa tạo)
+```
+
+### Source Code (repository root)
+
+```text
+server.js                                   SỬA: gắn 2 router mới; trong start(): kiểm tra cấu hình (D-33) rồi startSweeper()
+.env.example                                SỬA: thêm OFFER_TTL_MINUTES, OFFER_SWEEP_INTERVAL_SECONDS
+src/
+  db/migrate.js                             SỬA: thêm 2 bảng, chỉ mục (if not exists)
+  db/seed.js                                SỬA: resetData() truncate thêm 2 bảng mới
+  engine/offerConfig.js                     MỚI: đọc và kiểm tra cấu hình, hằng số lead time, múi giờ
+  engine/offerEngine.js                     MỚI: handleSlotFreed, evaluateSlot (chọn ứng viên, tạo đề xuất)
+  engine/offerSweeper.js                    MỚI: sweepOnce, startSweeper, stopSweeper
+  repositories/waitingListRepository.js     MỚI: SQL mục chờ
+  repositories/offerRepository.js           MỚI: SQL đề xuất, truy vấn ứng viên
+  repositories/slotRepository.js            SỬA: thêm hàm nhận client cho nhánh mở lại (không đổi hàm cũ)
+  repositories/appointmentRepository.js     SỬA: thêm hàm đếm lịch hoạt động nhận client (không đổi hàm cũ)
+  services/waitingListService.js            MỚI: thêm, xem, gỡ mục chờ (BR-02, BR-14)
+  services/offerService.js                  MỚI: my-offers, accept, decline (BR-07, BR-08, BR-10, BR-14)
+  services/appointmentService.js            SỬA nội bộ: sau commit hủy gọi offerEngine.handleSlotFreed
+  services/slotService.js                   SỬA nội bộ: nhánh mở lại trong giao dịch; sau commit gọi Engine
+  routes/waitingList.routes.js              MỚI: API-01, API-02, API-03
+  routes/offers.routes.js                   MỚI: API-04, API-05, API-06
+  utils/safeError.js                        MỚI: đổi lỗi không lường trước thành 500 "Lỗi máy chủ"
+public/
+  index.html                                SỬA: khu Danh sách chờ (staff), khu Đề xuất (patient)
+  js/views/staff.js                         SỬA: biểu mẫu thêm mục chờ, bảng mục chờ, nút gỡ
+  js/views/patient.js                       SỬA: thẻ đề xuất, đếm ngược, Chấp nhận, Từ chối, polling
+  js/state.js                               SỬA: nhãn tiếng Việt cho trạng thái mục chờ, đề xuất, mức ưu tiên
+  styles.css                                SỬA: kiểu cho thẻ đề xuất
+tests/
+  api.test.js                               KHÔNG SỬA (14 test)
+  waitlist.test.js                          MỚI: test theo AC-x.y, gồm test đồng thời
+```
+
+**Structure Decision**: giữ cấu trúc một dự án hiện có (`src/` theo tầng route, service, repository;
+`public/` frontend thuần; `tests/` test tích hợp). Chỉ thêm thư mục `src/engine/` cho Offer Engine và
+sweeper, là thành phần lá dưới tầng service (research R-02).
+
+## Thiết kế thành phần
+
+| ID | Thành phần | File | Trách nhiệm | Phụ thuộc |
+| --- | --- | --- | --- | --- |
+| CMP-01 | Offer Engine | `src/engine/offerEngine.js` | `handleSlotFreed({ slotId, reason })` với `reason` thuộc `appointment_cancelled`, `slot_reopened`, `offer_declined`, `offer_expired`, `entry_removed` (D-29), lý do khác bị bỏ qua (BR-13); `evaluateSlot(slotId)` chọn ứng viên và tạo đề xuất trong một giao dịch (R-05): khóa slot, vòng lặp ứng viên (khóa bệnh nhân, khóa mục chờ, kiểm lại; không đạt thì xét người kế tiếp; chèn với `on conflict do nothing` trên chỉ mục mỗi mục chờ). Mọi lời gọi từ ngoài đi qua `handleSlotFreed`. Không trạng thái trong bộ nhớ | repository, `db/pool`, CMP-03 |
+| CMP-02 | Sweeper | `src/engine/offerSweeper.js` | `sweepOnce()`: trước tiên `superseded` (lý do `slot_taken`) cho đề xuất có slot không còn trống (Human D-34, không xét người kế tiếp), sau đó `expired` hàng loạt có điều kiện; hai bước là hai giao dịch ngắn riêng có `lock_timeout`; chỉ sau khi cả hai commit mới gọi `handleSlotFreed` lý do `offer_expired` cho slot vừa hết hạn; `startSweeper()`, `stopSweeper()` (R-07) | CMP-01, `offerRepository` |
+| CMP-03 | Cấu hình đề xuất | `src/engine/offerConfig.js` | TTL: số nguyên 1 đến 29, mặc định 15, sai thì ném lỗi để `start()` dừng khởi động (D-01, D-33); chu kỳ quét 5 đến 60 giây, mặc định 30 (AI đề xuất, cùng cách kiểm tra); lead time 30 phút (D-10); múi giờ (D-21) | `process.env` |
+| CMP-04 | Repository mục chờ | `src/repositories/waitingListRepository.js` | Thêm, liệt kê kèm đề xuất `pending` và tên, số điện thoại bệnh nhân (D-36), khóa dòng mục chờ, gỡ có điều kiện, chuyển `fulfilled` có điều kiện (nhận `client`, trả số dòng) | `db/pool` |
+| CMP-05 | Repository đề xuất | `src/repositories/offerRepository.js` | Truy vấn ứng viên (BR-03, BR-04, BR-05 b), chèn đề xuất, cập nhật trạng thái có điều kiện, liệt kê theo bệnh nhân, hết hạn hàng loạt | `db/pool` |
+| CMP-06 | Service danh sách chờ | `src/services/waitingListService.js` | Kiểm tra đầu vào (FR-003), đổi lỗi chỉ mục duy nhất thành 409 (BR-02); gỡ mục chờ theo thứ tự khóa toàn cục (khóa slot của đề xuất, khóa bệnh nhân, đổi đề xuất `pending` sang `superseded` lý do `entry_removed`, rồi đổi mục `removed`), sau commit gọi CMP-01 (FR-029, D-29, D-35); không có chức năng sửa mục chờ (D-30) | CMP-04, CMP-05, `doctorRepository` (đọc), CMP-01 |
+| CMP-07 | Service đề xuất | `src/services/offerService.js` | `listMyOffers` (kèm `supersededReason`, D-35), `acceptOffer` (giao dịch BR-07, BR-10: khóa slot, bệnh nhân, đọc lại đề xuất `for update`, kiểm số dòng), `declineOffer` (BR-08: kiểm trước, khóa slot, đọc lại đề xuất, sau commit gọi CMP-01); kiểm quyền sở hữu với `patientId` do route truyền vào (BR-14) | CMP-05, CMP-04, `slotRepository`, `appointmentRepository`, CMP-01 |
+| CMP-08 | Route danh sách chờ | `src/routes/waitingList.routes.js` | API-01 đến API-03, `requireRole('staff')` | CMP-06 |
+| CMP-09 | Route đề xuất | `src/routes/offers.routes.js` | API-04 đến API-06, `requireRole('patient')` | CMP-07 |
+| CMP-10 | Giao diện nhân viên | `public/js/views/staff.js` | Biểu mẫu thêm, bảng mục chờ kèm tên và số điện thoại bệnh nhân (D-36), đề xuất `pending`, nút gỡ | API-01 đến API-03 |
+| CMP-11 | Giao diện bệnh nhân | `public/js/views/patient.js` | Thẻ đề xuất, đếm ngược theo `remainingSeconds`, Chấp nhận, Từ chối, polling 30 giây; đề xuất `superseded` hiển thị thông báo theo nguyên nhân (D-35) | API-04 đến API-06 |
+
+Thành phần hiện có bị sửa: HT-CMP-01 `server.js`, HT-CMP-03 `migrate.js`, HT-CMP-04 `seed.js`, HT-CMP-13
+`slotService.js`, HT-CMP-14 `appointmentService.js`, HT-CMP-17 `slotRepository.js`, HT-CMP-18
+`appointmentRepository.js`, HT-CMP-19, 21, 25, 26 (giao diện). Hàm cũ của repository giữ nguyên chữ ký.
+
+## Quy tắc và thành phần chịu trách nhiệm (Nguyên tắc VI)
+
+| BR | Thành phần chịu trách nhiệm duy nhất | Lớp phòng thủ ở cơ sở dữ liệu |
+| --- | --- | --- |
+| BR-01 Kích hoạt | CMP-01 (`handleSlotFreed`, điểm gọi ở HT-CMP-13, HT-CMP-14) | - |
+| BR-02 Vào danh sách chờ | CMP-06 | `one_active_entry_per_patient_specialty` |
+| BR-03 Lọc ứng viên | CMP-01 (truy vấn ở CMP-05) | - |
+| BR-04 Thứ tự chọn | CMP-01 (truy vấn ở CMP-05) | - |
+| BR-05 Tính duy nhất của `pending` | CMP-01 | `one_pending_offer_per_slot`, `one_pending_offer_per_entry` |
+| BR-06 Hạn phản hồi | CMP-01 (đặt `expires_at`), CMP-03 (cấu hình) | CHECK `expires_at > created_at` |
+| BR-07 Chấp nhận | CMP-07 | `one_active_appointment_per_slot` (hiện có), CHECK `appointment_id` |
+| BR-08 Từ chối | CMP-07 | - |
+| BR-09 Hết hạn | CMP-02 | - |
+| BR-10 Ai giữ slot trước thắng | CMP-07 (khi chấp nhận hoặc từ chối), CMP-02 (chuyển `superseded` ở mỗi lượt quét, D-34) | `one_active_appointment_per_slot` |
+| BR-11 Thông báo trong ứng dụng | CMP-07 (`listMyOffers`), CMP-11 | - |
+| BR-12 Hết ứng viên | CMP-01 | - |
+| BR-13 Không kích hoạt slot mới, seed | CMP-01 (chỉ nhận lý do hợp lệ) | - |
+| BR-14 Quyền sở hữu, riêng tư | CMP-07 (đề xuất), CMP-06 và `requireRole` (danh sách chờ) | - |
+| BR-15 Không đề xuất khi giữ `pending` trùng giờ | CMP-01 | - |
+| BR-16 Lead time | CMP-01 | - |
+
+## Luồng xử lý chính
+
+**F-W1 Hủy lịch kích hoạt đề xuất** (BR-01): luồng F-2 hiện có chạy nguyên vẹn đến `commit`, `release` ->
+`appointmentService` gọi `offerEngine.handleSlotFreed({ slotId, reason: 'appointment_cancelled' })` trong
+khối bắt lỗi riêng -> Engine mở giao dịch mới, `evaluateSlot` (R-05) -> response hủy trả như cũ.
+
+**F-W2 Mở lại slot kích hoạt đề xuất** (BR-01): `slotService.updateSlot` với `status = 'available'`:
+`begin` -> khóa slot -> đếm lịch hoạt động trong giao dịch (lớn hơn 0 thì 409 như cũ) -> cập nhật ->
+`commit` -> nếu trạng thái trước là `booked` thì gọi Engine với `reason: 'slot_reopened'` (R-04). Các
+trường hợp khác của `updateSlot` (chặn giờ, đổi giờ) không gọi Engine (BR-13). Nhánh chặn giờ (đặt `booked`) cũng chạy trong giao dịch có khóa dòng như nhánh mở lại (Human D-37).
+
+**F-W3 Chấp nhận** (BR-07, BR-10; D-26, D-27; chi tiết research R-13): kiểm tra `type` bắt buộc (400 nếu
+thiếu hoặc sai) -> `begin` -> đọc đề xuất, kiểm chủ sở hữu (403), kiểm `pending` và hạn (409) -> khóa slot
+-> khóa dòng bệnh nhân -> đọc lại đề xuất `for update`: không còn `pending` thì `rollback`, 409 `Đề xuất không
+còn hiệu lực` (trước khi xét slot) -> slot không `available`: đổi đề xuất sang `superseded` (`slot_taken`),
+`commit`, trả 409 `Khung giờ không còn khả dụng` -> kiểm tra lại trùng giờ theo D-31: trùng thì `rollback`, trả
+409 `Đã có lịch hẹn khác trùng giờ`, đề xuất giữ `pending` -> cập nhật có điều kiện đề xuất sang `accepted` ->
+tạo lịch hẹn `booked` với `type` đã chọn (hàm hiện có) -> slot `booked` -> mục chờ `fulfilled` có điều kiện (0
+dòng thì `rollback`, 409 `Đề xuất không còn hiệu lực`) -> gắn `appointment_id` -> `commit` -> đọc chi tiết lịch
+hẹn sau giao dịch. Mọi câu lệnh có điều kiện kiểm số dòng đã đổi.
+
+**F-W4 Từ chối** (BR-08; D-34): `begin` -> đọc đề xuất, kiểm chủ sở hữu (403), kiểm `pending` và hạn (409)
+-> khóa slot -> đọc lại đề xuất `for update` (không còn `pending`: 409) -> slot không `available`: đổi đề xuất
+sang `superseded` (`slot_taken`), `commit`, trả 409 `Khung giờ không còn khả dụng`, không gọi Engine (D-34) -> ngược lại cập nhật có điều kiện sang `declined`, `commit` -> gọi Engine
+với `reason: 'offer_declined'` cho slot đó; lỗi Engine không đổi kết quả từ chối.
+
+**F-W5 Lượt quét** (BR-09, BR-10): bước `superseded` rồi bước `expired`, mỗi bước là một giao dịch ngắn riêng đã
+commit trước khi gọi `handleSlotFreed` lý do `offer_expired`; xem research R-07.
+
+**F-W6 Gỡ mục chờ** (BR-02; D-29, D-35): đọc đề xuất `pending` của mục (nếu có) -> `begin` -> khóa slot của đề
+xuất -> khóa dòng bệnh nhân -> đọc lại đề xuất `for update`, còn `pending` thì sang `superseded`
+(`entry_removed`) -> cập nhật có điều kiện mục chờ `active` sang `removed` (không đổi được: 404 hoặc 409) ->
+`commit` -> nếu có đề xuất bị thay thế thì gọi Engine với `reason: 'entry_removed'` cho slot đó; lỗi Engine không
+đổi kết quả gỡ. Nếu không có đề xuất mà sau khi khóa bệnh nhân lại thấy Engine vừa tạo một đề xuất cho mục thì
+`rollback` và chạy lại thủ tục một lần (R-13).
+
+```mermaid
+sequenceDiagram
+    participant P as Bệnh nhân Linh
+    participant AS as appointmentService
+    participant DB as PostgreSQL
+    participant OE as offerEngine
+    participant A as Bệnh nhân An
+    P->>AS: hủy lịch hẹn (HT-API-16)
+    AS->>DB: begin, khóa lịch hẹn, cancelled, slot available, commit
+    AS->>OE: handleSlotFreed(slotId, appointment_cancelled)
+    OE->>DB: begin, khóa slot, lead time, chọn ứng viên, khóa bệnh nhân, chèn pending, commit
+    AS-->>P: response hủy như hiện tại
+    A->>DB: polling GET /api/my-offers (qua offerService)
+    A->>DB: POST /api/offers/:id/accept (giao dịch F-W3)
+```
+
+**Thứ tự khóa toàn cục**: slot -> bệnh nhân -> đề xuất -> mục chờ; mỗi luồng mới chỉ lấy một dãy con theo đúng
+thứ tự này (R-05, R-13). Engine luôn chạy sau khi giao dịch của service gọi nó đã kết thúc nên không lồng khóa với
+F-2.
+
+## Rủi ro chính và cách giảm
+
+| Rủi ro | Mức | Cách giảm |
+| --- | :---: | --- |
+| Chấp nhận và đặt trực tiếp cùng lúc | High | Khóa dòng slot ở cả hai luồng, chỉ mục `one_active_appointment_per_slot`; test đồng thời AC-3.4 |
+| Hai lượt quét chạy chồng hoặc nhiều bản sao | Medium | Câu lệnh có điều kiện trả về dòng đã đổi; `one_pending_offer_per_slot`; cờ đang chạy; test AC-4.7 |
+| Chấp nhận đúng lúc hết hạn | Medium | Điều kiện `expires_at > now()` trong cập nhật; sweeper dùng `expires_at <= now()`; test AC-4.6 |
+| Hai Engine chọn cùng bệnh nhân cho hai slot trùng giờ | Medium | Khóa dòng bệnh nhân và kiểm tra lại (R-05); `one_pending_offer_per_entry` cho cùng mục chờ |
+| Lỗi Engine sau commit làm bỏ lỡ một lần kích hoạt | Medium (Human chấp nhận, D-32) | Ghi log mức error kèm mã slot và lý do kích hoạt; thao tác gốc vẫn thành công; slot giữ `available` nên không mất dữ liệu, không đặt trùng; nhân viên xử lý thủ công. Không có khôi phục tự động; transactional outbox là cải tiến Should Have cho phiên bản sau |
+| Thời hạn cấu hình vượt lead time 30 phút | Đã loại bỏ (D-33) | `OFFER_TTL_MINUTES` chỉ nhận số nguyên 1 đến 29; ngoài khoảng thì ứng dụng báo lỗi và không khởi động (AC-4.11) |
+| Bệnh nhân tự đặt trực tiếp một lịch trùng giờ đúng lúc đang chấp nhận đề xuất | Low | Kiểm tra lại trùng giờ trong giao dịch chấp nhận (D-27); luồng đặt cũ không có luật trùng giờ (HT-GAP-03) nên vẫn còn khe hở rất hẹp, ghi nhận là giới hạn đã biết (R-13) |
+| Lệch múi giờ UTC và giờ địa phương | Medium | Tính trong SQL với `Asia/Ho_Chi_Minh` (R-06); test AC-2.8 ở biên 30 phút |
+| Rủi ro Fairness: người đang chờ mất slot vào tay người đặt trực tiếp | Low (đã chấp nhận) | Human chấp nhận ở D-18; ghi vào Requirement Review |
+| `node --test` chạy song song trên một cơ sở dữ liệu gây bế tắc | Medium | Xử lý nguyên nhân gốc ở bước hiện thực, không làm yếu test (R-10) |
+| Seed đặt lại lịch mẫu khi khởi động (HT-GAP-01, 02) xung đột với lịch tạo từ đề xuất | Low | Không seed dữ liệu mới; ghi nhận là rủi ro hiện trạng |
+
+## Complexity Tracking
+
+> **Fill ONLY if Constitution Check has violations that must be justified**
+
+Không có vi phạm cần biện minh. Ghi chú diễn giải (không phải vi phạm): Offer Engine được service gọi sau
+commit theo D-24; Engine nằm ở `src/engine/`, không phải service và không gọi ngược lên service, nên Nguyên
+tắc III (cấm service gọi service để tránh vòng phụ thuộc) được giữ. Các phương án đơn giản hơn đã xét và
+lý do loại ở research R-02.
+
+## Trạng thái các phase
+
+- Phase 0 (research): hoàn tất, Technical Context không còn mục cần làm rõ.
+- Phase 1 (design và contracts): hoàn tất: `data-model.md`, `contracts/`, `quickstart.md`.
+- Constitution Check sau thiết kế: PASS.
+- Vòng clarify 2 (D-26 đến D-31) đã được áp vào spec, research, data model và contracts; Constitution Check
+  sau khi cập nhật: PASS.
+- Vòng clarify 3 (D-34) và 4 (D-32, D-33) đã được áp vào tài liệu; không còn câu hỏi mở; Constitution
+  Check: PASS.
+- Đã chạy `/speckit-checklist` (`checklists/offer-engine.md`); lệnh Spec-Kit kế tiếp là `/speckit-tasks`.

@@ -1,50 +1,174 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: (template chưa điền, chưa có phiên bản) -> 1.0.0
+- Lý do tăng phiên bản: lần ban hành đầu tiên. Toàn bộ placeholder của template được thay bằng
+  8 nguyên tắc I-VIII lấy từ context/boi-canh-chung/10-nguyen-tac-va-rang-buoc.md.
+- Nguyên tắc (placeholder -> tên mới):
+  - PRINCIPLE_1_NAME -> I. Không phá hợp đồng đang chạy
+  - PRINCIPLE_2_NAME -> II. Không thêm dependency runtime
+  - PRINCIPLE_3_NAME -> III. Kiến trúc phân lớp, không nhảy tầng
+  - PRINCIPLE_4_NAME -> IV. SQL thuần, tham số hóa, không ORM
+  - PRINCIPLE_5_NAME -> V. Đổi trạng thái đồng thời phải an toàn
+  - (thêm mới, template chỉ có 5 chỗ) -> VI. Không quy tắc nghiệp vụ nào thiếu mã và nguồn quyết định
+  - (thêm mới) -> VII. Tài liệu trước, code sau
+  - (thêm mới) -> VIII. Kiểm thử từ tiêu chí chấp nhận, không từ code
+- Mục thêm: SECTION_2_NAME -> Ràng buộc kỹ thuật bổ sung;
+  SECTION_3_NAME -> Quy trình phát triển và cổng chất lượng; Governance (điền nội dung).
+- Mục bỏ: không có.
+- Template phụ thuộc:
+  - .specify/templates/plan-template.md: OK, mục Constitution Check đọc constitution lúc chạy, không cần sửa.
+  - .specify/templates/spec-template.md: OK, không cần sửa.
+  - .specify/templates/tasks-template.md: OK, không cần sửa.
+  - .specify/templates/checklist-template.md: OK, không cần sửa.
+- Tham chiếu bị loại bỏ có chủ ý: các mã K-xx, NT-xx và thư mục WB-2 trong tài liệu nguồn
+  (không tồn tại trong repo này). Chỉ giữ mã HT-xx của context/boi-canh-chung/.
+- TODO hoãn lại: không có.
+-->
+# MedBook Constitution
+
+**Người soạn**: Trần Bá Đạt - MSSV 20252129M - Cá nhân - IT5433, Day 2 (WB-2)
+
+**Nguồn**: `context/boi-canh-chung/10-nguyen-tac-va-rang-buoc.md` (CTX-NT v0.1) và các mã `HT-GAP-xx`,
+`HT-API-xx`, `HT-BR-xx` của `context/boi-canh-chung/`.
+
+Tám nguyên tắc dưới đây ràng buộc MỌI đặc tả, thiết kế, task và code viết thêm cho MedBook, không
+riêng một tính năng nào. Mỗi nguyên tắc nêu quy tắc bất biến, lý do và bằng chứng trong hệ thống
+đang chạy.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Không phá hợp đồng đang chạy
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- 16 endpoint hiện có (`HT-API-01` đến `HT-API-16`: 15 endpoint dưới `/api` và `/health`) PHẢI giữ
+  nguyên request, response và mã lỗi.
+- Thay đổi chỉ được THÊM endpoint mới; KHÔNG được sửa hợp đồng của endpoint cũ.
+- 14 test tích hợp hiện có trong `tests/api.test.js` PHẢI luôn xanh. Một phần việc làm đỏ bất kỳ
+  test nào trong 14 test này bị coi là chưa xong, bất kể phần mới đã đúng đến đâu.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Lý do**: đây là bản demo dạy học, không có môi trường thử riêng; hỏng hệ thống đang chạy là hỏng
+buổi học. Nguồn: `05-api.md` (HT-API-01 đến 16), `09-truy-vet.md` §2.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Không thêm dependency runtime
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- Dependency runtime chỉ gồm `express` và `pg`.
+- Thêm bất kỳ thư viện runtime nào, kể cả để tiện, là thay đổi một quyết định kiến trúc: PHẢI được
+  ghi lại, giải thích và được Human phê duyệt bằng một bản sửa đổi constitution; KHÔNG được tự quyết
+  ở mức một task.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Lý do**: dự án cam kết chạy bằng một lệnh `docker compose up`, không có bước build, không có ma
+trận tương thích cần bảo trì. Nguồn: `01-pham-vi-va-boi-canh.md` §5.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Kiến trúc phân lớp, không nhảy tầng
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- Route chỉ nhận và trả HTTP rồi gọi service; route KHÔNG viết SQL và KHÔNG chứa luật nghiệp vụ.
+- Service chứa luật nghiệp vụ và giao dịch; service KHÔNG đụng đối tượng request/response.
+- Repository chỉ chứa SQL tham số hóa; repository KHÔNG quyết định mã HTTP và KHÔNG chứa luật
+  nghiệp vụ.
+- Service KHÔNG được gọi service khác; chỉ gọi xuống repository, để tránh vòng phụ thuộc.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Lý do**: bốn endpoint chỉ đọc hiện gọi thẳng repository từ route là một sai lệch đã biết, không
+phải mẫu để nhân rộng. Nguồn: `HT-GAP-20`, `06-thanh-phan-va-luong.md` §4.
+
+### IV. SQL thuần, tham số hóa, không ORM
+
+- Mọi câu lệnh SQL PHẢI dùng tham số (`$1, $2, ...`).
+- Nối chuỗi giá trị do người dùng cung cấp vào SQL bị từ chối ngay khi rà soát, không có ngoại lệ.
+- KHÔNG đưa ORM hay query builder vào dự án.
+
+**Lý do**: đơn giản, minh bạch cho mục đích giảng dạy, tránh lớp trừu tượng che giấu lỗi tiêm SQL.
+Nguồn: `07-phi-chuc-nang-va-cau-hinh.md` §3.
+
+### V. Đổi trạng thái đồng thời phải an toàn
+
+- Mọi thao tác đổi `slots.status` PHẢI nằm trong một giao dịch, khóa dòng (`select ... for update`)
+  trước khi đọc và ghi.
+- Mọi phép chuyển trạng thái đơn lẻ khác PHẢI dùng câu lệnh cập nhật có điều kiện (chỉ đổi khi đúng
+  trạng thái nguồn, trả về dòng đã đổi), KHÔNG đọc rồi mới ghi.
+- Ràng buộc nghiệp vụ sống còn PHẢI có một chỉ mục duy nhất ở cơ sở dữ liệu làm lớp phòng thủ cuối,
+  không chỉ dựa vào kiểm tra ở tầng service.
+
+**Lý do**: thao tác sửa slot hiện tại kiểm tra rồi ghi bằng hai câu lệnh riêng, không giao dịch, để
+lại một khe hở đồng thời thật; phần việc mới không được lặp lại lỗi này. Nguồn: `HT-GAP-10`,
+`HT-BR-07`, `HT-BR-08`.
+
+### VI. Không quy tắc nghiệp vụ nào thiếu mã và nguồn quyết định
+
+- Mọi quy tắc nghiệp vụ PHẢI có một mã ổn định, một nguồn quyết định (ai, khi nào, dựa trên gì) và
+  một thành phần chịu trách nhiệm duy nhất.
+- Mã chỉ cấp một lần; quy tắc bị loại thì đánh dấu bỏ, KHÔNG xóa và KHÔNG tái sử dụng mã.
+- Khi thiếu thông tin để quyết một quy tắc, PHẢI dừng lại, gắn nhãn CẦN XÁC NHẬN (Open Question) và
+  nêu rõ: thiếu gì, vì sao quan trọng, ai nên trả lời. KHÔNG được tự đặt ra quy tắc rồi trình bày như
+  đã chốt.
+- Mọi tài liệu yêu cầu PHẢI tách rõ phần "AI đề xuất" khỏi phần "Human quyết định".
+
+**Lý do**: đây là điểm dễ tự bịa nhất khi đặc tả còn mơ hồ (ví dụ thứ tự ưu tiên chọn bệnh nhân);
+một quy tắc bịa ra mà không ai chịu trách nhiệm là quy tắc không tin được. Nguồn: `02-quy-tac-nghiep-vu.md`
+(mỗi `HT-BR` có bằng chứng), `08-khoang-trong.md` (HT-GAP-03, HT-GAP-21: luật được mô tả nhưng
+không tồn tại).
+
+### VII. Tài liệu trước, code sau
+
+- Phát hiện tài liệu yêu cầu hoặc thiết kế sai hay thiếu trong lúc viết code PHẢI dừng lại, sửa tài
+  liệu, đưa qua đúng cổng xác nhận của nó, rồi mới sửa code theo tài liệu đã sửa.
+- KHÔNG được sửa code cho "đúng ý" rồi để tài liệu lệch lại phía sau.
+
+**Lý do**: đứt gãy thông tin giữa tài liệu và code là nguyên nhân khiến việc rà soát tốn gấp đôi
+thời gian. Nguồn: `07-phi-chuc-nang-va-cau-hinh.md` §9 (tài liệu nói một đằng, code làm một nẻo).
+
+### VIII. Kiểm thử từ tiêu chí chấp nhận, không từ code
+
+- Mỗi tiêu chí chấp nhận PHẢI có ít nhất một ca kiểm thử trỏ đúng về mã của nó.
+- Ca kiểm thử được viết để chứng minh tiêu chí, KHÔNG được viết bằng cách quan sát code rồi mô tả
+  lại hành vi của code.
+- Luồng nào chạm tới ràng buộc duy nhất ở cơ sở dữ liệu PHẢI có kiểm thử đồng thời (nhiều yêu cầu
+  cùng lúc).
+
+**Lý do**: 3 trong 16 quy tắc hiện có không có kiểm thử nào bảo vệ, 9 quy tắc chỉ được bảo vệ một
+phần; "kiểm thử cũ vẫn xanh" là một bảo đảm yếu nếu phần việc mới không chủ động lấp khoảng trống.
+Nguồn: `09-truy-vet.md` §1, `HT-GAP-18`.
+
+## Ràng buộc kỹ thuật bổ sung
+
+- **Ngăn xếp cố định**: Node.js 20, Express 4, PostgreSQL 16 (SQL thuần qua `pg`), giao diện
+  HTML/CSS/JavaScript thuần (ES module, không framework, không bước build).
+- **Xác thực demo**: xác thực bằng header `X-Demo-User-Id` là yếu có chủ ý (giả mạo được) và KHÔNG
+  được thay bằng cơ chế xác thực thật trong phạm vi bài tập (`HT-GAP-12`).
+- **Quyền sở hữu dữ liệu**: mọi kiểm tra "dữ liệu này có thuộc người đang gọi không" PHẢI nằm ở tầng
+  service; KHÔNG được dựa vào vai trò hay vào header để bảo đảm an toàn.
+- **Thông báo lỗi**: PHẢI bằng tiếng Việt, ngắn, KHÔNG lộ câu lệnh SQL, tên bảng, tên ràng buộc hay
+  dấu vết kỹ thuật. Việc lỗi 500 hiện lộ nguyên văn thông báo của PostgreSQL (`HT-GAP-06`) là sai lệch
+  đã biết, KHÔNG được nhân rộng sang endpoint mới.
+- **Dữ liệu mẫu**: khởi tạo và nạp dữ liệu mẫu PHẢI chạy lại được nhiều lần không lỗi và KHÔNG BAO GIỜ
+  ghi đè dữ liệu do người dùng hoặc một phiên chạy trước tạo ra (`HT-GAP-01`, `HT-GAP-02`).
+
+## Quy trình phát triển và cổng chất lượng
+
+- **Nguồn sự thật về hệ thống đang chạy**: `context/boi-canh-chung/` (có dẫn chứng dòng code). Mọi
+  thiết kế chạm vào luồng đặt lịch, hủy lịch hoặc trạng thái slot PHẢI đọc thư mục này trước. Khi một
+  mô tả khác (ví dụ đề bài) mâu thuẫn với nó, mô tả dựa trên code thắng và mâu thuẫn PHẢI được ghi lại
+  (`HT-GAP-21`).
+- **Thứ tự Spec-Kit**: constitution -> specify -> clarify -> plan -> checklist -> tasks -> analyze ->
+  implement -> converge. Không bước nào được bỏ qua cổng xác nhận của Human ở bước trước.
+- **Định nghĩa hoàn thành** của một phần việc: không thêm dependency runtime; 14 test cũ vẫn xanh;
+  mọi quy tắc được giao có vị trí hiện thực và kiểm thử tương ứng; kiểm tra quyền sở hữu ở tầng
+  service đã có kiểm thử; mọi giả định trong lúc làm đã được Human xác nhận hoặc ghi lại thành câu
+  hỏi mở (CẦN XÁC NHẬN), không để ngầm định.
+- **Rà soát**: mỗi `plan.md` PHẢI có mục Constitution Check đối chiếu đủ tám nguyên tắc trước và
+  sau thiết kế; `/speckit-analyze` chạy trước `/speckit-implement`.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Constitution này có hiệu lực cao hơn các tài liệu tham khảo khác trong repo khi có mâu thuẫn về
+  ràng buộc bất biến nêu trên; các tài liệu khác vẫn là nguồn đúng cho chi tiết nghiệp vụ và thiết kế
+  không được nêu ở đây.
+- Vi phạm một nguyên tắc PHẢI được giải thích rõ lý do và vì sao phương án đơn giản hơn bị bỏ qua
+  (mục Complexity Tracking của `plan.md`); KHÔNG được vi phạm âm thầm.
+- **Sửa đổi**: đề xuất sửa đổi PHẢI ghi rõ nội dung, lý do, tác động lên template và tài liệu phụ
+  thuộc; PHẢI được Human phê duyệt; PHẢI cập nhật Sync Impact Report ở đầu file.
+- **Phiên bản** theo semantic versioning: MAJOR khi bỏ hoặc định nghĩa lại một nguyên tắc theo cách
+  không tương thích; MINOR khi thêm nguyên tắc hoặc mục, hoặc mở rộng đáng kể hướng dẫn; PATCH khi
+  làm rõ câu chữ, sửa lỗi chính tả, không đổi ngữ nghĩa.
+- **Tuân thủ**: mọi rà soát yêu cầu, thiết kế, task và code PHẢI kiểm tra sự tuân thủ tám nguyên tắc;
+  phát hiện vi phạm chưa được giải thích là finding mức CRITICAL.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-11-25

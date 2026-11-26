@@ -1,0 +1,69 @@
+# Contracts: Quản lý linh hoạt danh sách chờ
+
+**Feature**: `001-waiting-list` | **Date**: 2026-11-25 | **Spec**: [../spec.md](../spec.md)
+
+**Người thực hiện**: Trần Bá Đạt - MSSV 20252129M - Cá nhân - IT5433, Day 2 (WB-2)
+
+**Nguồn**: đường dẫn `GET /api/my-offers` và nguyên tắc "chỉ thêm endpoint mới" là Human quyết định (D-07,
+D-24); `type` bắt buộc khi chấp nhận (D-26), kiểm tra lại trùng giờ khi chấp nhận (D-27), xử lý đề xuất khi
+gỡ mục chờ (D-29) và việc không có endpoint sửa mục chờ (D-30) cũng là Human quyết định. Các đường dẫn, thân yêu cầu, mã lỗi và thông báo còn lại là **AI đề xuất**, theo quy ước của 16
+endpoint hiện có (`context/boi-canh-chung/05-api.md` §1), chờ Human checkpoint.
+
+## 1. Phạm vi
+
+- 16 endpoint hiện có (`HT-API-01` đến `HT-API-16`) **giữ nguyên** request, response, mã lỗi và thông báo
+  (Nguyên tắc I). Hai endpoint `POST /api/appointments/:id/cancel` và `PUT /api/slots/:id` chỉ đổi phần nội
+  bộ (gọi Offer Engine sau commit; nhánh mở lại chạy trong giao dịch), không đổi hợp đồng.
+- Tính năng **thêm** 6 endpoint, tổng số endpoint sau tính năng là 22.
+
+| ID | Method | Đường dẫn | Ai gọi được | Mã thành công | File | Story / FR |
+| --- | --- | --- | --- | :---: | --- | --- |
+| API-01 | POST | `/api/waiting-list` | staff | 201 | [waiting-list.md](./waiting-list.md) | US-01; FR-001 đến FR-004 |
+| API-02 | GET | `/api/waiting-list` | staff | 200 | [waiting-list.md](./waiting-list.md) | US-01, US-05; FR-022 |
+| API-03 | POST | `/api/waiting-list/:id/remove` | staff | 200 | [waiting-list.md](./waiting-list.md) | US-06; FR-023 (Could), FR-029 |
+| API-04 | GET | `/api/my-offers` | patient | 200 | [offers.md](./offers.md) | US-02, US-04; FR-014, FR-021, FR-032 |
+| API-05 | POST | `/api/offers/:id/accept` | patient (chủ sở hữu) | 200 | [offers.md](./offers.md) | US-03; FR-015, FR-018, FR-019, FR-026, FR-027 |
+| API-06 | POST | `/api/offers/:id/decline` | patient (chủ sở hữu) | 200 | [offers.md](./offers.md) | US-04; FR-016, FR-018, FR-032 |
+
+Offer Engine và sweeper không có endpoint (không có API kích hoạt thủ công); giao diện nội bộ của chúng
+được mô tả trong `plan.md`.
+
+## 2. Quy ước chung (kế thừa hiện trạng)
+
+- JSON hai chiều. Thành công `{ "data": ... }`; lỗi `{ "error": "<tiếng Việt>" }`.
+- Khai báo người dùng bằng header `X-Demo-User-Id`; thiếu hoặc sai trả 401 như HT-BR-02. Sai vai trò trả
+  403 `Không đủ quyền` (middleware `requireRole` hiện có).
+- Kiểm tra quyền sở hữu đề xuất nằm ở tầng service (BR-14, Constitution), không dựa vào header.
+- Tham số `:id` trên đường dẫn phải là số nguyên dương viết đầy đủ (ví dụ `"12abc"` không hợp lệ, tránh
+  HT-GAP-11); không hợp lệ thì xử lý như không tìm thấy.
+- Route không ghép `...req.body` vào tham số (tránh HT-GAP-07); chỉ đọc đúng các trường đã khai báo.
+- Lỗi không lường trước trả 500 `Lỗi máy chủ`, không lộ thông báo PostgreSQL (HT-GAP-06).
+- Lỗi của Offer Engine khi được gọi sau commit (sau hủy, mở lại, từ chối, gỡ mục chờ) không đổi response
+  của endpoint gọi nó; chỉ được ghi log mức error kèm mã slot và lý do kích hoạt (D-32).
+- `expiresAt` của mọi đề xuất bằng `createdAt` cộng `OFFER_TTL_MINUTES`, là số nguyên 1 đến 29 phút, mặc định
+  15 (D-33).
+- Thời gian: `date` dạng `YYYY-MM-DD` và `startTime`, `endTime` dạng `HH:MM` là giờ địa phương
+  Asia/Ho_Chi_Minh (D-21); `createdAt`, `expiresAt` dạng ISO 8601 UTC; `remainingSeconds` là số giây còn lại
+  tính tại máy chủ lúc đọc.
+
+## 3. Bảng thông báo lỗi mới
+
+| HTTP | Thông báo | Endpoint | Tiêu chí |
+| :---: | --- | --- | --- |
+| 400 | `Thiếu patientId` / `Thiếu specializationId` / `Thiếu priority` | API-01 | AC-1.5 |
+| 400 | `Mức ưu tiên không hợp lệ` | API-01 | AC-1.5 |
+| 400 | `Bác sĩ không thuộc chuyên khoa đã chọn` | API-01 | AC-1.6 |
+| 400 | `Trạng thái mục chờ không hợp lệ` | API-02 | - |
+| 400 | `Thiếu type` | API-05 | AC-3.11 |
+| 400 | `Hình thức khám không hợp lệ` | API-05 | AC-3.11 |
+| 403 | `Không đủ quyền` (đã có) | mọi endpoint mới | AC-1.7, AC-2.13, AC-3.7, AC-3.9 |
+| 404 | `Không tìm thấy bệnh nhân` / `Không tìm thấy chuyên khoa` / `Không tìm thấy bác sĩ` | API-01 | AC-1.6 |
+| 404 | `Không tìm thấy mục chờ` | API-03 | - |
+| 404 | `Không tìm thấy đề xuất` | API-05, API-06 | AC-3.8 |
+| 409 | `Bệnh nhân đã có mục chờ đang hoạt động ở chuyên khoa này` | API-01 | AC-1.4 |
+| 409 | `Chỉ gỡ được mục chờ đang hoạt động` | API-03 | AC-6.2 |
+| 409 | `Đề xuất không còn hiệu lực` | API-05, API-06 | AC-3.5, AC-3.8, AC-4.8, AC-4.10, AC-6.3 |
+| 409 | `Đề xuất đã hết hạn` | API-05, API-06 | AC-3.6 |
+| 409 | `Khung giờ không còn khả dụng` | API-05, API-06 (D-34) | AC-3.2, AC-3.3, AC-3.4, AC-4.9 |
+| 409 | `Đã có lịch hẹn khác trùng giờ` | API-05 | AC-3.12 |
+| 500 | `Lỗi máy chủ` | mọi endpoint mới | FR-025 |
