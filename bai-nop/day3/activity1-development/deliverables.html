@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WB-3 Activity 1 Deliverables - MedBook Waiting List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1f2328;
+    --muted: #5b6470;
+    --line: #dde1e6;
+    --panel: #f6f7f9;
+    --accent: #a12d2a;
+    --accent-soft: #fbeeee;
+    --teal: #1d5b74;
+    --teal-soft: #e8f1f5;
+    --ok: #1f7a4d;
+    --ok-soft: #e7f4ec;
+    --warn: #8a5a00;
+    --warn-soft: #fdf3dc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #2a2e35;
+    color: var(--ink);
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .92em; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+  /* Deck: one 16:9 slide visible at a time, all sizes scale with slide width (cqw) */
+  .deck { position: fixed; inset: 0; display: grid; place-items: center; }
+  .slide {
+    grid-area: 1 / 1;
+    width: min(96vw, calc((100vh - 56px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    background: #fff;
+    container-type: inline-size;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    border-radius: .6cqw;
+    box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .35);
+    margin-bottom: 40px;
+  }
+  .slide.active { display: flex; }
+
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2cqw; padding: 1.6cqw 2.4cqw 1cqw; border-bottom: .3cqw solid var(--accent); }
+  .eyebrow { font-size: .85cqw; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .06em; }
+  h1 { margin: .25cqw 0 .15cqw; font-size: 2.15cqw; line-height: 1.2; color: var(--accent); }
+  .case { font-size: 1.15cqw; color: var(--muted); }
+  .who { text-align: right; font-size: 1cqw; color: var(--muted); line-height: 1.45; white-space: nowrap; }
+  .who b { display: block; color: var(--ink); font-size: 1.2cqw; }
+  .q { flex: 0 0 auto; display: inline-grid; place-items: center; width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1.2cqw; font-weight: 700; margin-right: .8cqw; vertical-align: middle; }
+
+  .body { flex: 1; min-height: 0; padding: 1.2cqw 2.4cqw 1.2cqw; display: grid; gap: 1.2cqw; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-62 { grid-template-columns: 60fr 40fr; }
+  .cols-55 { grid-template-columns: 55fr 45fr; }
+  .col { min-height: 0; display: flex; flex-direction: column; gap: 1cqw; }
+
+  .box { border: .1cqw solid var(--line); border-radius: .7cqw; padding: .8cqw 1.1cqw; min-height: 0; display: flex; flex-direction: column; }
+  .box.hl { border: .2cqw solid var(--accent); background: var(--accent-soft); }
+  .box.teal { border: .2cqw solid var(--teal); background: var(--teal-soft); }
+  .box.ok { border: .2cqw solid var(--ok); background: var(--ok-soft); }
+  .box.warn { border: .15cqw solid var(--warn); background: var(--warn-soft); }
+  .box h2 { margin: 0 0 .7cqw; font-size: 1.45cqw; line-height: 1.25; color: var(--teal); }
+  .box.hl h2 { color: var(--accent); }
+  .box.ok h2 { color: var(--ok); }
+  .box.warn h2 { color: var(--warn); }
+  .grow { flex: 1; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 1.12cqw; line-height: 1.32; }
+  th, td { text-align: left; vertical-align: top; padding: .45cqw .55cqw; border-bottom: .1cqw solid var(--line); }
+  tr:last-child td { border-bottom: none; }
+  th { background: var(--panel); color: var(--muted); font-size: .98cqw; font-weight: 700; }
+  tr.sel td { background: var(--accent-soft); font-weight: 600; }
+  tr.sel td:first-child { color: var(--accent); }
+  td.id { font-weight: 700; white-space: nowrap; }
+
+  .tag { display: inline-block; padding: .08cqw .5cqw; border-radius: 1cqw; font-size: .9cqw; font-weight: 700; white-space: nowrap; }
+  .t-high { background: var(--accent-soft); color: var(--accent); }
+  .t-med { background: var(--warn-soft); color: var(--warn); }
+  .t-low { background: var(--ok-soft); color: var(--ok); }
+  .t-new { background: var(--ok-soft); color: var(--ok); }
+  .t-mod { background: var(--teal-soft); color: var(--teal); }
+  .t-pass { background: var(--ok); color: #fff; }
+  .t-major { background: var(--accent); color: #fff; }
+
+  ul.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7cqw; font-size: 1.22cqw; line-height: 1.4; }
+  ul.items li { display: grid; grid-template-columns: .9cqw 1fr; align-items: start; column-gap: .6cqw; }
+  ul.items li::before { content: ""; width: .6cqw; height: .6cqw; margin-top: .58cqw; border-radius: .12cqw; background: var(--teal); }
+  .box.hl ul.items li::before { background: var(--accent); }
+  .box.ok ul.items li::before { background: var(--ok); }
+  .box.warn ul.items li::before { background: var(--warn); }
+  ul.items b { font-weight: 600; }
+  .muted { color: var(--muted); }
+  .small { font-size: 1.05cqw; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqw; }
+  .kpi { border: .1cqw solid var(--line); border-radius: .7cqw; padding: .8cqw 1cqw; background: var(--panel); }
+  .kpi .v { font-size: 2.7cqw; font-weight: 700; line-height: 1.1; color: var(--accent); }
+  .kpi .v.ok { color: var(--ok); }
+  .kpi .v.teal { color: var(--teal); }
+  .kpi .l { font-size: 1.05cqw; color: var(--muted); margin-top: .2cqw; line-height: 1.3; }
+
+  .layers { display: flex; flex-direction: column; gap: .5cqw; }
+  .layer { display: grid; grid-template-columns: 9cqw 1fr; gap: .8cqw; align-items: center; border: .1cqw solid var(--line); border-left: .5cqw solid var(--teal); border-radius: .5cqw; padding: .7cqw .9cqw; font-size: 1.12cqw; line-height: 1.35; }
+  .layer .n { font-weight: 700; color: var(--teal); }
+  .layer.db { border-left-color: var(--accent); }
+  .layer.db .n { color: var(--accent); }
+  .down { text-align: center; font-size: .9cqw; color: var(--muted); line-height: 1; }
+
+  .agenda { counter-reset: ag; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.1cqw; font-size: 1.45cqw; }
+  .agenda li { counter-increment: ag; display: grid; grid-template-columns: 2.6cqw 1fr; align-items: center; column-gap: .6cqw; }
+  .agenda li::before { content: counter(ag); width: 2.3cqw; height: 2.3cqw; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1.1cqw; font-weight: 700; display: grid; place-items: center; }
+
+  .verdict { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .5cqw; padding: 1.4cqw 1cqw; border-radius: .7cqw; background: var(--ok); color: #fff; }
+  .verdict .big { font-size: 2.6cqw; font-weight: 700; line-height: 1.1; }
+  .verdict .sub { font-size: 1.2cqw; opacity: .95; line-height: 1.35; }
+  .foot { margin-top: auto; padding-top: .5cqw; font-size: 1.1cqw; line-height: 1.35; color: var(--teal); font-weight: 600; }
+
+  /* Navigation bar */
+  .nav { position: fixed; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 13px; color: #cfd4da; }
+  .nav button { font: inherit; color: #fff; background: #444b55; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  .nav button:hover { background: #59616c; }
+  .nav button:disabled { opacity: .4; cursor: default; }
+  .nav .hint { color: #9aa2ab; }
+
+  @media (max-width: 700px) {
+    body { overflow: auto; }
+    .deck { position: static; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px; }
+    .slide { display: flex; width: 100%; margin: 0; }
+    .nav { display: none; }
+  }
+
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+    body { background: #fff; overflow: visible; }
+    .deck { position: static; display: block; }
+    .slide { display: flex !important; width: 13.333in; height: 7.5in; border-radius: 0; box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+  <!-- Slide 1: Tổng quan -->
+  <section class="slide active" aria-label="Tổng quan">
+    <header class="head">
+      <div>
+        <div class="eyebrow">WB-3 - Activity 1 - AI-Assisted Development - Deliverables</div>
+        <h1>Dynamic Appointment Rescheduling &amp; Waiting List Management</h1>
+        <div class="case">MedBook - Coding task CT-01: Thêm và xem danh sách chờ (US-01)</div>
+      </div>
+      <div class="who"><b>Hình thức: Nhóm</b>Thành viên: Trần Bá Đạt - 20252129M<br>Ngày 2026-12-02</div>
+    </header>
+    <div class="body" style="grid-template-rows: auto minmax(0, 1fr);">
+      <div class="kpis">
+        <div class="kpi"><div class="v teal">10</div><div class="l">coding task phân rã từ US-01 đến US-06 (53 AC, 16 BR)</div></div>
+        <div class="kpi"><div class="v">CT-01</div><div class="l">task được chọn và hiện thực trong workshop</div></div>
+        <div class="kpi"><div class="v ok">49/49</div><div class="l">test pass (14 cũ, 18 unit, 17 API); lint sạch</div></div>
+        <div class="kpi"><div class="v ok">PASS</div><div class="l">Quality Gate: Ready for QA, 0 issue Critical</div></div>
+      </div>
+      <div class="cols-62" style="display: grid; gap: 1.2cqw; min-height: 0;">
+        <div class="col">
+          <div class="box teal">
+            <h2>Artifact của activity (đầu vào và bằng chứng)</h2>
+            <ul class="items">
+              <li><span>Tài liệu <code>.md</code> theo từng bước: <code>task-plan</code>, <code>development-context</code>, <code>coding-log</code>, <code>unit-test-report</code>, <code>review-report</code>, <code>api-specification</code>, <code>development-handoff</code>.</span></li>
+              <li><span>Đầu vào: gói đặc tả <code>doc/specs/waitlist-feature.md</code> hợp nhất từ output WB-2 (D3-02). Đầu ra: Development Package cho QA ở Activity 2.</span></li>
+            </ul>
+          </div>
+          <div class="box hl">
+            <h2>Implementation (mã nguồn)</h2>
+            <ul class="items">
+              <li><span>Chỉ hiện thực CT-01 trên nhánh <code>feature/waitlist</code>: migration, repository, service, route, test.</span></li>
+              <li><span>CT-02 đến CT-10 là backlog cho việc implement toàn bộ dự án (Spec-Kit <code>/speckit-tasks</code>, <code>/speckit-implement</code>), chưa làm trong workshop.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="box">
+          <h2>Nội dung trình bày</h2>
+          <ol class="agenda">
+            <li>Task thực hiện</li>
+            <li>Implementation Summary</li>
+            <li>Verification</li>
+            <li>Human-AI Collaboration</li>
+            <li>Quality Gate Decision</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 2: Task thực hiện -->
+  <section class="slide" aria-label="Task thực hiện">
+    <header class="head">
+      <div>
+        <div class="eyebrow">Bước 0 - Task Planning và Decomposition</div>
+        <h1><span class="q">1</span>Task thực hiện</h1>
+        <div class="case">User Story được phân rã thành những task nào và task nào được chọn?</div>
+      </div>
+      <div class="who"><b>task-plan.md</b>10 task, đủ 53 AC và 16 BR</div>
+    </header>
+    <div class="body cols-62">
+      <div class="box">
+        <table>
+          <thead><tr><th>Task</th><th>Nội dung</th><th>Story</th><th>Độ phức tạp</th><th>Phụ thuộc</th></tr></thead>
+          <tbody>
+            <tr class="sel"><td class="id">CT-01</td><td>Thêm và xem danh sách chờ (ENT-01, API-01, API-02)</td><td>US-01</td><td><span class="tag t-med">Medium</span></td><td>Không</td></tr>
+            <tr><td class="id">CT-02</td><td>Offer Engine: chọn ứng viên, tạo đề xuất, bảng ENT-02</td><td>US-02</td><td><span class="tag t-high">High</span></td><td>CT-01</td></tr>
+            <tr><td class="id">CT-03</td><td>Hook sau commit khi hủy lịch hoặc mở lại slot</td><td>US-02</td><td><span class="tag t-med">Medium</span></td><td>CT-02</td></tr>
+            <tr><td class="id">CT-04</td><td>Chấp nhận, từ chối đề xuất; xung đột và đồng thời</td><td>US-03, US-04</td><td><span class="tag t-high">High</span></td><td>CT-02</td></tr>
+            <tr><td class="id">CT-05</td><td>Sweeper xử lý đề xuất hết hạn</td><td>US-04</td><td><span class="tag t-med">Medium</span></td><td>CT-02, CT-04</td></tr>
+            <tr><td class="id">CT-06</td><td>API-04 my-offers</td><td>US-02, US-04</td><td><span class="tag t-low">Low</span></td><td>CT-02</td></tr>
+            <tr><td class="id">CT-07</td><td>API-03 gỡ mục chờ, hủy đề xuất liên quan</td><td>US-06</td><td><span class="tag t-med">Medium</span></td><td>CT-01, 02, 04</td></tr>
+            <tr><td class="id">CT-08</td><td>Theo dõi đề xuất <code>pending</code> trong API-02</td><td>US-05</td><td><span class="tag t-low">Low</span></td><td>CT-01, 02, 04</td></tr>
+            <tr><td class="id">CT-09</td><td>Giao diện tối thiểu cho nhân viên và bệnh nhân</td><td>US-01 đến 06</td><td><span class="tag t-med">Medium</span></td><td>CT-01, 04, 06, 07, 08</td></tr>
+            <tr><td class="id">CT-10</td><td>Kiểm thử tích hợp và đồng thời liên story</td><td>Toàn bộ</td><td><span class="tag t-med">Medium</span></td><td>CT-03, 05, 07, 08</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col">
+        <div class="box hl">
+          <h2>Task được chọn: CT-01 (D3-01)</h2>
+          <ul class="items">
+            <li><span><b>Must</b> và là gốc phụ thuộc của mọi story khác: không có mục chờ thì không có ứng viên để đề xuất.</span></li>
+            <li><span><b>Kiểm thử độc lập</b> được, không cần Offer Engine hoạt động.</span></li>
+            <li><span>Có đủ AC về <b>kiểm tra dữ liệu, phân quyền và đồng thời</b> (AC-1.1 đến AC-1.7).</span></li>
+            <li><span><b>Vừa thời lượng</b> workshop; CT-02 có độ phức tạp High và phụ thuộc CT-01.</span></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h2>Thứ tự triển khai</h2>
+          <div class="small mono">CT-01 -&gt; 02 -&gt; 03 -&gt; 04 -&gt; 05 -&gt; 06 -&gt; 08 -&gt; 07 -&gt; 09 -&gt; 10</div>
+          <ul class="items" style="margin-top: .6cqw;">
+            <li><span>Ánh xạ sang các đợt <code>/speckit-implement</code> của hướng dẫn: bước 18 (CT-01, 02), bước 20 (CT-03, 04), bước 21 (CT-05 đến 09), bước 22 (CT-10).</span></li>
+            <li><span>Phạm vi loại trừ khỏi CT-01: API-03, giao diện, Offer Engine (D3-03, D3-04).</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 3: Implementation Summary -->
+  <section class="slide" aria-label="Implementation Summary">
+    <header class="head">
+      <div>
+        <div class="eyebrow">Bước 1 và Bước 2 - Development Context, AI-Assisted Coding</div>
+        <h1><span class="q">2</span>Implementation Summary</h1>
+        <div class="case">Những component hoặc file chính nào được tạo mới hoặc thay đổi?</div>
+      </div>
+      <div class="who"><b>coding-log.md</b>nhánh feature/waitlist</div>
+    </header>
+    <div class="body cols-2">
+      <div class="col">
+        <div class="box">
+          <h2>Kiến trúc phân lớp hiện có được giữ nguyên</h2>
+          <div class="layers">
+            <div class="layer"><span class="n">Route</span><span><code>waitingList.routes.js</code>: <code>POST</code>, <code>GET /api/waiting-list</code>; <code>demoAuth</code> + <code>requireRole("staff")</code>; xử lý lỗi an toàn cấp router</span></div>
+            <div class="down">|</div>
+            <div class="layer"><span class="n">Service</span><span><code>waitingListService.js</code>: kiểm tra dữ liệu (FR-003), tồn tại bệnh nhân, chuyên khoa, bác sĩ; bác sĩ thuộc chuyên khoa; 23505 -&gt; 409 (BR-02)</span></div>
+            <div class="down">|</div>
+            <div class="layer"><span class="n">Repository</span><span><code>waitingListRepository.js</code>, <code>doctorRepository.js</code>: SQL tham số hóa; thứ tự BR-04 (chuyên khoa, hạng ưu tiên, thời điểm, id)</span></div>
+            <div class="down">|</div>
+            <div class="layer db"><span class="n">PostgreSQL</span><span>Bảng <code>waiting_list_entries</code>, CHECK, chỉ mục duy nhất từng phần <code>one_active_entry_per_patient_specialty</code></span></div>
+          </div>
+        </div>
+        <div class="box teal">
+          <h2>Ràng buộc đã tuân thủ (constitution)</h2>
+          <ul class="items">
+            <li><span>Không thêm dependency; 16 endpoint và 14 test hiện có giữ nguyên hành vi.</span></li>
+            <li><span>Thêm mục chờ không kích hoạt Offer Engine (D3-06); <code>pendingOffer</code> luôn <code>null</code> (D3-03).</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="box">
+        <h2>File tạo mới và thay đổi</h2>
+        <table>
+          <thead><tr><th></th><th>File</th><th>Vai trò</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag t-new">Mới</span></td><td><code>src/routes/waitingList.routes.js</code></td><td>API-01, API-02</td></tr>
+            <tr><td><span class="tag t-new">Mới</span></td><td><code>src/services/waitingListService.js</code></td><td>Business logic, kiểm tra dữ liệu</td></tr>
+            <tr><td><span class="tag t-new">Mới</span></td><td><code>src/repositories/waitingListRepository.js</code></td><td>Truy cập dữ liệu</td></tr>
+            <tr><td><span class="tag t-new">Mới</span></td><td><code>src/utils/safeError.js</code></td><td>Lỗi ngoài dự kiến -&gt; 500 <code>Lỗi máy chủ</code></td></tr>
+            <tr><td><span class="tag t-mod">Sửa</span></td><td><code>src/db/migrate.js</code>, <code>seed.js</code></td><td>Bảng mới, chỉ mục; truncate</td></tr>
+            <tr><td><span class="tag t-mod">Sửa</span></td><td><code>src/utils/validate.js</code></td><td><code>toPositiveInt</code>, <code>isBlank</code></td></tr>
+            <tr><td><span class="tag t-mod">Sửa</span></td><td><code>src/repositories/doctorRepository.js</code></td><td>Tìm chuyên khoa, bác sĩ theo id</td></tr>
+            <tr><td><span class="tag t-mod">Sửa</span></td><td><code>server.js</code>, <code>package.json</code></td><td>Đăng ký router; lệnh test tuần tự</td></tr>
+            <tr><td><span class="tag t-new">Mới</span></td><td><code>tests/run-serial.js</code></td><td>Chạy file test lần lượt (D3-11)</td></tr>
+            <tr><td><span class="tag t-new">Mới</span></td><td><code>tests/waitlist.unit.test.js</code></td><td>18 unit test, mock repository</td></tr>
+            <tr><td><span class="tag t-new">Mới</span></td><td><code>tests/waitlist.test.js</code></td><td>17 API test trên DB thật</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 4: Verification -->
+  <section class="slide" aria-label="Verification">
+    <header class="head">
+      <div>
+        <div class="eyebrow">Bước 3 và Bước 4 - Unit Testing, Code Review</div>
+        <h1><span class="q">3</span>Verification</h1>
+        <div class="case">Unit Tests và Code Review phát hiện điều gì?</div>
+      </div>
+      <div class="who"><b>unit-test-report.md</b>review-report.md</div>
+    </header>
+    <div class="body cols-55">
+      <div class="col">
+        <div class="kpis" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="kpi"><div class="v ok">49/49</div><div class="l">test pass, 3 lần liên tiếp</div></div>
+          <div class="kpi"><div class="v teal">100%</div><div class="l">dòng, nhánh, hàm của service (unit test)</div></div>
+          <div class="kpi"><div class="v ok">10/10</div><div class="l">đột biến cố ý bị test phát hiện</div></div>
+        </div>
+        <div class="box">
+          <h2>Unit Tests và API Tests</h2>
+          <ul class="items">
+            <li><span>Mỗi API test gắn mã AC; AC-1.1 đến AC-1.7 đều có test.</span></li>
+            <li><span>Test đồng thời AC-1.4: hai yêu cầu thêm cùng lúc cho đúng <b>một 201, một 409, một mục active</b>.</span></li>
+            <li><span>Unit test mock repository, kiểm hành vi (thông báo, mã lỗi), không phụ thuộc DB.</span></li>
+          </ul>
+        </div>
+        <div class="box warn">
+          <h2>Phát hiện khi chạy test</h2>
+          <ul class="items">
+            <li><span>Hai file test chạy song song cùng reset một DB gây <b>deadlock 40P01</b>; nguyên nhân gốc đọc từ log PostgreSQL (thứ tự khóa bảng ngược nhau).</span></li>
+            <li><span>Sửa bằng runner tuần tự <code>tests/run-serial.js</code>; không xóa, không làm yếu test nào.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="box">
+        <h2>Code Review: 10 issue (0 Critical, 1 Major, 9 Minor)</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Vấn đề</th><th>Quyết định</th></tr></thead>
+          <tbody>
+            <tr><td class="id"><span class="tag t-major">RV-01</span></td><td>Khi <code>demoAuth</code> lỗi (mất kết nối DB), API trả nguyên văn <code>connect ECONNREFUSED ...</code>, vi phạm FR-025</td><td><b>Sửa</b>: mọi lỗi router qua <code>safeError</code>; test viết trước, fail trên code cũ</td></tr>
+            <tr><td class="id">RV-02</td><td>Nhánh 500 chưa có test qua HTTP</td><td>Phủ bằng test của RV-01</td></tr>
+            <tr><td class="id">RV-03</td><td>Id dạng chuỗi số, <code>doctorId</code> rỗng chưa có test</td><td><b>Thêm test</b></td></tr>
+            <tr><td class="id">RV-04</td><td>Id vượt giới hạn integer gây 500 nếu bỏ kiểm tra</td><td><b>Thêm test</b></td></tr>
+            <tr><td class="id">RV-05, 06</td><td>Comment cũ; <code>plan.md</code> chưa cập nhật</td><td>Sửa; còn thiếu 1 dòng</td></tr>
+            <tr><td class="id">RV-07</td><td>Thêm mục chờ tốn 5 lượt truy vấn</td><td>Tech debt</td></tr>
+            <tr><td class="id">RV-08, 09</td><td>Endpoint cũ lộ lỗi PostgreSQL; API-02 chưa phân trang</td><td>Hoãn: đổi endpoint cũ hoặc contract</td></tr>
+            <tr><td class="id">RV-10</td><td>Đề xuất SELECT kiểm tra trùng trước khi insert</td><td>Từ chối (D3-15)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 5: Human-AI Collaboration -->
+  <section class="slide" aria-label="Human-AI Collaboration">
+    <header class="head">
+      <div>
+        <div class="eyebrow">Human-in-the-loop qua Bước 0 đến Bước 5</div>
+        <h1><span class="q">4</span>Human-AI Collaboration</h1>
+        <div class="case">AI làm tốt gì và Human phải điều chỉnh hoặc quyết định điều gì?</div>
+      </div>
+      <div class="who"><b>AI đề xuất, Human quyết định</b>D3-01..17, RD-01..10, HD5-01</div>
+    </header>
+    <div class="body cols-2">
+      <div class="box teal">
+        <h2>AI làm tốt</h2>
+        <ul class="items">
+          <li><span><b>Phân rã</b> feature thành 10 task, gán đủ 53 AC và 16 BR, chỉ ra thứ tự phụ thuộc.</span></li>
+          <li><span><b>Trích xuất Development Context</b> có <code>file:line</code>; đánh dấu 8 câu hỏi "Cần xác nhận" thay vì tự giả định.</span></li>
+          <li><span><b>Sinh code đúng convention</b> hiện có: Route -&gt; Service -&gt; Repository, SQL tham số hóa, thông báo tiếng Việt.</span></li>
+          <li><span><b>Tìm nguyên nhân gốc</b> deadlock khi chạy test từ log PostgreSQL.</span></li>
+          <li><span><b>Phát hiện mâu thuẫn</b> giữa các output WB-2 (L-01 đến L-05) và lỗ hổng rò rỉ lỗi kỹ thuật (RV-01).</span></li>
+          <li><span><b>Kiểm chứng test</b> bằng đột biến: 10/10 đột biến bị phát hiện.</span></li>
+        </ul>
+      </div>
+      <div class="box hl">
+        <h2>Human điều chỉnh và quyết định</h2>
+        <ul class="items">
+          <li><span><b>Chọn task và phạm vi</b>: CT-01, loại API-03, giao diện, Offer Engine (D3-01, D3-04).</span></li>
+          <li><span><b>Chọn đầu vào</b>: gói đặc tả WB-2 vì bản đặc tả kèm workbook không có trong tài liệu (D3-02).</span></li>
+          <li><span><b>Trả lời 8 câu hỏi mở</b> của Development Context (D3-07 đến D3-14), ví dụ id không phải số nguyên dương -&gt; 404 (D3-08).</span></li>
+          <li><span><b>Bác đề xuất của AI</b> kiểm tra trùng bằng SELECT trước khi insert: SELECT không khóa được dòng chưa tồn tại; chống trùng chỉ dựa vào chỉ mục duy nhất (D3-15).</span></li>
+          <li><span><b>Duyệt từng issue review</b>: chấp nhận, điều chỉnh, hoãn hoặc từ chối (RD-01 đến RD-10).</span></li>
+          <li><span><b>Giới hạn phạm vi sửa</b>: lỗi JSON sai định dạng có từ trước, để ngoài CT-01 (D3-17).</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 6: Quality Gate -->
+  <section class="slide" aria-label="Quality Gate Decision">
+    <header class="head">
+      <div>
+        <div class="eyebrow">Bước 5 - Development Quality Gate</div>
+        <h1><span class="q">5</span>Quality Gate Decision</h1>
+        <div class="case">Task đã sẵn sàng chuyển sang QA chưa? Vì sao?</div>
+      </div>
+      <div class="who"><b>development-handoff.md</b>HD5-01</div>
+    </header>
+    <div class="body cols-55">
+      <div class="box">
+        <h2>Sáu tiêu chí: 6/6 Đạt</h2>
+        <table>
+          <thead><tr><th>Mã</th><th>Tiêu chí</th><th>Bằng chứng</th></tr></thead>
+          <tbody>
+            <tr><td class="id">QG-1</td><td>Đúng phạm vi coding task</td><td>Chỉ API-01, API-02, ENT-01; không có API-03, UI, Offer Engine</td></tr>
+            <tr><td class="id">QG-2</td><td>BR và AC đã hiện thực</td><td>AC-1.1 đến AC-1.7 có vị trí mã và test; BR-02, BR-03 c, BR-04, BR-14</td></tr>
+            <tr><td class="id">QG-3</td><td>Unit Tests chạy và đạt</td><td>49/49 pass 3 lần, lint sạch</td></tr>
+            <tr><td class="id">QG-4</td><td>Code Review hoàn thành</td><td>10 issue có quyết định RD-01 đến RD-10</td></tr>
+            <tr><td class="id">QG-5</td><td>Không còn Critical</td><td>0 Critical; Major RV-01 đã sửa, có test hồi quy</td></tr>
+            <tr><td class="id">QG-6</td><td>Hạn chế, rủi ro đã ghi nhận</td><td>Known Issues KI-01 đến KI-14</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col">
+        <div class="verdict">
+          <div class="big">PASS - Ready for QA</div>
+          <div class="sub">Kết luận của AI; quyết định cuối cùng của Human: PASS (HD5-01)</div>
+        </div>
+        <div class="box warn grow">
+          <h2>Known Issues QA cần biết</h2>
+          <ul class="items">
+            <li><span><code>pendingOffer</code> luôn <code>null</code> cho tới CT-08 (KI-01, D3-03).</span></li>
+            <li><span>Thêm mục chờ không xét lại slot đang trống (KI-02, D3-06).</span></li>
+            <li><span><code>specializationId</code> không hợp lệ ở API-02 trả <code>[]</code> (KI-03, D3-09).</span></li>
+            <li><span>JSON sai cú pháp trả thông báo tiếng Anh, hành vi có sẵn (KI-04, D3-17).</span></li>
+            <li><span>Phần "gỡ mục chờ" của AC-1.7 chuyển sang CT-07 (KI-05).</span></li>
+          </ul>
+          <div class="foot">Bàn giao cho Activity 2: Development Package gồm 7 file (task-plan, development-context, coding-log, unit-test-report, review-report, api-specification, development-handoff).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="Điều hướng slide">
+  <button type="button" id="prev">Trước</button>
+  <span id="count">1 / 6</span>
+  <button type="button" id="next">Sau</button>
+  <span class="hint">Phím mũi tên hoặc Space để chuyển slide, F để toàn màn hình</span>
+</nav>
+
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var prev = document.getElementById("prev");
+    var next = document.getElementById("next");
+    var count = document.getElementById("count");
+    var idx = 0;
+
+    function readHash() {
+      var n = parseInt((location.hash || "").replace("#", ""), 10);
+      return isNaN(n) ? 0 : Math.min(Math.max(n - 1, 0), slides.length - 1);
+    }
+
+    function show(i) {
+      idx = Math.min(Math.max(i, 0), slides.length - 1);
+      slides.forEach(function (s, k) { s.classList.toggle("active", k === idx); });
+      count.textContent = (idx + 1) + " / " + slides.length;
+      prev.disabled = idx === 0;
+      next.disabled = idx === slides.length - 1;
+      if (history.replaceState) { history.replaceState(null, "", "#" + (idx + 1)); }
+    }
+
+    prev.addEventListener("click", function () { show(idx - 1); });
+    next.addEventListener("click", function () { show(idx + 1); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); show(idx + 1); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(idx - 1); }
+      else if (e.key === "Home") { show(0); }
+      else if (e.key === "End") { show(slides.length - 1); }
+      else if (e.key === "f" || e.key === "F") {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        else if (document.exitFullscreen) { document.exitFullscreen(); }
+      }
+    });
+    show(readHash());
+  })();
+</script>
+</body>
+</html>
