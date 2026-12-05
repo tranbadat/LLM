@@ -54,6 +54,28 @@ async function migrate() {
       on appointments(slot_id)
       where status in ('booked', 'confirmed');
 
+    -- ENT-01 Mục chờ (US-01, BR-02, BR-04). ENT-02 appointment_offers thuộc task Offer Engine.
+    create table if not exists waiting_list_entries (
+      id serial primary key,
+      patient_id integer not null references patients(id),
+      specialization_id integer not null references specializations(id),
+      doctor_id integer references doctors(id),
+      priority varchar(10) not null check (priority in ('urgent', 'high', 'normal')),
+      status varchar(20) not null default 'active' check (status in ('active', 'fulfilled', 'removed')),
+      created_at timestamptz not null default now(),
+      closed_at timestamptz,
+      constraint waiting_list_entries_closed_at_check check ((status = 'active') = (closed_at is null))
+    );
+
+    -- BR-02 (D-20): lớp phòng thủ cuối khi thêm đồng thời (AC-1.4, Nguyên tắc V).
+    create unique index if not exists one_active_entry_per_patient_specialty
+      on waiting_list_entries(patient_id, specialization_id)
+      where status = 'active';
+
+    create index if not exists waiting_list_entries_active_spec_idx
+      on waiting_list_entries(specialization_id, created_at, id)
+      where status = 'active';
+
   `);
 }
 
