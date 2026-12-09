@@ -14,7 +14,7 @@
 **Quy ước**
 
 - Mục 1 đến 10 là **AI đề xuất** (AI đóng vai Senior Full-Stack Software Engineer review mã). Mục 5 ghi **Human
-  decision** do AI đề xuất cho từng issue theo quy tắc quyết định bên dưới, chờ nhóm xác nhận. Mục 11 là
+  decision** do AI đề xuất cho từng issue theo quy tắc quyết định bên dưới; nhóm đã xác nhận ngày 2026-12-09. Mục 11 là
   **Human checkpoint**. Điểm chưa có căn cứ trong tài liệu đầu vào được ghi **Cần xác nhận**.
 - Mã mới của tài liệu này: `RV-xx` (issue review), `RD-xx` (Human decision cho issue cùng số), `M-06` đến `M-10`
   (kiểm tra đột biến, nối tiếp M-01 đến M-05 của `unit-test-report.md`), `I-15` đến `I-17` (test API bổ sung, nối
@@ -109,7 +109,7 @@ và 14 test cũ; (5) khả năng của test trong việc phát hiện lỗi th�
 | Tiêu chí | Kết luận | Bằng chứng chính |
 | --- | --- | --- |
 | Functional correctness | Đạt sau khi sửa RV-01 | AC-1.1 đến AC-1.7 (phần thuộc CT-01) và hợp đồng API-01, API-02 khớp mã và test (mục 3.2) |
-| Business Rule compliance | Đạt | BR-02: kiểm tra đầu vào `waitingListService.js:23-38` và chỉ mục `migrate.js:71-73`; BR-03 c: `waitingListService.js:54-58`; BR-04: `created_at default now()` (`migrate.js:65`) và `order by` (`waitingListRepository.js:27`); BR-14: `waitingList.routes.js:10`, `:26` và `waitingListService.js:15-19`; BR-01, BR-13: không gọi Engine (I-14) |
+| Business Rule compliance | Đạt | BR-02: kiểm tra đầu vào `waitingListService.js:23-38` và chỉ mục `migrate.js:71-73`; BR-03 c: `waitingListService.js:54-58`; BR-04: `created_at default now()` (`migrate.js:65`) và `order by` (`waitingListRepository.js:31`); BR-14: `waitingList.routes.js:10`, `:26` và `waitingListService.js:15-19`; BR-01, BR-13: không gọi Engine (I-14) |
 | Tính nhất quán giữa các thành phần | Đạt | Route -> service -> repository; thông báo lỗi trùng nguyên văn hợp đồng; mẫu `entrySelect(where)` giống `slotSelect`, `appointmentSelect` hiện có; sau RV-01, route theo đúng khuôn `catch -> next(error)` của ADR-006 |
 | Maintainability, readability | Đạt, có 2 điểm Minor | Hàm ngắn, hằng có tên, chú thích dẫn mã BR, FR, D; RV-05 (chú thích lỗi thời), RV-07 (số lượt truy vấn) |
 | Reliability, error handling | Đạt sau khi sửa RV-01 | `23505` chỉ đổi thành 409 khi đúng tên chỉ mục `one_active_entry_per_patient_specialty` (`waitingListService.js:61-63`, `:78-84`); lỗi khác đi qua `toSafeError` thành 500 an toàn, lỗi gốc giữ ở `cause` và được ghi log |
@@ -120,7 +120,7 @@ và 14 test cũ; (5) khả năng của test trong việc phát hiện lỗi th�
 
 | Mục | Mã hiện thực | Test | Kết luận review |
 | --- | --- | --- | --- |
-| AC-1.1 | `waitingListService.js:66-85`; `waitingListRepository.js:7-29`, `:52-60`; `waitingList.routes.js:10-23` | I-01 (`waitlist.test.js:87`); U-09, U-14 | Đạt: 201, đủ 12 trường của đối tượng Mục chờ (`data-model.md:172`), `createdAt` ISO 8601 UTC do máy chủ ghi; `GET` trả đúng mục |
+| AC-1.1 | `waitingListService.js:66-85`; `waitingListRepository.js:11-33`, `:52-60`; `waitingList.routes.js:10-23` | I-01 (`waitlist.test.js:87`); U-09, U-14 | Đạt: 201, đủ 12 trường của đối tượng Mục chờ (`data-model.md:172`), `createdAt` ISO 8601 UTC do máy chủ ghi; `GET` trả đúng mục |
 | AC-1.2 (phần thêm) | `waitingListService.js:47-59` | I-02 (`:115`); U-10; I-16 (`:358`, mã dạng chuỗi chữ số) | Đạt; vế "chỉ khung giờ của bác sĩ Tuấn được coi là phù hợp" thuộc CT-02 |
 | AC-1.3 | Chỉ mục theo cặp `(patient_id, specialization_id)` (`migrate.js:71-73`) | I-03 (`:130`) | Đạt |
 | AC-1.4 | `waitingListService.js:61-63`, `:78-84` | I-04 (`:144`), I-05 (`:165`, đồng thời); U-11, U-12 | Đạt: trạng thái `[201, 409]`, đúng thông báo, đúng một dòng `active` |
@@ -128,11 +128,11 @@ và 14 test cũ; (5) khả năng của test trong việc phát hiện lỗi th�
 | AC-1.6 | `waitingListService.js:40-59`; `validate.js:25-30` | I-08 (`:206`), I-09 (`:231`), I-17 (`:382`); U-04 đến U-08 | Đạt: 404 hoặc 400 đúng thông báo, không lộ chi tiết kỹ thuật, không tạo dòng |
 | AC-1.7 (thêm, xem) | `waitingList.routes.js:10`, `:26`; `waitingListService.js:15-19` | I-10 (`:244`); U-01, U-13 | Đạt; phần "gỡ một mục chờ" thuộc CT-07 (D3-04) |
 | API-01, API-02: bảng lỗi | Thông báo nguyên văn `contracts/waiting-list.md:61-68`, `:84` | I-04 đến I-11, I-13 | Đạt |
-| API-02: thứ tự | `waitingListRepository.js:27` khớp `contracts/waiting-list.md:81-82` | I-12 (`:265`) | Đạt |
+| API-02: thứ tự | `waitingListRepository.js:31` khớp `contracts/waiting-list.md:81-82` | I-12 (`:265`) | Đạt |
 | API-02: bộ lọc | `waitingListService.js:87-109` (D3-09, D3-13) | I-13 (`:289`), I-17; U-15, U-16 | Đạt |
 | 401 thiếu `X-Demo-User-Id` | `demoAuth` hiện có | I-11 (`:259`) | Đạt |
 | 500 `Lỗi máy chủ` (`contracts/README.md:40`, FR-025) | `waitingList.routes.js:40-45`; `safeError.js:8-13` | I-15 (`:333`); U-17, U-18 | **Không đạt trước khi sửa** (RV-01); đạt sau khi sửa |
-| `pendingOffer` | `null as "pendingOffer"` (`waitingListRepository.js:21`) | I-01 | Đúng D3-03, hạn chế đã biết |
+| `pendingOffer` | `null as "pendingOffer"` (`waitingListRepository.js:25`) | I-01 | Đúng D3-03, hạn chế đã biết |
 
 ### 3.3 Constitution
 
@@ -179,23 +179,23 @@ Mỗi đột biến được áp dụng trên bản sao mã, chạy riêng `test
 | RV-04 | `src/utils/validate.js:29` | Minor | Giới hạn `POSTGRES_INT_MAX` chưa có test (đã nêu ở `unit-test-report.md` mục 5) | M-07 lọt qua 32 test cũ; khi mất giới hạn, mã lớn hơn 2147483647 tới PostgreSQL và cả hai endpoint trả 500 thay vì 404 (D3-08) và `[]` (D3-09) | Thêm test API cho `patientId`, `specializationId`, `doctorId` và bộ lọc API-02 với mã 2147483648 |
 | RV-05 | `src/services/waitingListService.js:102` | Minor | Chú thích còn ghi "(Cần xác nhận)" dù D3-09 đã quyết | Người bảo trì hiểu nhầm hành vi chưa chốt (Nguyên tắc VI) | Sửa chú thích, dẫn D3-09 |
 | RV-06 | `specs/001-waiting-list/plan.md:49-50` (lúc bắt đầu review) | Minor | Dòng Testing ghi "test tích hợp ... không mock" và chạy `node --test`, trong khi D3-12 (unit test có repository giả lập) và D3-11 (runner tuần tự) đã quyết và mã đã theo | Tài liệu lệch mã (Nguyên tắc VII); `doc/specs/waitlist-feature.md` L-05 đã ghi nhận lệch này | Sửa dòng Testing của `plan.md` theo D3-11, D3-12 |
-| RV-07 | `src/services/waitingListService.js:47-59`; `src/repositories/waitingListRepository.js:52-60` | Minor | Mỗi lần gọi API-01 tốn 5 lượt truy vấn tuần tự (3 kiểm tra tồn tại, 1 chèn, 1 đọc lại) | Độ trễ cao hơn cần thiết; không ảnh hưởng tính đúng (khóa ngoại vẫn chặn, không có endpoint xóa bệnh nhân, chuyên khoa, bác sĩ) | Gộp chèn và đọc lại bằng `insert ... returning` trong một CTE; gộp kiểm tra tồn tại |
+| RV-07 | `src/services/waitingListService.js:47-59`; `src/repositories/waitingListRepository.js:56-64` | Minor | Mỗi lần gọi API-01 tốn 5 lượt truy vấn tuần tự (3 kiểm tra tồn tại, 1 chèn, 1 đọc lại) | Độ trễ cao hơn cần thiết; không ảnh hưởng tính đúng (khóa ngoại vẫn chặn, không có endpoint xóa bệnh nhân, chuyên khoa, bác sĩ) | Gộp chèn và đọc lại bằng `insert ... returning` trong một CTE; gộp kiểm tra tồn tại |
 | RV-08 | `server.js:15`, `:40-44`; `src/middleware/demoAuth.js:7-8` | Minor | Ngoài router mới: 16 endpoint hiện có vẫn trả nguyên văn thông báo PostgreSQL ở lỗi 500 (HT-GAP-06); body JSON sai cú pháp trả 400 thông báo tiếng Anh cho mọi endpoint, kể cả API-01 (D3-17) | FR-025 chưa đạt ở mức toàn hệ thống | Sửa bộ xử lý lỗi chung và lỗi của `express.json()` ở một task riêng |
-| RV-09 | `src/repositories/waitingListRepository.js:41-49`; `contracts/waiting-list.md:72-86` | Minor | API-02 không phân trang, không giới hạn số dòng | Mục `fulfilled`, `removed` tích lũy làm phản hồi lớn dần | Thêm `limit`, `page` vào hợp đồng API-02 rồi mới hiện thực |
+| RV-09 | `src/repositories/waitingListRepository.js:45-53`; `contracts/waiting-list.md:72-86` | Minor | API-02 không phân trang, không giới hạn số dòng | Mục `fulfilled`, `removed` tích lũy làm phản hồi lớn dần | Thêm `limit`, `page` vào hợp đồng API-02 rồi mới hiện thực |
 | RV-10 | `src/services/waitingListService.js:66-85`; `development-context.md` mục 7 ("Ba lớp bảo vệ trùng lặp"), R1 | Minor | Development Context dự kiến kiểm tra trùng ở service trước khi chèn; mã chỉ dựa vào chỉ mục và `23505` | Đề xuất rà soát: thêm lại kiểm tra trước để có "lớp thứ ba" | Thêm `select` kiểm tra trùng trước khi chèn |
 
 Không phát hiện issue **Critical**.
 
-## 5. Human decision cho từng issue (AI đề xuất, chờ nhóm xác nhận)
+## 5. Human decision cho từng issue (AI đề xuất, nhóm đã xác nhận ngày 2026-12-09)
 
 | Issue | Mã | Quyết định | Lý do | Trạng thái |
 | --- | --- | --- | --- | --- |
-| RV-01 | RD-01 | **Accept** | Major, trong phạm vi CT-01 (chỉ sửa route mới), không đổi hợp đồng: hợp đồng đã yêu cầu 500 `Lỗi máy chủ` (`contracts/README.md:40`); đúng hướng R5 của `development-context.md` (không sửa `server.js`) | Đã sửa (mục 6); chờ nhóm xác nhận |
+| RV-01 | RD-01 | **Accept** | Major, trong phạm vi CT-01 (chỉ sửa route mới), không đổi hợp đồng: hợp đồng đã yêu cầu 500 `Lỗi máy chủ` (`contracts/README.md:40`); đúng hướng R5 của `development-context.md` (không sửa `server.js`) | Đã sửa (mục 6); nhóm đã xác nhận |
 | RV-02 | RD-02 | **Adjust** | Chấp nhận lấp khoảng trống, nhưng điều chỉnh cách làm: dùng một test API (I-15) làm test hồi quy chung cho RV-01, không thêm unit test riêng vì U-17, U-18 đã phủ `toSafeError` | Đã sửa; chờ xác nhận |
 | RV-03 | RD-03 | **Accept** | Minor, chỉ thêm test, nhỏ và an toàn; bảo vệ D3-08 và hợp đồng `doctorId` "số nguyên hoặc `null`" | Đã sửa; chờ xác nhận |
 | RV-04 | RD-04 | **Accept** | Minor, chỉ thêm test, nhỏ và an toàn; bảo vệ D3-08, D3-09 | Đã sửa; chờ xác nhận |
 | RV-05 | RD-05 | **Accept** | Minor, chỉ sửa chú thích, không đổi hành vi | Đã sửa; chờ xác nhận |
-| RV-06 | RD-06 | **Accept** (phần D3-12 đã xong; phần D3-11 còn mở) | Thực hiện D3-11, D3-12 đã quyết, không phải quyết định mới. Review không ghi vào `specs/001-waiting-list/plan.md` (tài liệu đặc tả nằm ngoài tập file của code review, lần ghi không được cấp quyền). Trong lúc review, người sở hữu tài liệu đặc tả đã sửa dòng Testing theo D3-12 (`plan.md:49-53`, chưa commit): test tích hợp vẫn bắt buộc, unit test với repository giả lập được phép. Còn thiếu một câu về runner tuần tự `tests/run-serial.js` (D3-11) | Phần còn lại mở, Minor, không chặn QA; chờ nhóm xác nhận |
+| RV-06 | RD-06 | **Accept** (D3-12 và D3-11 đều đã xong; dòng D3-11 bổ sung vào `plan.md` ngày 2026-12-09) | Thực hiện D3-11, D3-12 đã quyết, không phải quyết định mới. Review không ghi vào `specs/001-waiting-list/plan.md` (tài liệu đặc tả nằm ngoài tập file của code review, lần ghi không được cấp quyền). Trong lúc review, người sở hữu tài liệu đặc tả đã sửa dòng Testing theo D3-12 (`plan.md:49-53`, chưa commit): test tích hợp vẫn bắt buộc, unit test với repository giả lập được phép. Câu về runner tuần tự `tests/run-serial.js` (D3-11) đã bổ sung ngày 2026-12-09 | Đã đóng; nhóm đã xác nhận |
 | RV-07 | RD-07 | **Tech debt** | Minor, không ảnh hưởng tính đúng; đổi dạng SQL ở bước cuối làm tăng rủi ro nhiều hơn lợi ích ở quy mô demo | Không sửa; ghi backlog |
 | RV-08 | RD-08 | **Defer** | Sửa bộ xử lý lỗi chung hoặc `express.json()` làm đổi hành vi của 16 endpoint hiện có (Nguyên tắc I); phần JSON sai cú pháp đã được quyết ở D3-17 (không mở lại) | Không sửa; backlog, báo cho QA |
 | RV-09 | RD-09 | **Defer** | Cần đổi hợp đồng API-02 trước (Nguyên tắc VII); vượt phạm vi CT-01 | Không sửa; backlog |
@@ -255,7 +255,7 @@ slot status`); 32 test của CT-01 trước review vẫn đạt.
 | RR-04 | Body JSON sai cú pháp trả 400 thông báo tiếng Anh; 16 endpoint cũ vẫn lộ thông báo PostgreSQL ở lỗi 500 | Đã biết | D3-17, RV-08 |
 | RR-05 | Phần "gỡ một mục chờ" của AC-1.7 và API-03 chưa có: `POST /api/waiting-list/:id/remove` trả 404 `Không tìm thấy API` | Đã biết | D3-04, CT-07 |
 | RR-06 | Kiểm tra tồn tại rồi mới chèn (không giao dịch): nếu tham chiếu bị xóa giữa hai bước, khóa ngoại chặn và trả 500 `Lỗi máy chủ` thay vì 404 | Thấp | Hiện không có endpoint xóa bệnh nhân, chuyên khoa, bác sĩ |
-| RR-07 | Thứ tự theo tên chuyên khoa phụ thuộc collation `en_US.utf8` của CSDL; thứ tự tiếng Việt chuẩn **Cần xác nhận** | Thấp | Dữ liệu mẫu hiện tại có thứ tự ổn định |
+| RR-07 | Thứ tự theo tên chuyên khoa phụ thuộc collation `en_US.utf8` của CSDL | Đã xử lý | Nhóm chọn D3-22 (b) ngày 2026-12-09: truy vấn dùng `collate "vi-x-icu"`, có test I-18. Rủi ro còn lại: CSDL triển khai phải có ICU |
 | RR-08 | Xác thực demo qua `X-Demo-User-Id` giả mạo được | Chấp nhận | Constitution, HT-GAP-12 |
 | RR-09 | `npm test` xóa dữ liệu của CSDL phát triển; chạy tuần tự làm tăng thời gian chạy khi số file tăng | Thấp | HT-GAP-14, D3-11 |
 | RR-10 | `plan.md` chưa ghi cách chạy test tuần tự (D3-11) cho đến khi phần còn lại của RV-06 được áp dụng | Thấp | Không đổi hành vi |
@@ -277,12 +277,12 @@ slot status`); 32 test của CT-01 trước review vẫn đạt.
 
 | Câu hỏi | Kết luận đề xuất | Quyết định và căn cứ |
 | --- | --- | --- |
-| **HC4-01** Code có thực hiện đúng coding task, Business Rules và Acceptance Criteria không? | Đạt sau khi sửa RV-01 | AC-1.1 đến AC-1.7 (phần thuộc CT-01), BR-02, BR-03 c, BR-04, BR-14, BR-01, BR-13 có mã và test (mục 3.2); trước khi sửa, đường 500 của API-01, API-02 vi phạm FR-025 (RV-01). **Cần xác nhận** của nhóm |
-| **HC4-02** Có vấn đề nào có thể gây lỗi, khó bảo trì hoặc ảnh hưởng đến chức năng hiện có không? | Có một vấn đề Major đã sửa; không ảnh hưởng chức năng hiện có | RV-01 (Major) đã sửa; RV-07 là Tech debt; 16 endpoint và 14 test cũ không đổi (Nguyên tắc I, mục 3.3). **Cần xác nhận** |
-| **HC4-03** Unit Tests có đủ để phát hiện các lỗi quan trọng không? | Đủ sau khi bổ sung | Trước review: 5/5 đột biến cũ bị bắt nhưng M-06 đến M-09 lọt qua 32 test; sau review: cả 10 đột biến đều bị ít nhất một test bắt (mục 3.4). **Cần xác nhận** |
-| **HC4-04** Đề xuất nào của AI nên được chấp nhận, điều chỉnh hoặc từ chối? | Theo mục 5 | Accept: RV-01, RV-03, RV-04, RV-05, RV-06 (phần D3-12 xong, phần D3-11 còn mở); Adjust: RV-02; Tech debt: RV-07; Defer: RV-08, RV-09; Reject: RV-10. **Cần xác nhận** từng mã RD-01 đến RD-10 |
-| **HC4-05** Sau khi cải thiện, code đã sẵn sàng để bàn giao sang QA chưa? | Sẵn sàng | 49/49 test đạt 3 lần liên tiếp, lint sạch, không còn issue Critical hoặc Major chưa xử lý; phần còn lại của RV-06 là một câu tài liệu, không chặn QA. Chuyển sang Bước 5 (`development-handoff.md`). **Cần xác nhận** |
+| **HC4-01** Code có thực hiện đúng coding task, Business Rules và Acceptance Criteria không? | Đạt sau khi sửa RV-01 | AC-1.1 đến AC-1.7 (phần thuộc CT-01), BR-02, BR-03 c, BR-04, BR-14, BR-01, BR-13 có mã và test (mục 3.2); trước khi sửa, đường 500 của API-01, API-02 vi phạm FR-025 (RV-01). **Đã xác nhận** (nhóm, 2026-12-09) |
+| **HC4-02** Có vấn đề nào có thể gây lỗi, khó bảo trì hoặc ảnh hưởng đến chức năng hiện có không? | Có một vấn đề Major đã sửa; không ảnh hưởng chức năng hiện có | RV-01 (Major) đã sửa; RV-07 là Tech debt; 16 endpoint và 14 test cũ không đổi (Nguyên tắc I, mục 3.3). **Đã xác nhận** (nhóm, 2026-12-09) |
+| **HC4-03** Unit Tests có đủ để phát hiện các lỗi quan trọng không? | Đủ sau khi bổ sung | Trước review: 5/5 đột biến cũ bị bắt nhưng M-06 đến M-09 lọt qua 32 test; sau review: cả 10 đột biến đều bị ít nhất một test bắt (mục 3.4). **Đã xác nhận** (nhóm, 2026-12-09) |
+| **HC4-04** Đề xuất nào của AI nên được chấp nhận, điều chỉnh hoặc từ chối? | Theo mục 5 | Accept: RV-01, RV-03, RV-04, RV-05, RV-06 (phần D3-12 xong, phần D3-11 còn mở); Adjust: RV-02; Tech debt: RV-07; Defer: RV-08, RV-09; Reject: RV-10. **Đã xác nhận** RD-01 đến RD-10 (nhóm, 2026-12-09) |
+| **HC4-05** Sau khi cải thiện, code đã sẵn sàng để bàn giao sang QA chưa? | Sẵn sàng | 49/49 test đạt 3 lần liên tiếp, lint sạch, không còn issue Critical hoặc Major chưa xử lý; phần còn lại của RV-06 là một câu tài liệu, không chặn QA. Chuyển sang Bước 5 (`development-handoff.md`). **Đã xác nhận** (nhóm, 2026-12-09) |
 | **HC4-06** AI phát hiện được vấn đề nào có giá trị nhất? | RV-01 | Lỗi rò rỉ thông tin chỉ lộ ra khi CSDL gặp sự cố, không có test nào phủ; được chứng minh bằng thăm dò thực tế và test RED trước khi sửa. Thứ hai là RV-03, RV-04: ba đột biến thực tế lọt qua toàn bộ test cũ |
 | **HC4-07** Có đề xuất nào của AI không phù hợp? Vì sao? | Có: RV-10, RV-08, RV-09 | RV-10 trái D3-15 và Nguyên tắc V (kiểm tra trước không khóa được dòng chưa tồn tại); RV-08 đổi hành vi 16 endpoint (Nguyên tắc I) và đụng D3-17 đã quyết; RV-09 cần đổi hợp đồng trước (Nguyên tắc VII). RV-07 hợp lý nhưng không đáng rủi ro ở bước cuối |
-| **HC4-08** Human đã phải đưa ra những quyết định nào? | RD-01 đến RD-10 | Xác nhận quy tắc quyết định của bước này; xác nhận từng RD; xác nhận bản sửa `plan.md:49-53` theo D3-12 và quyết định ai bổ sung phần D3-11 (RD-06); xác nhận giữ D3-07 đến D3-17 như mục 10. **Cần xác nhận** của nhóm |
-| **HC4-09** Code và Unit Tests đã đủ sẵn sàng để bàn giao sang QA chưa? | Sẵn sàng, kèm Known Issues | Như HC4-05; Known Issues RR-01 đến RR-10 chuyển vào `development-handoff.md`. **Cần xác nhận** |
+| **HC4-08** Human đã phải đưa ra những quyết định nào? | RD-01 đến RD-10 | Xác nhận quy tắc quyết định của bước này; xác nhận từng RD; xác nhận bản sửa `plan.md:49-53` theo D3-12 và quyết định ai bổ sung phần D3-11 (RD-06); xác nhận giữ D3-07 đến D3-17 như mục 10. **Đã xác nhận** (nhóm, 2026-12-09) |
+| **HC4-09** Code và Unit Tests đã đủ sẵn sàng để bàn giao sang QA chưa? | Sẵn sàng, kèm Known Issues | Như HC4-05; Known Issues RR-01 đến RR-10 chuyển vào `development-handoff.md`. **Đã xác nhận** (nhóm, 2026-12-09) |

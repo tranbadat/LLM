@@ -1,12 +1,17 @@
 const { httpError } = require("../errors");
 
-// Giới hạn của kiểu integer trong PostgreSQL; số lớn hơn không thể là mã của một dòng nào.
+// Giới hạn của kiểu integer trong PostgreSQL; số ngoài khoảng này không thể là mã của một dòng nào.
 const POSTGRES_INT_MAX = 2147483647;
+const POSTGRES_INT_MIN = -2147483648;
 const POSITIVE_INT_PATTERN = /^[1-9]\d*$/;
 
 function toInt(value, fallback = null) {
   const number = Number.parseInt(value, 10);
   return Number.isFinite(number) ? number : fallback;
+}
+
+function isPostgresInt(number) {
+  return number >= POSTGRES_INT_MIN && number <= POSTGRES_INT_MAX;
 }
 
 function isBlank(value) {
@@ -29,4 +34,4 @@ function toPositiveInt(value) {
   return number <= POSTGRES_INT_MAX ? number : null;
 }
 
-module.exports = { toInt, required, isBlank, toPositiveInt };
+module.exports = { toInt, required, isBlank, toPositiveInt, isPostgresInt };

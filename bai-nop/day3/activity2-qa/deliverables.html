@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WB-3 Activity 2 Deliverables - MedBook Waiting List QA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1f2328;
+    --muted: #5b6470;
+    --line: #dde1e6;
+    --panel: #f6f7f9;
+    --accent: #a12d2a;
+    --accent-soft: #fbeeee;
+    --teal: #1d5b74;
+    --teal-soft: #e8f1f5;
+    --ok: #1f7a4d;
+    --ok-soft: #e7f4ec;
+    --warn: #8a5a00;
+    --warn-soft: #fdf3dc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #2a2e35;
+    color: var(--ink);
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .92em; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+  /* Deck: one 16:9 slide visible at a time, all sizes scale with slide width (cqw) */
+  .deck { position: fixed; inset: 0; display: grid; place-items: center; }
+  .slide {
+    grid-area: 1 / 1;
+    width: min(96vw, calc((100vh - 56px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    background: #fff;
+    container-type: inline-size;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    border-radius: .6cqw;
+    box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .35);
+    margin-bottom: 40px;
+  }
+  .slide.active { display: flex; }
+
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2cqw; padding: 1.6cqw 2.4cqw 1cqw; border-bottom: .3cqw solid var(--accent); }
+  .eyebrow { font-size: .85cqw; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .06em; }
+  h1 { margin: .25cqw 0 .15cqw; font-size: 2.15cqw; line-height: 1.2; color: var(--accent); }
+  .case { font-size: 1.15cqw; color: var(--muted); }
+  .who { text-align: right; font-size: 1cqw; color: var(--muted); line-height: 1.45; white-space: nowrap; }
+  .who b { display: block; color: var(--ink); font-size: 1.2cqw; }
+  .q { flex: 0 0 auto; display: inline-grid; place-items: center; width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1.2cqw; font-weight: 700; margin-right: .8cqw; vertical-align: middle; }
+
+  .body { flex: 1; min-height: 0; padding: 1.2cqw 2.4cqw 1.2cqw; display: grid; gap: 1.2cqw; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-62 { grid-template-columns: 60fr 40fr; }
+  .cols-55 { grid-template-columns: 55fr 45fr; }
+  .col { min-height: 0; display: flex; flex-direction: column; gap: 1cqw; }
+
+  .box { border: .1cqw solid var(--line); border-radius: .7cqw; padding: .8cqw 1.1cqw; min-height: 0; display: flex; flex-direction: column; }
+  .box.hl { border: .2cqw solid var(--accent); background: var(--accent-soft); }
+  .box.teal { border: .2cqw solid var(--teal); background: var(--teal-soft); }
+  .box.ok { border: .2cqw solid var(--ok); background: var(--ok-soft); }
+  .box.warn { border: .15cqw solid var(--warn); background: var(--warn-soft); }
+  .box h2 { margin: 0 0 .7cqw; font-size: 1.45cqw; line-height: 1.25; color: var(--teal); }
+  .box.hl h2 { color: var(--accent); }
+  .box.ok h2 { color: var(--ok); }
+  .box.warn h2 { color: var(--warn); }
+  .grow { flex: 1; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 1.12cqw; line-height: 1.32; }
+  th, td { text-align: left; vertical-align: top; padding: .45cqw .55cqw; border-bottom: .1cqw solid var(--line); }
+  tr:last-child td { border-bottom: none; }
+  th { background: var(--panel); color: var(--muted); font-size: .98cqw; font-weight: 700; }
+  tr.sel td { background: var(--accent-soft); font-weight: 600; }
+  tr.sel td:first-child { color: var(--accent); }
+  td.id { font-weight: 700; white-space: nowrap; }
+
+  .tag { display: inline-block; padding: .08cqw .5cqw; border-radius: 1cqw; font-size: .9cqw; font-weight: 700; white-space: nowrap; }
+  .t-high { background: var(--accent-soft); color: var(--accent); }
+  .t-med { background: var(--warn-soft); color: var(--warn); }
+  .t-low { background: var(--ok-soft); color: var(--ok); }
+  .t-new { background: var(--ok-soft); color: var(--ok); }
+  .t-mod { background: var(--teal-soft); color: var(--teal); }
+  .t-pass { background: var(--ok); color: #fff; }
+  .t-major { background: var(--accent); color: #fff; }
+
+  ul.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7cqw; font-size: 1.22cqw; line-height: 1.4; }
+  ul.items li { display: grid; grid-template-columns: .9cqw 1fr; align-items: start; column-gap: .6cqw; }
+  ul.items li::before { content: ""; width: .6cqw; height: .6cqw; margin-top: .58cqw; border-radius: .12cqw; background: var(--teal); }
+  .box.hl ul.items li::before { background: var(--accent); }
+  .box.ok ul.items li::before { background: var(--ok); }
+  .box.warn ul.items li::before { background: var(--warn); }
+  ul.items b { font-weight: 600; }
+  .muted { color: var(--muted); }
+  .small { font-size: 1.05cqw; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqw; }
+  .kpi { border: .1cqw solid var(--line); border-radius: .7cqw; padding: .8cqw 1cqw; background: var(--panel); }
+  .kpi .v { font-size: 2.7cqw; font-weight: 700; line-height: 1.1; color: var(--accent); }
+  .kpi .v.ok { color: var(--ok); }
+  .kpi .v.teal { color: var(--teal); }
+  .kpi .l { font-size: 1.05cqw; color: var(--muted); margin-top: .2cqw; line-height: 1.3; }
+
+  .layers { display: flex; flex-direction: column; gap: .5cqw; }
+  .layer { display: grid; grid-template-columns: 9cqw 1fr; gap: .8cqw; align-items: center; border: .1cqw solid var(--line); border-left: .5cqw solid var(--teal); border-radius: .5cqw; padding: .7cqw .9cqw; font-size: 1.12cqw; line-height: 1.35; }
+  .layer .n { font-weight: 700; color: var(--teal); }
+  .layer.db { border-left-color: var(--accent); }
+  .layer.db .n { color: var(--accent); }
+  .down { text-align: center; font-size: .9cqw; color: var(--muted); line-height: 1; }
+
+  .agenda { counter-reset: ag; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.1cqw; font-size: 1.45cqw; }
+  .agenda li { counter-increment: ag; display: grid; grid-template-columns: 2.6cqw 1fr; align-items: center; column-gap: .6cqw; }
+  .agenda li::before { content: counter(ag); width: 2.3cqw; height: 2.3cqw; border-radius: 50%; background: var(--accent); color: #fff; font-size: 1.1cqw; font-weight: 700; display: grid; place-items: center; }
+
+  .verdict { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .5cqw; padding: 1.4cqw 1cqw; border-radius: .7cqw; background: var(--ok); color: #fff; }
+  .verdict .big { font-size: 2.6cqw; font-weight: 700; line-height: 1.1; }
+  .verdict .sub { font-size: 1.2cqw; opacity: .95; line-height: 1.35; }
+  .foot { margin-top: auto; padding-top: .5cqw; font-size: 1.1cqw; line-height: 1.35; color: var(--teal); font-weight: 600; }
+
+  /* Navigation bar */
+  .nav { position: fixed; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 13px; color: #cfd4da; }
+  .nav button { font: inherit; color: #fff; background: #444b55; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  .nav button:hover { background: #59616c; }
+  .nav button:disabled { opacity: .4; cursor: default; }
+  .nav .hint { color: #9aa2ab; }
+
+  @media (max-width: 700px) {
+    body { overflow: auto; }
+    .deck { position: static; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px; }
+    .slide { display: flex; width: 100%; margin: 0; }
+    .nav { display: none; }
+  }
+
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+    body { background: #fff; overflow: visible; }
+    .deck { position: static; display: block; }
+    .slide { display: flex !important; width: 13.333in; height: 7.5in; border-radius: 0; box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+  <!-- Slide 1: Tổng quan -->
+  <section class="slide active" aria-label="Tổng quan">
+    <header class="head">
+      <div>
+        <div class="eyebrow">WB-3 - Activity 2 - AI-Assisted Software Quality Assurance and Release Readiness - Deliverables</div>
+        <h1>Dynamic Appointment Rescheduling &amp; Waiting List Management</h1>
+        <div class="case">MedBook - QA cho coding task CT-01: Thêm và xem danh sách chờ (US-01; API-01, API-02; ENT-01)</div>
+      </div>
+      <div class="who"><b>Hình thức: Nhóm</b>Thành viên: Trần Bá Đạt - 20252129M<br>Ngày 2026-12-09</div>
+    </header>
+    <div class="body" style="grid-template-rows: auto minmax(0, 1fr);">
+      <div class="kpis">
+        <div class="kpi"><div class="v ok">30/30</div><div class="l">kịch bản QA đạt (13 Integration, 17 API black-box)</div></div>
+        <div class="kpi"><div class="v ok">69/69</div><div class="l"><code>npm test</code> trên 2 image PostgreSQL, mỗi image 3 lần</div></div>
+        <div class="kpi"><div class="v teal">2</div><div class="l">defect phát hiện và đã sửa (DF-01, DF-04); 0 defect mở</div></div>
+        <div class="kpi"><div class="v">Ready</div><div class="l">with Known Risks (HQA-01, nhóm đã xác nhận)</div></div>
+      </div>
+      <div class="cols-62" style="display: grid; gap: 1.2cqw; min-height: 0;">
+        <div class="col">
+          <div class="box teal">
+            <h2>Artifact của activity (<code>bai-nop/day3/activity2-qa/</code>)</h2>
+            <ul class="items">
+              <li><span><code>qa-context.md</code> (Bước 1), <code>test-execution-report.md</code> (Bước 2), <code>test-analysis-report.md</code> (Bước 3), <code>qa-assessment.md</code> (Bước 4), <code>human-decisions.md</code>.</span></li>
+              <li><span>Đầu vào: Development Package của Activity 1 (7 file) và gói đặc tả <code>doc/specs/waitlist-feature.md</code>.</span></li>
+            </ul>
+          </div>
+          <div class="box hl">
+            <h2>Implementation (mã kiểm thử và bản sửa)</h2>
+            <ul class="items">
+              <li><span>Mã kiểm thử: <code>tests/waitlist.qa.test.js</code>, <code>tests/qa/</code> (black-box), <code>tests/auth.unit.test.js</code>, <code>tests/auth.regression.test.js</code>.</span></li>
+              <li><span>Bản sửa defect theo quyết định của nhóm: <code>src/services/authService.js</code>, <code>src/utils/validate.js</code>.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="box">
+          <h2>Nội dung trình bày</h2>
+          <ol class="agenda">
+            <li>QA Strategy</li>
+            <li>QA Findings</li>
+            <li>Human-AI Collaboration</li>
+            <li>QA Assessment</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 2: QA Strategy -->
+  <section class="slide" aria-label="QA Strategy">
+    <header class="head">
+      <div>
+        <div class="eyebrow">Bước 1 và Bước 2 - QA Context, Test Design &amp; Execution</div>
+        <h1><span class="q">1</span>QA Strategy</h1>
+        <div class="case">Nhóm đã lựa chọn loại kiểm thử nào? Vì sao?</div>
+      </div>
+      <div class="who"><b>qa-context.md</b>D3-26, D3-30</div>
+    </header>
+    <div class="body cols-62">
+      <div class="box">
+        <table>
+          <thead><tr><th>Loại</th><th>Mã nguồn, kịch bản</th><th>Vì sao chọn (rủi ro)</th></tr></thead>
+          <tbody>
+            <tr class="sel"><td class="id">Integration</td><td><code>tests/waitlist.qa.test.js</code>; TS-01 đến TS-13; chạy trong <code>npm test</code></td><td>Rủi ro nằm ở tầng CSDL: chống trùng khi 10 yêu cầu đồng thời (QR-01), thứ tự hàng chờ (QR-02), ràng buộc ENT-01, thêm lại sau khi mục đã đóng</td></tr>
+            <tr class="sel"><td class="id">API black-box</td><td><code>tests/qa/waitlist-api-smoke.js</code>; TS-14 đến TS-30; máy chủ thật, CSDL trống</td><td>Activity 1 chưa chạy curl trên máy chủ thật; cần kiểm migration từ CSDL trống, collation ICU, bộ đọc JSON (413, 415), khởi động lại</td></tr>
+            <tr><td class="id">Hồi quy</td><td><code>tests/auth.*.test.js</code>; RT-01 đến RT-04</td><td>Bản sửa DF-01 chạm mã xác thực dùng chung của 13 endpoint cũ (D3-30)</td></tr>
+            <tr><td class="id">E2E</td><td>Không chọn</td><td>CT-01 không có giao diện (D3-04); giao diện demo ở <code>feat/just-demo</code> không thuộc bài nộp</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col">
+        <div class="box hl">
+          <h2>Nguyên tắc thực hiện</h2>
+          <ul class="items">
+            <li><span>Chỉ kiểm trong phạm vi QA Context; <b>không lặp lại 50 test</b> của nhóm phát triển, chỉ phủ khoảng trống.</span></li>
+            <li><span>Framework của dự án: <code>node:test</code>, <code>node:assert</code>, <code>fetch</code>; không thêm dependency.</span></li>
+            <li><span>Mọi lần chạy dùng <b>CSDL tạm riêng</b>; CSDL của ứng dụng đang chạy không bị đụng tới.</span></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h2>Môi trường</h2>
+          <ul class="items">
+            <li><span>PostgreSQL 16 Docker (<code>postgres:16-alpine</code>) và image của CI (<code>postgres:16</code>, Debian).</span></li>
+            <li><span>Máy chủ thật khởi động từ mã nguồn, cổng 4320, CSDL trống.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 3: QA Findings -->
+  <section class="slide" aria-label="QA Findings">
+    <header class="head">
+      <div>
+        <div class="eyebrow">Bước 2 và Bước 3 - Test Execution, Test Analysis</div>
+        <h1><span class="q">2</span>QA Findings</h1>
+        <div class="case">Những kết quả hoặc defects quan trọng được phát hiện</div>
+      </div>
+      <div class="who"><b>test-execution-report.md</b>test-analysis-report.md</div>
+    </header>
+    <div class="body cols-55">
+      <div class="box">
+        <h2>Defects và hành vi bất thường</h2>
+        <table>
+          <thead><tr><th>Mã</th><th>Phát hiện</th><th>Kết quả</th></tr></thead>
+          <tbody>
+            <tr><td class="id"><span class="tag t-med">DF-01</span></td><td>Header <code>X-Demo-User-Id</code> ngoài khoảng integer (ví dụ <code>2147483648</code>) làm API trả <b>500 thay vì 401</b>; PostgreSQL báo <code>22003</code>; mã xác thực có từ baseline</td><td><b>Đã sửa</b> (D3-27), Medium; TS-05, TS-29 RED rồi GREEN</td></tr>
+            <tr><td class="id"><span class="tag t-low">DF-04</span></td><td>Bản sửa DF-01 dùng <code>Math.abs</code> nên từ chối nhầm <code>-2147483648</code>; phát hiện ở Bước 3 khi đọc lại bản sửa</td><td><b>Đã sửa</b> (D3-29), Low; RT-02, RT-03 RED rồi GREEN</td></tr>
+            <tr><td class="id"><span class="tag t-low">DF-03</span></td><td>Bộ đọc JSON trả thông báo tiếng Anh; đã ghi nguyên văn 400, 413, 415</td><td>Known Issue (D3-17, D3-24), backlog</td></tr>
+            <tr><td class="id">DF-02</td><td><code>id</code> có khoảng trống sau các lần thêm bị từ chối</td><td>Anomaly, không trái tài liệu</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col">
+        <div class="kpis" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="kpi"><div class="v">28/30</div><div class="l">lần chạy đầu (2 kịch bản hỏng do DF-01)</div></div>
+          <div class="kpi"><div class="v ok">30/30</div><div class="l">sau khi sửa; black-box 16/16 và 1/1</div></div>
+        </div>
+        <div class="box teal grow">
+          <h2>Hành vi đã xác minh</h2>
+          <ul class="items">
+            <li><span><b>10 yêu cầu thêm đồng thời</b> chỉ tạo đúng một mục chờ (AC-1.4, BR-02).</span></li>
+            <li><span>Mục đã <code>removed</code>, <code>fulfilled</code> không chặn mục mới; bộ lọc trạng thái trả dữ liệu thật.</span></li>
+            <li><span>Dữ liệu và luật chống trùng giữ nguyên sau <b>khởi động lại</b> máy chủ.</span></li>
+            <li><span>Migration từ CSDL trống; collation <code>vi-x-icu</code> có trên cả hai image (KI-11).</span></li>
+            <li><span>RT-01: 13 endpoint cũ trả 401 với header ngoài khoảng, không log lỗi, không đổi dữ liệu.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 4: Human-AI Collaboration -->
+  <section class="slide" aria-label="Human-AI Collaboration">
+    <header class="head">
+      <div>
+        <div class="eyebrow">Human-in-the-loop qua Bước 1 đến Bước 4</div>
+        <h1><span class="q">3</span>Human-AI Collaboration</h1>
+        <div class="case">AI hỗ trợ tốt nhất ở bước nào? Human phải đưa ra những quyết định nào?</div>
+      </div>
+      <div class="who"><b>AI đề xuất, Human quyết định</b>D3-26..30, HQA-01</div>
+    </header>
+    <div class="body cols-2">
+      <div class="box teal">
+        <h2>AI hỗ trợ tốt nhất: Bước 2 và Bước 3</h2>
+        <ul class="items">
+          <li><span><b>Thiết kế 30 kịch bản</b> phủ khoảng trống của test phát triển, mỗi kịch bản gắn BR, AC, rủi ro.</span></li>
+          <li><span><b>Sinh mã kiểm thử và thực thi</b> trên CSDL tạm, máy chủ thật, image của CI.</span></li>
+          <li><span><b>Tìm nguyên nhân</b> DF-01 từ log máy chủ (<code>22003</code>) và chỉ ra mã có từ baseline.</span></li>
+          <li><span><b>Agent độc lập ở Bước 3</b> đọc lại bản sửa và phát hiện DF-04 ở giá trị biên.</span></li>
+          <li><span><b>Phân tích ảnh hưởng</b> lên 13 endpoint cũ; chỉ ra 5 điểm không nhất quán giữa tài liệu (IC-01 đến IC-05).</span></li>
+        </ul>
+      </div>
+      <div class="box hl">
+        <h2>Human quyết định</h2>
+        <ul class="items">
+          <li><span><b>Loại kiểm thử</b>: Integration + API, không E2E (D3-26).</span></li>
+          <li><span><b>Không theo đề xuất của AI</b> ở D3-27: AI đề xuất ghi DF-01 thành Known Issue; nhóm chọn <b>sửa ngay</b> vì lệch hợp đồng và đã có test chứng minh.</span></li>
+          <li><span><b>Giữ TS-05</b> trong <code>npm test</code> làm test hồi quy (D3-28).</span></li>
+          <li><span><b>Mở rộng phạm vi QA</b>: thêm test hồi quy cho endpoint cũ bị bản sửa ảnh hưởng (D3-30).</span></li>
+          <li><span><b>Quyết định mức sẵn sàng</b> cuối cùng và chấp nhận rủi ro còn lại (HQA-01).</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 5: QA Assessment -->
+  <section class="slide" aria-label="QA Assessment">
+    <header class="head">
+      <div>
+        <div class="eyebrow">Bước 4 - QA Assessment</div>
+        <h1><span class="q">4</span>QA Assessment</h1>
+        <div class="case">Mức độ sẵn sàng của feature như thế nào? Vì sao?</div>
+      </div>
+      <div class="who"><b>qa-assessment.md</b>HQA-01</div>
+    </header>
+    <div class="body cols-55">
+      <div class="box">
+        <h2>Bằng chứng</h2>
+        <table>
+          <thead><tr><th>Tiêu chí</th><th>Kết quả</th></tr></thead>
+          <tbody>
+            <tr><td class="id">AC</td><td>AC-1.1 đến AC-1.7 (phần CT-01): 7/7 đã xác minh ở cả hai mức kiểm thử</td></tr>
+            <tr><td class="id">BR</td><td>BR-02, BR-03 c, BR-04, BR-14 đã xác minh</td></tr>
+            <tr><td class="id">Defect</td><td>0 defect mở; DF-01, DF-04 đã sửa, có test hồi quy</td></tr>
+            <tr><td class="id">Ổn định</td><td><code>npm test</code> 69/69 x 3 trên <code>postgres:16-alpine</code> và <code>postgres:16</code>; black-box 16/16, 1/1</td></tr>
+            <tr><td class="id">Hồi quy</td><td>14 test cũ không sửa vẫn đạt; RT-01 phủ 13 endpoint cũ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col">
+        <div class="verdict">
+          <div class="big">Ready with Known Risks</div>
+          <div class="sub">Khuyến nghị của AI; nhóm đã xác nhận (HQA-01)</div>
+        </div>
+        <div class="box warn grow">
+          <h2>Rủi ro còn lại</h2>
+          <ul class="items">
+            <li><span>Bản sửa mã xác thực làm sau Quality Gate: cần commit và chạy GitHub Actions trên mã commit (RC-01, RC-02).</span></li>
+            <li><span>Migration nâng cấp trên CSDL đã có dữ liệu chưa kiểm (RK-04); chưa có ngưỡng hiệu năng (RK-08).</span></li>
+            <li><span>Known Issue đã chấp nhận: thông báo tiếng Anh của bộ đọc JSON (DF-03); <code>pendingOffer</code> luôn <code>null</code> (KI-01).</span></li>
+          </ul>
+          <div class="foot">Không chọn Not Ready: không AC hay BR nào hỏng, mọi kịch bản đạt trên máy chủ thật với CSDL mới.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="Điều hướng slide">
+  <button type="button" id="prev">Trước</button>
+  <span id="count">1 / 5</span>
+  <button type="button" id="next">Sau</button>
+  <span class="hint">Phím mũi tên hoặc Space để chuyển slide, F để toàn màn hình</span>
+</nav>
+
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var prev = document.getElementById("prev");
+    var next = document.getElementById("next");
+    var count = document.getElementById("count");
+    var idx = 0;
+
+    function readHash() {
+      var n = parseInt((location.hash || "").replace("#", ""), 10);
+      return isNaN(n) ? 0 : Math.min(Math.max(n - 1, 0), slides.length - 1);
+    }
+
+    function show(i) {
+      idx = Math.min(Math.max(i, 0), slides.length - 1);
+      slides.forEach(function (s, k) { s.classList.toggle("active", k === idx); });
+      count.textContent = (idx + 1) + " / " + slides.length;
+      prev.disabled = idx === 0;
+      next.disabled = idx === slides.length - 1;
+      if (history.replaceState) { history.replaceState(null, "", "#" + (idx + 1)); }
+    }
+
+    prev.addEventListener("click", function () { show(idx - 1); });
+    next.addEventListener("click", function () { show(idx + 1); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); show(idx + 1); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(idx - 1); }
+      else if (e.key === "Home") { show(0); }
+      else if (e.key === "End") { show(slides.length - 1); }
+      else if (e.key === "f" || e.key === "F") {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+        else if (document.exitFullscreen) { document.exitFullscreen(); }
+      }
+    });
+    show(readHash());
+  })();
+</script>
+</body>
+</html>

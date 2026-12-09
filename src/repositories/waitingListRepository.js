@@ -3,6 +3,10 @@ const { query } = require("../db/pool");
 // Hạng ưu tiên BR-04 (D-03): urgent = 1, high = 2, normal = 3; tính trong truy vấn, không lưu cột.
 const PRIORITY_RANK = `case w.priority when 'urgent' then 1 when 'high' then 2 when 'normal' then 3 end`;
 
+// D3-22: sắp xếp tên chuyên khoa theo bảng chữ cái tiếng Việt (collation ICU có sẵn trong PostgreSQL 16).
+// Chỉ áp dụng cho danh sách chờ (API-02); các endpoint hiện có giữ nguyên thứ tự (Nguyên tắc I).
+const VIETNAMESE_COLLATION = `"vi-x-icu"`;
+
 // pendingOffer luôn null trong CT-01 (D3-03): bảng appointment_offers (ENT-02) thuộc task Offer Engine.
 function entrySelect(where = "") {
   return `
@@ -24,7 +28,7 @@ function entrySelect(where = "") {
     join specializations sp on sp.id = w.specialization_id
     left join doctors d on d.id = w.doctor_id
     ${where}
-    order by sp.name, ${PRIORITY_RANK}, w.created_at, w.id
+    order by sp.name collate ${VIETNAMESE_COLLATION}, ${PRIORITY_RANK}, w.created_at, w.id
   `;
 }
 

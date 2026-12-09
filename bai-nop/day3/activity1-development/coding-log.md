@@ -125,21 +125,21 @@ Không thêm dependency (Nguyên tắc II).
 
 | Mã | Vị trí hiện thực (file:dòng) | Lớp phòng thủ CSDL | Kiểm thử (Bước 3) |
 | --- | --- | --- | --- |
-| AC-1.1 | `waitingListService.js:66-85`, `waitingListRepository.js:52-60`, `:7-29`; route `waitingList.routes.js:10-23` | CHECK `priority`, `status` (`migrate.js:63-64`) | `waitlist.test.js:87`; `waitlist.unit.test.js:168`, `:251` |
+| AC-1.1 | `waitingListService.js:66-85`, `waitingListRepository.js:56-64`, `:7-29`; route `waitingList.routes.js:10-23` | CHECK `priority`, `status` (`migrate.js:63-64`) | `waitlist.test.js:87`; `waitlist.unit.test.js:168`, `:251` |
 | AC-1.2 | `waitingListService.js:47-59` (bác sĩ tồn tại, cùng chuyên khoa) | Khóa ngoại `doctor_id` (`migrate.js:62`) | `waitlist.test.js:115`; `waitlist.unit.test.js:184` |
 | AC-1.3 | Chỉ mục theo cặp `(patient_id, specialization_id)` (`migrate.js:71-73`) | Như bên trái | `waitlist.test.js:130` |
 | AC-1.4 | `waitingListService.js:61-63`, `:78-84` (23505 của `one_active_entry_per_patient_specialty` -> 409) | `migrate.js:71-73` | `waitlist.test.js:144`, `:165` (đồng thời); `waitlist.unit.test.js:202`, `:218` |
 | AC-1.5 | `waitingListService.js:23-38`; `validate.js:12-21` | CHECK `priority` | `waitlist.test.js:180`, `:196`; `waitlist.unit.test.js:71`, `:89` |
-| AC-1.6 | `waitingListService.js:40-59`; `validate.js:23-30`; `doctorRepository.js:34-45`; `waitingListRepository.js:31-34` | Khóa ngoại 3 cột (`migrate.js:60-62`) | `waitlist.test.js:206`, `:231`; `waitlist.unit.test.js:101` đến `:146` |
+| AC-1.6 | `waitingListService.js:40-59`; `validate.js:23-30`; `doctorRepository.js:34-45`; `waitingListRepository.js:35-38` | Khóa ngoại 3 cột (`migrate.js:60-62`) | `waitlist.test.js:206`, `:231`; `waitlist.unit.test.js:101` đến `:146` |
 | AC-1.7 (thêm, xem) | `waitingList.routes.js:10`, `:26` (`requireRole("staff")`); `waitingListService.js:15-19` | - | `waitlist.test.js:244`; `waitlist.unit.test.js:59`, `:241` |
 | BR-02 | Như AC-1.1 đến AC-1.6 | `one_active_entry_per_patient_specialty` | Như trên |
 | BR-03 (c), bước thêm | `waitingListService.js:55-58` | - | `waitlist.test.js:231`; `waitlist.unit.test.js:131` |
 | BR-04, phần CT-01 | `created_at default now()` (`migrate.js:65`); `PRIORITY_RANK` và `order by` (`waitingListRepository.js:4`, `:27`) | `waiting_list_entries_active_spec_idx` (`migrate.js:75-77`) | `waitlist.test.js:265` |
 | BR-14, FR-004 | `waitingListService.js:15-19`; `requireRole("staff")` | - | `waitlist.test.js:244`; `waitlist.unit.test.js:59`, `:241` |
-| FR-022, API-02 | `waitingListService.js:87-109`; `waitingListRepository.js:41-49` | - | `waitlist.test.js:289`; `waitlist.unit.test.js:251`, `:261`, `:281` |
+| FR-022, API-02 | `waitingListService.js:87-109`; `waitingListRepository.js:45-53` | - | `waitlist.test.js:289`; `waitlist.unit.test.js:251`, `:261`, `:281` |
 | FR-025 | `safeError.js:8-13`; route `:21`, `:36` | - | `waitlist.unit.test.js:218`, `:294`, `:300`; `waitlist.test.js:206` (không lộ chi tiết kỹ thuật) |
 | D3-06, BR-01, BR-13 | `addEntry` chỉ ghi một dòng, không import Engine (`waitingListService.js:1-4`, `:65-85`) | - | `waitlist.test.js:310` |
-| D3-03 | `null as "pendingOffer"` (`waitingListRepository.js:6`, `:21`) | - | `waitlist.test.js:87` |
+| D3-03 | `null as "pendingOffer"` (`waitingListRepository.js:10`, `:21`) | - | `waitlist.test.js:87` |
 
 ## 5. Giả định
 
@@ -226,11 +226,11 @@ Chi tiết số liệu kiểm thử ở `unit-test-report.md`.
 
 | Câu hỏi Human Review (workbook) | Kết luận đề xuất | Quyết định và căn cứ |
 | --- | --- | --- |
-| **HC2-01** Coding task đã được hiện thực đầy đủ chưa? | Đạt trong phạm vi CT-01 | API-01, API-02, ENT-01 hiện thực đủ theo `contracts/waiting-list.md:45-86` và `data-model.md:24-50`; AC-1.1 đến AC-1.7 có mã và test (mục 4). Phần còn lại của US-01 đã chuyển task theo D3-03, D3-04 (mục 7). **Cần xác nhận** của nhóm |
+| **HC2-01** Coding task đã được hiện thực đầy đủ chưa? | Đạt trong phạm vi CT-01 | API-01, API-02, ENT-01 hiện thực đủ theo `contracts/waiting-list.md:45-86` và `data-model.md:24-50`; AC-1.1 đến AC-1.7 có mã và test (mục 4). Phần còn lại của US-01 đã chuyển task theo D3-03, D3-04 (mục 7). **Đã xác nhận** (nhóm, 2026-12-09) |
 | **HC2-02** AI có tái sử dụng đúng các thành phần hiện có không? | Đạt, có ghi chú | Tái sử dụng `demoAuth`, `requireRole`, `httpError`, `required`, `query`, mẫu `xxxSelect(where)` và mẫu route `try/catch -> next` của code hiện có. Mở rộng nhỏ `doctorRepository`, `validate.js` (DV-01, A-02). Câu hỏi đã nêu: chấp nhận DV-01 hay chuyển hàm tìm bác sĩ, chuyên khoa vào `waitingListRepository`; **Đã xác nhận** (D3-16): chấp nhận DV-01 |
 | **HC2-03** Business Rules và Acceptance Criteria đã được hiện thực đúng chưa? | Đạt | BR-02 có chỉ mục duy nhất từng phần làm lớp phòng thủ cuối và test đồng thời (Nguyên tắc V, VIII); BR-14 chặn ở route và service; BR-04 thứ tự hiển thị kiểm chứng bằng test; mọi thông báo lỗi trùng nguyên văn hợp đồng. 46/46 test đạt (mục 8) |
 | **HC2-04** AI có đưa ra giả định hoặc thay đổi nào ngoài Development Context không? | Có, đã ghi | Giả định A-01 đến A-06 nằm trong khoảng trống của tài liệu và ứng với Q1 đến Q8 của `development-context.md` (mục 5.1); sai lệch DV-01 đến DV-06, trong đó DV-05 (không kiểm tra trùng trước khi chèn) và DV-06 (Q3 trả `[]`) khác hướng dự kiến của Development Context. Không thêm endpoint, không thêm dependency, không đổi hợp đồng 16 endpoint, không sửa `tests/api.test.js`. **Đã xác nhận**: Q1 đến Q8 theo D3-07 đến D3-14, DV-05 theo D3-15, DV-06 theo D3-09 |
-| **HC2-05** Mã nguồn đã sẵn sàng để chuyển sang Unit Testing chưa? | Sẵn sàng | Lint sạch; 14 test cũ xanh; DV-02 bảo đảm test mới và cũ không can thiệp nhau. Chuyển sang Bước 3 (`unit-test-report.md`). **Cần xác nhận** của nhóm |
+| **HC2-05** Mã nguồn đã sẵn sàng để chuyển sang Unit Testing chưa? | Sẵn sàng | Lint sạch; 14 test cũ xanh; DV-02 bảo đảm test mới và cũ không can thiệp nhau. Chuyển sang Bước 3 (`unit-test-report.md`). **Đã xác nhận** (nhóm, 2026-12-09) |
 
 ## Cập nhật sau Bước 4 (Code Review)
 
@@ -241,3 +241,21 @@ Nội dung các mục trên phản ánh trạng thái mã nguồn khi kết thú
 - `tests/waitlist.test.js`: thêm I-15 (dòng 333), I-16 (dòng 358), I-17 (dòng 382) (RV-01 đến RV-04).
 
 Kết quả sau cập nhật: 49/49 test pass, lint sạch. Chi tiết và quyết định Human: `review-report.md`, `development-handoff.md`.
+
+## Cập nhật sau xác nhận D3-22 (2026-12-09)
+
+Nhóm xác nhận D3-21 đến D3-25 (`human-decisions.md` mục A); D3-22 chọn phương án (b), sắp xếp tên chuyên khoa theo
+bảng chữ cái tiếng Việt. Thay đổi:
+
+| Mục | Nội dung |
+| --- | --- |
+| Prompt | "Nên sửa để sắp xếp được theo tiếng việt nếu được" (quyết định của nhóm cho D3-22) |
+| AI đề xuất | Dùng collation ICU `vi-x-icu` có sẵn trong PostgreSQL 16 thay vì thêm cột hoặc sắp xếp ở Node; chỉ đổi khóa sắp xếp đầu tiên của câu SELECT danh sách chờ, giữ nguyên các khóa BR-04 |
+| Kiểm chứng trước khi sửa | `pg_collation` của container `medbook-db-1` có `vi-x-icu`, `vi-VN-x-icu`; collation mặc định của CSDL là `en_US.utf8` và xếp "Đa khoa" sau "Tim mạch" |
+| Mã | `src/repositories/waitingListRepository.js:6-8` hằng `VIETNAMESE_COLLATION`; `:31` `order by sp.name collate "vi-x-icu", ...` |
+| Test | `tests/waitlist.test.js:405` I-18, viết trước khi sửa mã: RED (`tests 50`, `pass 49`, `fail 1`), sau khi sửa GREEN (`pass 50`) |
+| Phạm vi | Không đổi 16 endpoint, 14 test cũ, hợp đồng (chỉ làm rõ ví dụ thứ tự trong `contracts/waiting-list.md`), không thêm dependency |
+| Human checkpoint | Nhóm đã quyết định phương án; kết quả kiểm thử ở `unit-test-report.md` mục "Cập nhật sau D3-22" |
+
+Các tham chiếu `waitingListRepository.js:<dòng>` trong các mục trên đã được dời theo số dòng mới (cộng 4 từ dòng 5
+trở đi). Kết quả sau cập nhật: 50/50 test pass, lint sạch.

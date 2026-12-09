@@ -1,5 +1,5 @@
 const userRepository = require("../repositories/userRepository");
-const { toInt } = require("../utils/validate");
+const { toInt, isPostgresInt } = require("../utils/validate");
 const { httpError } = require("../errors");
 
 function stripPrivateUserFields(user) {
@@ -33,7 +33,10 @@ async function authenticateByHeader(userIdHeader) {
     throw httpError(401, "Thiếu tài khoản demo");
   }
   const id = toInt(userIdHeader);
-  if (!id) {
+  // DF-01 (D3-27): mã ngoài kiểu integer của PostgreSQL không thể là tài khoản nào; trả 401 thay vì để truy vấn
+  // báo lỗi 22003 thành 500. Mã trong khoảng integer, kể cả hai cận, giữ hành vi cũ của 13 endpoint dùng demoAuth
+  // (DF-04, D3-29; Nguyên tắc I).
+  if (!id || !isPostgresInt(id)) {
     throw httpError(401, "Tài khoản demo không hợp lệ");
   }
   const user = await userRepository.findPublicById(id);

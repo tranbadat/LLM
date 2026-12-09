@@ -44,7 +44,7 @@
 | L-02 | `UserStories.md` US-04: "Để không mất chỗ trong danh sách chờ khi khung giờ được đề xuất không phù hợp" | `spec.md` US-04: "Để khung giờ đó nhanh chóng được chuyển cho người khác" | `spec.md` |
 | L-03 | `AcceptanceCriteria.md`: 39 AC cho US-02 đến US-04 (US-04 có 10); `UserStories.md`: 52 AC (thời điểm Activity 1) | `spec.md`: 53 AC (thêm AC-4.11 theo D-33) | 53 AC của `spec.md` |
 | L-04 | `research.md` R-08, `plan.md` CMP-03, `quickstart.md`: `OFFER_SWEEP_INTERVAL_SECONDS` từ 5 đến 60 | `RequirementTraceability.md` IS-02, MR-02: đề xuất 5 đến 30, **Cần xác nhận** | Giữ 5 đến 60 như `plan.md`; ghi OQ-08 |
-| L-05 | `plan.md` Technical Context: test tích hợp HTTP thật, "không mock" | D3-05 (Day 3): thêm unit test service với repository giả lập, cùng test API với CSDL thật | Cả hai (mục 6.1, NFR-14) |
+| L-05 | `plan.md` Technical Context: test tích hợp HTTP thật, "không mock" | D3-05 (Day 3): thêm unit test service với repository giả lập, cùng test API với CSDL thật | Cả hai (mục 6.1, NFR-14); `plan.md` đã cập nhật theo D3-12, D3-11 |
 
 ## 1. Context & Scope
 
@@ -435,7 +435,7 @@ thông báo còn lại là AI đề xuất theo quy ước 16 endpoint hiện c�
 | ID | Method, path | Role | Request | Response thành công | Lỗi (HTTP `thông báo`) | US, AC |
 | --- | --- | --- | --- | --- | --- | --- |
 | API-01 | `POST /api/waiting-list` | staff | Body: `patientId` (số nguyên, bắt buộc), `specializationId` (số nguyên, bắt buộc), `doctorId` (số nguyên hoặc `null`, tùy chọn, phải thuộc chuyên khoa), `priority` (`urgent`, `high`, `normal`, bắt buộc) | `201 { data: <Mục chờ> }`, `status = active`, `pendingOffer = null`, `createdAt` do máy chủ ghi. KHÔNG kích hoạt Engine (BR-01, BR-13) | 400 `Thiếu patientId`, `Thiếu specializationId`, `Thiếu priority`, `Mức ưu tiên không hợp lệ`, `Bác sĩ không thuộc chuyên khoa đã chọn`; 403 `Không đủ quyền`; 404 `Không tìm thấy bệnh nhân`, `Không tìm thấy chuyên khoa`, `Không tìm thấy bác sĩ`; 409 `Bệnh nhân đã có mục chờ đang hoạt động ở chuyên khoa này` | US-01; AC-1.1 đến AC-1.7 |
-| API-02 | `GET /api/waiting-list` | staff | Query tùy chọn: `status` (`active` mặc định, `fulfilled`, `removed`), `specializationId` | `200 { data: [<Mục chờ>] }` sắp theo tên chuyên khoa, rồi thứ tự BR-04; rỗng trả `[]` | 400 `Trạng thái mục chờ không hợp lệ`; 403 `Không đủ quyền` | US-01, US-05; AC-1.1, AC-5.1 đến AC-5.3 |
+| API-02 | `GET /api/waiting-list` | staff | Query tùy chọn: `status` (`active` mặc định, `fulfilled`, `removed`), `specializationId` | `200 { data: [<Mục chờ>] }` sắp theo tên chuyên khoa (bảng chữ cái tiếng Việt, D3-22), rồi thứ tự BR-04; rỗng trả `[]` | 400 `Trạng thái mục chờ không hợp lệ`; 403 `Không đủ quyền` | US-01, US-05; AC-1.1, AC-5.1 đến AC-5.3 |
 | API-03 | `POST /api/waiting-list/:id/remove` | staff | Không có body | `200 { data: <Mục chờ> }`, `status = removed`, `pendingOffer = null`; đề xuất `pending` của mục thành `superseded` (`entry_removed`), sau `commit` gọi Engine | 403 `Không đủ quyền`; 404 `Không tìm thấy mục chờ`; 409 `Chỉ gỡ được mục chờ đang hoạt động` | US-06; AC-6.1 đến AC-6.3 |
 | API-04 | `GET /api/my-offers` | patient | Không có query | `200 { data: [<Đề xuất>] }` mọi đề xuất của bệnh nhân đang gọi, `createdAt` giảm dần rồi `id` giảm dần; rỗng trả `[]` | 401 (HT-BR-02); 403 `Không đủ quyền` | US-02, US-04; AC-2.1, AC-2.13, AC-4.10 |
 | API-05 | `POST /api/offers/:id/accept` | patient (chủ sở hữu) | Body: `type` (`in_person` hoặc `online`, bắt buộc) | `200 { data: { offer: <Đề xuất>, appointment: <Lịch hẹn> } }`; `appointment` đúng hình dạng đối tượng lịch hẹn hiện có, `status = booked` | 400 `Thiếu type`, `Hình thức khám không hợp lệ`; 403 `Không đủ quyền`; 404 `Không tìm thấy đề xuất`; 409 `Đề xuất không còn hiệu lực`, `Đề xuất đã hết hạn`, `Khung giờ không còn khả dụng`, `Đã có lịch hẹn khác trùng giờ` | US-03; AC-3.1 đến AC-3.12, AC-4.6, AC-6.3 |
@@ -629,8 +629,8 @@ Q-07, Q-28.
 ## 9. Handoff Checklist (12 tiêu chí AI-Ready)
 
 Danh sách 12 tiêu chí của giảng viên không có trong tài liệu được cung cấp (D3-02). 12 tiêu chí dưới đây được
-suy ra từ cấu trúc gói mà workbook mô tả và Nguyên tắc VI đến VIII (**Cần xác nhận** với danh sách của giảng
-viên nếu có).
+suy ra từ cấu trúc gói mà workbook mô tả và Nguyên tắc VI đến VIII. Nhóm đã xác nhận dùng danh sách này ngày
+2026-12-09 (D3-25); nếu giảng viên cung cấp danh sách khác thì chấm lại mục này.
 
 | ID | Tiêu chí | Kết quả | Bằng chứng |
 | --- | --- | :---: | --- |
@@ -645,7 +645,7 @@ viên nếu có).
 | H-09 | Component -> File Mapping trỏ file thật hoặc file kế hoạch, kèm quy ước đọc từ code | Đạt | Mục 6.1 (theo `plan.md`), 6.3 (16 quy ước có `file:dòng`) |
 | H-10 | NFR có ngưỡng đo được và nguồn | Đạt | Mục 7: 14 NFR; ngưỡng thời gian phản hồi API ghi rõ "Chưa có trong gói WB-2" theo D-12 |
 | H-11 | Open Questions tách riêng, có người trả lời, không dùng làm luật, nằm ngoài phạm vi implement | Đạt | Mục 8: OQ-01 đến OQ-10 |
-| H-12 | Không còn mục "Cần xác nhận" ngoài mục 8 | Chưa đạt | 4 điểm kỹ thuật ở mục 6.4 và danh sách tiêu chí của mục 9; không đổi hành vi nghiệp vụ, cần Human chốt ở Development Context (Bước 1) |
+| H-12 | Không còn mục "Cần xác nhận" ngoài mục 8 | Đạt | 4 điểm kỹ thuật ở mục 6.4 đã chốt (D3-05, D3-07, D3-08, D3-11, D3-16); danh sách 12 tiêu chí của mục 9 được nhóm xác nhận ngày 2026-12-09 (D3-25) |
 
 ## Human checkpoint
 

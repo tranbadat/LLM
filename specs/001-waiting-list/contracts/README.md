@@ -12,7 +12,8 @@ endpoint hiện có (`context/boi-canh-chung/05-api.md` §1), chờ Human checkp
 ## 1. Phạm vi
 
 - 16 endpoint hiện có (`HT-API-01` đến `HT-API-16`) **giữ nguyên** request, response, mã lỗi và thông báo
-  (Nguyên tắc I). Hai endpoint `POST /api/appointments/:id/cancel` và `PUT /api/slots/:id` chỉ đổi phần nội
+  (Nguyên tắc I). Ngoại lệ đã được Human duyệt (D3-27, D3-29, Activity 2 của WB-3): header `X-Demo-User-Id` ngoài khoảng
+  integer của PostgreSQL trả 401 `Tài khoản demo không hợp lệ` theo HT-BR-02 thay vì 500. Hai endpoint `POST /api/appointments/:id/cancel` và `PUT /api/slots/:id` chỉ đổi phần nội
   bộ (gọi Offer Engine sau commit; nhánh mở lại chạy trong giao dịch), không đổi hợp đồng.
 - Tính năng **thêm** 6 endpoint, tổng số endpoint sau tính năng là 22.
 

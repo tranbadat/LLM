@@ -146,10 +146,10 @@ khoa 1, khớp dữ liệu mẫu của `src/db/seed.js`.
 | `status=fulfilled`, `removed` có dữ liệu thật | Chỉ kiểm được trả `[]` | Test ở CT-07, CT-08 |
 | `pendingOffer` có giá trị | ENT-02 chưa có (D3-03) | CT-08 |
 | Lỗi 500 qua HTTP (ví dụ CSDL mất kết nối) | Khó tạo trong test API mà không sửa hạ tầng; nhánh đổi lỗi được kiểm ở U-12, U-17, U-18 | Code review Bước 4 |
-| Body JSON sai cú pháp | Bị `express.json()` toàn cục chặn trước route mới, trả 400 thông báo tiếng Anh (hành vi hiện có của cả 16 endpoint) | Hạn chế đã biết, **Cần xác nhận** có đưa vào backlog (`coding-log.md` mục 7) |
+| Body JSON sai cú pháp | Bị `express.json()` toàn cục chặn trước route mới, trả 400 thông báo tiếng Anh (hành vi hiện có của cả 16 endpoint) | Hạn chế đã biết, đưa vào backlog theo D3-17 (đã xác nhận) (`coding-log.md` mục 7) |
 | Mã lớn hơn 2147483647 | Không viết test riêng; `toPositiveInt` trả `null` nên xử lý như không tìm thấy | Có thể bổ sung ở Bước 4 nếu Human yêu cầu |
 | Hơn hai yêu cầu thêm đồng thời; đồng thời ở hai chuyên khoa khác nhau | Constitution yêu cầu kiểm thử đồng thời, hai yêu cầu đủ chứng minh chỉ mục; thêm số yêu cầu không đổi cơ chế | Ghi nhận |
-| Thứ tự theo tên chuyên khoa có dấu tiếng Việt | Kết quả phụ thuộc collation của CSDL; I-12 chọn "Da liễu" và "Tim mạch" khác nhau ngay chữ cái đầu nên không phụ thuộc collation | **Cần xác nhận** collation mong muốn nếu cần thứ tự tiếng Việt chuẩn |
+| Thứ tự theo tên chuyên khoa có dấu tiếng Việt | Kết quả phụ thuộc collation của CSDL; I-12 chọn "Da liễu" và "Tim mạch" khác nhau ngay chữ cái đầu nên không phụ thuộc collation | Đã bổ sung I-18 sau khi nhóm chọn D3-22 (b) (mục "Cập nhật sau D3-22") |
 | SQL của repository ở mức unit | Repository chỉ chứa SQL, được kiểm qua test API (độ phủ 100% dòng, mục 7) | Ghi nhận |
 
 ## 6. Giả định và hạn chế
@@ -166,12 +166,12 @@ khoa 1, khớp dữ liệu mẫu của `src/db/seed.js`.
   `tests/api.test.js`. Cách dùng CSDL riêng cho mỗi file bị loại vì quy định không đụng CSDL hoặc cổng khác.
 - Unit test mock trên đối tượng module repository; nếu đổi tên hàm repository thì phải sửa mock (phụ thuộc giao
   diện repository, không phụ thuộc chi tiết bên trong service). U-09, U-10 kiểm tra dữ liệu được ghi xuống
-  repository, U-15, U-16 kiểm tra số lần truy vấn: đây là đầu ra quan sát được ở ranh giới unit, **Cần xác nhận**
-  Human chấp nhận mức phụ thuộc này (HC3-03).
+  repository, U-15, U-16 kiểm tra số lần truy vấn: đây là đầu ra quan sát được ở ranh giới unit, đề xuất
+  chấp nhận mức phụ thuộc này (D3-23, nhóm đã đồng ý ngày 2026-12-09; HC3-03).
 - I-01 cho phép lệch tối đa 60 giây giữa đồng hồ của Node và của container PostgreSQL.
 - Giả định A-03 đến A-05 của `coding-log.md` (ứng với Q2, Q3 của `development-context.md`) được kiểm bằng U-08,
-  U-16, I-08; test của 400 `Trạng thái mục chờ không hợp lệ` (U-15, I-13) trỏ về hợp đồng API-02 theo phương án (b)
-  của Q4, MA-04 vẫn mở. Nếu Human chọn phương án khác thì phải đổi các test này (**Cần xác nhận**).
+  U-16, I-08; test của 400 `Trạng thái mục chờ không hợp lệ` (U-15, I-13) trỏ về hợp đồng API-02 theo D3-10
+  (phương án (b) của Q4); AC mới cho lỗi này vẫn ở backlog (MA-04).
 - Vì service không kiểm tra trùng trước khi chèn (`coding-log.md` DV-05), cả I-04 (tuần tự) và I-05 (đồng thời) đều
   đi qua chỉ mục `one_active_entry_per_patient_specialty`; U-11 kiểm phần đổi lỗi `23505` thành 409 không cần CSDL.
 - Cách chạy tuần tự là phương án (a) của Q5 trong `development-context.md` (rủi ro R2).
@@ -219,11 +219,11 @@ kiểm tra độc lập đúng như A-07.
 
 | Câu hỏi Human Review (workbook) | Kết luận đề xuất | Quyết định và căn cứ |
 | --- | --- | --- |
-| **HC3-01** Các Unit Tests đã kiểm chứng đúng hành vi của coding task chưa? | Đạt | Mỗi test khẳng định mã lỗi, thông báo nguyên văn của `contracts/waiting-list.md` và việc có hay không ghi dữ liệu; 5/5 đột biến bị phát hiện (mục 7). **Cần xác nhận** của nhóm |
+| **HC3-01** Các Unit Tests đã kiểm chứng đúng hành vi của coding task chưa? | Đạt | Mỗi test khẳng định mã lỗi, thông báo nguyên văn của `contracts/waiting-list.md` và việc có hay không ghi dữ liệu; 5/5 đột biến bị phát hiện (mục 7). **Đã xác nhận** (nhóm, 2026-12-09) |
 | **HC3-02** Business Rules quan trọng đã được bao phủ chưa? | Đạt trong phạm vi CT-01 | BR-02 (kể cả đồng thời, I-05), BR-03 c, BR-04, BR-14, D3-06 đều có test (mục 3); AC-1.1 đến AC-1.7 đều có ít nhất một test trỏ đúng mã (Nguyên tắc VIII). Phần thuộc CT-02, CT-07, CT-08 đã ghi ở mục 5 |
-| **HC3-03** Có test nào phụ thuộc vào implementation thay vì behavior không? | Có, ở mức chấp nhận được | U-09, U-10 kiểm tra dữ liệu ghi xuống repository; U-15, U-16 và các khẳng định "không ghi" đếm số lần gọi repository mock. Đây là đầu ra ở ranh giới unit (giao diện repository), không kiểm tra hàm nội bộ của service. **Cần xác nhận** của nhóm chấp nhận, hoặc yêu cầu thay bằng test API tương đương |
-| **HC3-04** Có trường hợp quan trọng nào chưa được kiểm thử? | Có, đã ghi | Mục 5: thêm lại sau `removed` hoặc `fulfilled`, CHECK `closed_at`, `pendingOffer` có giá trị (thuộc task sau); lỗi 500 qua HTTP; body JSON sai cú pháp trả thông báo tiếng Anh (**Cần xác nhận**); collation tiếng Việt (**Cần xác nhận**) |
-| **HC3-05** Đã sẵn sàng chuyển sang Code Review chưa? | Sẵn sàng | `npm test` 46/46, lint sạch, 14 test cũ giữ nguyên và xanh, không thêm dependency; nguyên nhân gốc của việc test can thiệp nhau đã xử lý (mục 6). Đề nghị Bước 4 rà soát thêm DV-01, DV-02 và A-03 đến A-06 của `coding-log.md`. **Cần xác nhận** của nhóm |
+| **HC3-03** Có test nào phụ thuộc vào implementation thay vì behavior không? | Có, ở mức chấp nhận được | U-09, U-10 kiểm tra dữ liệu ghi xuống repository; U-15, U-16 và các khẳng định "không ghi" đếm số lần gọi repository mock. Đây là đầu ra ở ranh giới unit (giao diện repository), không kiểm tra hàm nội bộ của service. **Đã xác nhận** (D3-23, 2026-12-09): nhóm chấp nhận, không yêu cầu thay bằng test API tương đương |
+| **HC3-04** Có trường hợp quan trọng nào chưa được kiểm thử? | Có, đã ghi | Mục 5: thêm lại sau `removed` hoặc `fulfilled`, CHECK `closed_at`, `pendingOffer` có giá trị (thuộc task sau); lỗi 500 qua HTTP; body JSON sai cú pháp trả thông báo tiếng Anh (D3-17, backlog); collation tiếng Việt (đã thêm I-18 theo D3-22) |
+| **HC3-05** Đã sẵn sàng chuyển sang Code Review chưa? | Sẵn sàng | `npm test` 46/46, lint sạch, 14 test cũ giữ nguyên và xanh, không thêm dependency; nguyên nhân gốc của việc test can thiệp nhau đã xử lý (mục 6). Đề nghị Bước 4 rà soát thêm DV-01, DV-02 và A-03 đến A-06 của `coding-log.md`. **Đã xác nhận** (nhóm, 2026-12-09) |
 
 ## Cập nhật sau Bước 4 (Code Review)
 
@@ -236,3 +236,20 @@ Số liệu các mục trên là kết quả của Bước 3 (46 test: 14 cũ, 1
 | I-17 | 382 | Id vượt giới hạn integer được coi là không tìm thấy (404 hoặc `[]`), không thành lỗi máy chủ | D3-08, D3-09, RV-04 |
 
 Tổng sau cập nhật: 49 test (14 cũ, 18 unit test, 17 API test), 49/49 pass trong 3 lần chạy; nhánh 500 của router đã được kiểm thử. Chi tiết: `review-report.md`.
+
+## Cập nhật sau D3-22 (2026-12-09)
+
+Nhóm chọn D3-22 (b): danh sách chờ sắp tên chuyên khoa theo bảng chữ cái tiếng Việt. Bổ sung 1 API test hồi quy:
+
+| ID | Dòng | Kịch bản | Căn cứ |
+| --- | --- | --- | --- |
+| I-18 | 405 | Thêm chuyên khoa "Đa khoa", "Dinh dưỡng"; API-02 trả Da liễu, Dinh dưỡng, Đa khoa, Tim mạch (D trước Đ, Đ trước T) | D3-22, BR-04, RR-07 |
+
+| Lần chạy | Trạng thái mã | Kết quả |
+| --- | --- | --- |
+| RED | Thêm I-18, chưa sửa repository | `tests 50`, `pass 49`, `fail 1`; I-18 nhận Da liễu, Dinh dưỡng, Tim mạch, Đa khoa |
+| GREEN | Sau khi thêm `collate "vi-x-icu"` | `tests 50`, `pass 50`, `fail 0` trong 3 lần chạy liên tiếp; `npm run lint` sạch |
+
+Tổng sau cập nhật: 50 test (14 cũ, 18 unit test, 18 API test). Các lần chạy dùng CSDL tạm `medbook_test` (tạo bằng
+`createdb`, xóa sau khi chạy) vì `npm test` xóa và nạp lại dữ liệu của CSDL trong `DATABASE_URL`; CSDL `medbook` của
+ứng dụng đang chạy không bị đụng tới.
