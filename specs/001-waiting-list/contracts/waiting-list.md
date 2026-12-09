@@ -78,7 +78,8 @@ thời điểm máy chủ ghi nhận (BR-04). Thêm mục chờ KHÔNG kích ho�
 | `status` | `active`, `fulfilled`, `removed` | `active` |
 | `specializationId` | số nguyên | tất cả chuyên khoa |
 
-**Thành công** `200 { "data": [<Mục chờ>, ...] }`, sắp theo tên chuyên khoa, rồi thứ tự chọn BR-04 (hạng
+**Thành công** `200 { "data": [<Mục chờ>, ...] }`, sắp theo tên chuyên khoa (bảng chữ cái tiếng Việt, ví dụ
+`Da liễu`, `Dinh dưỡng`, `Đa khoa`; Human D3-22), rồi thứ tự chọn BR-04 (hạng
 ưu tiên, `createdAt`, `id`), để nhân viên thấy ai sẽ được xét trước. Danh sách rỗng trả `[]`.
 
 **Lỗi**: 400 `Trạng thái mục chờ không hợp lệ`; 403 `Không đủ quyền`.

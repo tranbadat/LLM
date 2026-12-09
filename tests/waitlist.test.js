@@ -399,3 +399,32 @@ test("D3-08 D3-09 an id beyond the integer range is treated as not found, never 
   assert.equal(list.response.status, 200);
   assert.deepEqual(list.body.data, []);
 });
+
+// ---------- Bổ sung sau xác nhận D3-22 (human-decisions.md): thứ tự tên chuyên khoa theo tiếng Việt ----------
+
+test("D3-22 BR-04 API-02 orders specialization names by Vietnamese collation (Đ after D, before T)", async () => {
+  // Hai chuyên khoa ngoài dữ liệu mẫu; migrateAndSeed({ reset: true }) ở beforeEach dọn lại sau test.
+  const inserted = await pool.query(
+    "insert into specializations (name) values ($1), ($2) returning id, name",
+    ["Đa khoa", "Dinh dưỡng"],
+  );
+  const idByName = Object.fromEntries(inserted.rows.map((row) => [row.name, row.id]));
+
+  for (const [patientId, specializationId] of [
+    [AN, TIM_MACH],
+    [LINH, idByName["Đa khoa"]],
+    [HUY, idByName["Dinh dưỡng"]],
+    [NHI, DA_LIEU],
+  ]) {
+    const { response } = await addEntry({ patientId, specializationId, priority: "normal" });
+    assert.equal(response.status, 201);
+  }
+
+  const { response, body } = await listEntries();
+  assert.equal(response.status, 200);
+  // Bảng chữ cái tiếng Việt: D < Đ < T. Thứ tự theo mã byte sẽ đặt "Đa khoa" sau "Tim mạch".
+  assert.deepEqual(
+    body.data.map((entry) => entry.specialization),
+    ["Da liễu", "Dinh dưỡng", "Đa khoa", "Tim mạch"],
+  );
+});
