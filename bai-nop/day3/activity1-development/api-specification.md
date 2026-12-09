@@ -117,7 +117,7 @@ Seed không tạo mục chờ nào; `resetData()` xóa `waiting_list_entries` v�
 
 ## 3. Đối tượng Mục chờ (response)
 
-Do `entrySelect` trả về (`waitingListRepository.js:7-29`), dùng chung cho API-01 và API-02.
+Do `entrySelect` trả về (`waitingListRepository.js:11-33`), dùng chung cho API-01 và API-02.
 
 | Trường | Kiểu | Nguồn dữ liệu | Ghi chú |
 | --- | --- | --- | --- |
@@ -132,7 +132,7 @@ Do `entrySelect` trả về (`waitingListRepository.js:7-29`), dùng chung cho A
 | `priority` | chuỗi | `w.priority` | `urgent`, `high` hoặc `normal` |
 | `status` | chuỗi | `w.status` | CT-01 chỉ tạo `active` |
 | `createdAt` | chuỗi ISO 8601 UTC có mili giây | `w.created_at` (`timestamptz default now()`, `migrate.js:65`) | Thời điểm máy chủ CSDL ghi nhận (BR-04, FR-001); I-01 kiểm định dạng `YYYY-MM-DDTHH:MM:SS.sssZ` |
-| `pendingOffer` | luôn `null` | `null as "pendingOffer"` (`waitingListRepository.js:21`) | D3-03: bảng `appointment_offers` (ENT-02) chưa tồn tại trong CT-01 |
+| `pendingOffer` | luôn `null` | `null as "pendingOffer"` (`waitingListRepository.js:25`) | D3-03: bảng `appointment_offers` (ENT-02) chưa tồn tại trong CT-01 |
 
 Cột `closed_at` của ENT-01 (`migrate.js:66`) không được trả về, giống đối tượng Mục chờ của hợp đồng.
 
@@ -183,7 +183,7 @@ Ví dụ suy từ thứ tự trên (đọc mã, chưa có test nhiều lỗi cù
 `Thiếu patientId`; `patientId = "abc"` và `priority = "low"` -> 400 `Mức ưu tiên không hợp lệ`.
 
 **Thành công**: `201 { "data": <Mục chờ> }` với `status = "active"`, `pendingOffer = null`, `createdAt` do máy chủ
-ghi; dòng vừa chèn được đọc lại đầy đủ bằng `findDetailedById` (`waitingListRepository.js:52-60`). Kiểm chứng: I-01
+ghi; dòng vừa chèn được đọc lại đầy đủ bằng `findDetailedById` (`waitingListRepository.js:56-64`). Kiểm chứng: I-01
 (không bác sĩ, `urgent`), I-02 (bác sĩ Tuấn, `high`), U-09, U-10.
 
 - Cùng bệnh nhân ở chuyên khoa khác: 201, giới hạn chỉ áp dụng trong một chuyên khoa (AC-1.3; I-03).
@@ -213,7 +213,7 @@ buộc khác) không bị đổi thành 409 mà thành 500 `Lỗi máy chủ` (U
 | E-11 | 409 | `Bệnh nhân đã có mục chờ đang hoạt động ở chuyên khoa này` | Bệnh nhân đã có mục `active` ở cùng chuyên khoa (có hoặc không bác sĩ), kể cả hai yêu cầu đồng thời | AC-1.4; FR-002; BR-02 (D-20); D3-15 | I-04, I-05, U-11 |
 | E-12 | 500 | `Lỗi máy chủ` | Lỗi không lường trước (lỗi CSDL khác, mất kết nối, kể cả trong `demoAuth`); lỗi gốc giữ ở `cause` để ghi log, không lộ thông báo PostgreSQL | FR-025; HT-GAP-06; `safeError.js:8-13`; `waitingList.routes.js:40-45` (RV-01) | `waitlist.test.js:333`, U-12, U-18 |
 | E-13 | 400 | Thông báo tiếng Anh của `express.json()` (đã thử tay: `Expected property name or '}' in JSON at position 1`) | Body không phải JSON hợp lệ; bị chặn trước khi tới route | D3-17 (ngoài phạm vi CT-01, lệch FR-025) | `coding-log.md` mục 7; không có test |
-| E-14 | 413, 415 | Thông báo tiếng Anh của `express.json()` | Body lớn hơn 100 kB (giới hạn mặc định, `body-parser/lib/types/json.js:56-58`) hoặc charset không hỗ trợ | Cùng loại với D3-17 | Đọc mã thư viện; chưa thử (**Cần xác nhận** nguyên văn thông báo) |
+| E-14 | 413, 415 | Thông báo tiếng Anh của `express.json()` | Body lớn hơn 100 kB (giới hạn mặc định, `body-parser/lib/types/json.js:56-58`) hoặc charset không hỗ trợ | Cùng loại với D3-17; đã xác nhận D3-24 (2026-12-09): gộp vào D3-17, backlog | Đọc mã thư viện; nguyên văn thông báo chưa thử, QA kiểm ở Activity 2 |
 
 **Tiêu chí**: AC-1.1 đến AC-1.7 (phần "gỡ" của AC-1.7 thuộc API-03, ngoài phạm vi theo D3-04).
 
@@ -231,12 +231,13 @@ buộc khác) không bị đổi thành 409 mà thành 500 `Lỗi máy chủ` (U
 **Thứ tự kiểm tra**: 401 -> 403 -> `status` -> `specializationId` (`waitingListService.js:96-109`).
 
 **Thành công**: `200 { "data": [<Mục chờ>, ...] }`; không có mục nào khớp thì `{ "data": [] }`. Không phân trang:
-trả mọi mục khớp bộ lọc (đọc mã `waitingListRepository.js:41-49`; hợp đồng cũng không có phân trang).
+trả mọi mục khớp bộ lọc (đọc mã `waitingListRepository.js:45-53`; hợp đồng cũng không có phân trang).
 
-**Thứ tự sắp xếp** (`waitingListRepository.js:4`, `:27`: `order by sp.name, <hạng ưu tiên>, w.created_at, w.id`,
+**Thứ tự sắp xếp** (`waitingListRepository.js:4`, `:8`, `:31`: `order by sp.name collate "vi-x-icu", <hạng ưu tiên>, w.created_at, w.id`,
 đều tăng dần; khớp `contracts/waiting-list.md:81-82` và BR-04, D-03):
 
-1. Tên chuyên khoa theo collation của CSDL (đã đọc: `en_US.utf8` cho CSDL `medbook`), ví dụ `Da liễu` trước `Tim mạch`.
+1. Tên chuyên khoa theo bảng chữ cái tiếng Việt (collation ICU `vi-x-icu`, Human D3-22), không theo collation mặc định
+   `en_US.utf8` của CSDL. Ví dụ: `Da liễu`, `Dinh dưỡng`, `Đa khoa`, `Tim mạch` (I-18).
 2. Hạng ưu tiên: `urgent` (1) trước `high` (2) trước `normal` (3), tính trong truy vấn, không lưu cột.
 3. `createdAt` tăng dần: vào danh sách chờ trước thì đứng trước.
 4. `id` tăng dần khi trùng thời điểm.
@@ -265,14 +266,14 @@ Không có lỗi 404 cho `specializationId` (D3-09).
 
 | Quyết định | Hành vi hiện thực | Vị trí mã | Kiểm chứng |
 | --- | --- | --- | --- |
-| D3-03 | `pendingOffer` luôn `null` ở API-01 và API-02 | `waitingListRepository.js:6`, `:21` | I-01 |
+| D3-03 | `pendingOffer` luôn `null` ở API-01 và API-02 | `waitingListRepository.js:10`, `:21` | I-01 |
 | D3-06 | Thêm mục chờ không gọi Offer Engine, không đổi slot, lịch hẹn | `waitingListService.js:1-4` (không import Engine), `:65-85` | I-14 |
 | D3-08 | Mã trong body không phải số nguyên dương viết đầy đủ -> 404 với cùng thông báo "Không tìm thấy ..." như khi không tồn tại; `doctorId` rỗng hoặc `null` = không chỉ định bác sĩ | `validate.js:23-30`; `waitingListService.js:30-44` | I-08, U-08; `waitlist.test.js:358`, `:382` |
 | D3-09 | `specializationId` không hợp lệ hoặc không tồn tại ở API-02 -> 200 `[]` | `waitingListService.js:102-104` | U-16; `waitlist.test.js:382` |
 | D3-10 | Test của 400 `Trạng thái mục chờ không hợp lệ` trỏ về bảng lỗi API-02 của hợp đồng, chưa có AC (MA-04) | `waitingListService.js:87-93` | I-13, U-15 |
 | D3-13 | Giữ bộ lọc `status` `active`, `fulfilled`, `removed` | `waitingListService.js:8`, `:87-93` | I-13, U-15 |
 | D3-14 | Thứ tự kiểm tra: thiếu trường -> giá trị `priority` -> tồn tại bệnh nhân, chuyên khoa, bác sĩ -> bác sĩ thuộc chuyên khoa | `waitingListService.js:23-38`, `:47-59`, `:66-69` | Từng nhánh có test (mục 4); thứ tự giữa các nhánh: đọc mã |
-| D3-15 | Chống trùng chỉ dựa vào chỉ mục duy nhất từng phần và `23505` -> 409, không đọc trước | `waitingListRepository.js:51-60`; `waitingListService.js:61-63`, `:78-84`; `migrate.js:71-73` | I-04, I-05, U-11, U-12 |
+| D3-15 | Chống trùng chỉ dựa vào chỉ mục duy nhất từng phần và `23505` -> 409, không đọc trước | `waitingListRepository.js:55-64`; `waitingListService.js:61-63`, `:78-84`; `migrate.js:71-73` | I-04, I-05, U-11, U-12 |
 | D3-17 | Body JSON sai cú pháp -> 400 tiếng Anh của `express.json()` (hành vi có sẵn, lệch FR-025), ngoài phạm vi CT-01, backlog | `server.js:15`, `:40-44` (không sửa) | Thử tay ở `coding-log.md` mục 7 |
 
 ## 7. Khác biệt so với contract WB-2
@@ -297,7 +298,7 @@ toàn bộ thông báo lỗi tiếng Việt của API-01, API-02 khớp nguyên 
 | LR-03 | `doctorId = ""` | Như không chỉ định bác sĩ (`waitlist.test.js:358`) | D3-08 (A-04) |
 | LR-04 | `specializationId` không hợp lệ ở API-02 | 200 `[]` | D3-09 (A-05, DV-06) |
 | LR-05 | Thứ tự kiểm tra khi có nhiều lỗi | Như mục 4 | D3-14 (A-06) |
-| LR-06 | `?status=` rỗng | Dùng mặc định `active` | **Cần xác nhận**: thuộc A-05 nhưng nội dung D3-09 chỉ nêu phần `specializationId` |
+| LR-06 | `?status=` rỗng | Dùng mặc định `active` | Đã xác nhận D3-21 (2026-12-09): giữ mặc định `active`; trước đó thuộc A-05 nhưng D3-09 chỉ nêu phần `specializationId` |
 
 ## 8. Ngoài phạm vi CT-01
 
@@ -375,7 +376,7 @@ Development Package (nguồn ngữ cảnh chính cho QA ở Activity 2).
 | Câu hỏi | Kết luận đề xuất | Quyết định và căn cứ |
 | --- | --- | --- |
 | Đặc tả có mô tả đúng hành vi của mã nguồn CT-01 không? | Đạt tại lần đọc 2 ở mục 0 | Mỗi quy tắc dẫn `file:dòng` và mã test; phạm vi API-01, API-02 theo D3-01. Thay đổi RV-01 của Bước 4 đã được đưa vào (mục 1, 2, 4, 5); nếu Bước 4 tiếp tục sửa mã, đối chiếu lại theo dấu vân tay ở mục 0 |
-| Có thay đổi hợp đồng WB-2 nào chưa được Human quyết định không? | Không | Khác biệt KB-01 theo D3-03, KB-02 theo D3-17; điểm bỏ ngỏ LR-01 đến LR-05 theo D3-08, D3-09, D3-14; LR-06 còn **Cần xác nhận** |
+| Có thay đổi hợp đồng WB-2 nào chưa được Human quyết định không? | Không | Khác biệt KB-01 theo D3-03, KB-02 theo D3-17; điểm bỏ ngỏ LR-01 đến LR-05 theo D3-08, D3-09, D3-14; LR-06 theo D3-21 (đã xác nhận 2026-12-09) |
 | Phần ngoài phạm vi đã được nêu rõ để QA không kiểm thử nhầm chưa? | Đạt | Mục 8: API-03 đến API-06, `pendingOffer`, Offer Engine, giao diện (D3-03, D3-04, D3-06) |
 | Hạn chế đã biết và hành vi đặc biệt đã được nêu để QA đặt đúng kỳ vọng chưa? | Đạt | D3-03, D3-06, D3-09, D3-17 (mục 6, 7, 8) |
-| Còn điểm nào chưa kiểm chứng? | Có, đã đánh dấu | (1) Curl chưa chạy trên máy chủ thật; (2) LR-06 `?status=` rỗng; (3) nguyên văn thông báo 413, 415 (E-14); (4) thứ tự giữa các nhánh lỗi chỉ đọc mã, chưa có test nhiều lỗi cùng lúc (D3-14 đã chấp nhận thứ tự này) |
+| Còn điểm nào chưa kiểm chứng? | Có, đã đánh dấu | (1) Curl chưa chạy trên máy chủ thật; (2) LR-06 `?status=` rỗng đã chốt theo D3-21; (3) nguyên văn thông báo 413, 415 (E-14, D3-24); (4) thứ tự giữa các nhánh lỗi chỉ đọc mã, chưa có test nhiều lỗi cùng lúc (D3-14 đã chấp nhận thứ tự này) |

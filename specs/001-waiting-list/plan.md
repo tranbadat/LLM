@@ -49,7 +49,7 @@ không phải dependency)
 **Testing**: `node --test` với `node:assert`, test tích hợp qua HTTP thật và cơ sở dữ liệu thật, không
 mock, vẫn bắt buộc để chứng minh Acceptance Criteria; file mới `tests/waitlist.test.js`. Unit test cho logic
 nghiệp vụ của service được phép dùng repository giả lập, không cần cơ sở dữ liệu (Human D3-05, D3-12; file mới
-`tests/waitlist.unit.test.js`); unit test không thay thế test tích hợp. `tests/api.test.js` (14 test) không sửa;
+`tests/waitlist.unit.test.js`); unit test không thay thế test tích hợp. `tests/api.test.js` (14 test) không sửa; `npm test` chạy tuần tự từng file bằng `tests/run-serial.js` vì các file test dùng chung một cơ sở dữ liệu (Human D3-11);
 ESLint 8 (`npm run lint`)
 
 **Target Platform**: máy chủ Linux trong container `node:20-alpine`, chạy bằng `docker compose up`

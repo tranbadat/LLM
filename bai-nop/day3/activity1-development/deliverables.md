@@ -41,12 +41,12 @@ Task được chọn: **CT-01** (Human D3-01). Lý do: Must, là gốc phụ thu
 | --- | --- | --- |
 | Mới | `src/routes/waitingList.routes.js` | `POST /api/waiting-list`, `GET /api/waiting-list`; `demoAuth` + `requireRole("staff")`; bộ xử lý lỗi an toàn của router |
 | Mới | `src/services/waitingListService.js` | Kiểm tra dữ liệu (FR-003), kiểm tra tồn tại bệnh nhân, chuyên khoa, bác sĩ và bác sĩ thuộc chuyên khoa, ánh xạ lỗi 23505 -> 409 (BR-02) |
-| Mới | `src/repositories/waitingListRepository.js` | SQL tham số hóa; thứ tự BR-04 (tên chuyên khoa, hạng ưu tiên, `created_at`, `id`) |
+| Mới | `src/repositories/waitingListRepository.js` | SQL tham số hóa; thứ tự BR-04 (tên chuyên khoa theo bảng chữ cái tiếng Việt, hạng ưu tiên, `created_at`, `id`) |
 | Mới | `src/utils/safeError.js` | Lỗi ngoài dự kiến -> 500 `Lỗi máy chủ`, không lộ chi tiết kỹ thuật |
 | Sửa | `src/db/migrate.js` | Bảng `waiting_list_entries`, CHECK, chỉ mục duy nhất từng phần `one_active_entry_per_patient_specialty` |
 | Sửa | `src/db/seed.js`, `src/utils/validate.js`, `src/repositories/doctorRepository.js`, `server.js` | Truncate bảng mới; `toPositiveInt`; tìm chuyên khoa, bác sĩ theo id; đăng ký router |
 | Sửa | `package.json`, mới `tests/run-serial.js` | Chạy các file test tuần tự (D3-11) |
-| Mới | `tests/waitlist.unit.test.js`, `tests/waitlist.test.js` | 18 unit test (mock repository) và 17 API test trên DB thật |
+| Mới | `tests/waitlist.unit.test.js`, `tests/waitlist.test.js` | 18 unit test (mock repository) và 18 API test trên DB thật |
 
 Không thêm dependency; 16 endpoint và 14 test hiện có giữ nguyên.
 
@@ -54,7 +54,7 @@ Không thêm dependency; 16 endpoint và 14 test hiện có giữ nguyên.
 
 **Unit Tests và API Tests**
 
-- `npm test`: 49/49 pass (14 test cũ, 18 unit test, 17 API test); `npm run lint` sạch.
+- `npm test`: 50/50 pass (14 test cũ, 18 unit test, 18 API test); `npm run lint` sạch.
 - Mỗi API test gắn mã AC; AC-1.1 đến AC-1.7 đều có test, gồm test hai yêu cầu thêm đồng thời: đúng một 201, một 409, một mục `active`.
 - Coverage unit test của `waitingListService.js`: 100% dòng, nhánh, hàm.
 - Kiểm tra đột biến: cố ý phá 5 luật trong service, cả 5 đều bị test phát hiện.
@@ -68,12 +68,14 @@ Không thêm dependency; 16 endpoint và 14 test hiện có giữ nguyên.
 | RV-02 | Minor | Nhánh 500 chưa có test qua HTTP (lý do RV-01 lọt qua) | Điều chỉnh: phủ bằng test hồi quy của RV-01 |
 | RV-03 | Minor | Id dạng chuỗi số, `doctorId` là `null` hoặc rỗng chưa có test; 2 đột biến lọt qua 32 test ban đầu | Chấp nhận, đã thêm test |
 | RV-04 | Minor | Id vượt giới hạn integer chưa có test; nếu bỏ kiểm tra thì trả 500 thay vì 404 hoặc `[]` | Chấp nhận, đã thêm test |
-| RV-05, RV-06 | Minor | Comment cũ còn ghi "Cần xác nhận"; `plan.md` chưa cập nhật theo D3-11, D3-12 | Chấp nhận; `plan.md` còn thiếu dòng về runner tuần tự |
+| RV-05, RV-06 | Minor | Comment cũ còn ghi "Cần xác nhận"; `plan.md` chưa cập nhật theo D3-11, D3-12 | Chấp nhận, đã sửa cả hai |
 | RV-07 | Minor | Thêm mục chờ tốn 5 lượt truy vấn DB | Tech debt |
 | RV-08, RV-09 | Minor | 16 endpoint cũ còn lộ thông báo PostgreSQL, JSON sai định dạng trả tiếng Anh; API-02 chưa phân trang | Hoãn: cần đổi endpoint cũ hoặc contract |
 | RV-10 | Minor | Development Context kỳ vọng SELECT kiểm tra trùng trước khi insert | Từ chối: đã quyết định ở D3-15 |
 
 Sau khi sửa: test hồi quy của RV-01 được viết trước và fail trên code cũ (RED), sau đó 49/49 pass trong 3 lần chạy liên tiếp; 5 đột biến bổ sung (M-06 đến M-10) đều bị test phát hiện.
+
+Sau khi nhóm chọn D3-22 (sắp tên chuyên khoa theo tiếng Việt): test I-18 viết trước và fail trên code cũ ("Đa khoa" đứng sau "Tim mạch"), sau khi thêm `collate "vi-x-icu"` thì 50/50 pass trong 3 lần chạy liên tiếp.
 
 ## 4. Human-AI Collaboration
 
@@ -91,15 +93,16 @@ Sau khi sửa: test hồi quy của RV-01 được viết trước và fail trê
 - Trả lời 8 câu hỏi mở của Development Context (D3-07 đến D3-14), ví dụ id không phải số nguyên dương -> 404 (D3-08).
 - Chống trùng chỉ dựa vào chỉ mục duy nhất, không thêm SELECT kiểm tra trước (D3-15): AI ở Development Context đề xuất kiểm tra trước, nhưng một SELECT không khóa được dòng chưa tồn tại.
 - Chấp nhận hoặc từ chối từng issue của Code Review; xếp lỗi JSON sai định dạng (thông báo tiếng Anh, có từ trước) ra ngoài phạm vi CT-01 (D3-17).
+- Không theo đề xuất của AI ở D3-22: AI đề xuất ghi nhận thứ tự theo collation mặc định là hạn chế đã biết; nhóm yêu cầu sửa để danh sách chờ sắp tên chuyên khoa theo tiếng Việt (D, Đ, ...). Các đề xuất D3-21, D3-23 đến D3-25 được nhóm đồng ý.
 
 ## 5. Quality Gate Decision
 
-Đề xuất: **PASS - Ready for QA**, với các hạn chế đã biết bàn giao cho QA.
+Quyết định (HD5-01, nhóm xác nhận ngày 2026-12-09): **PASS - Ready for QA**, với các hạn chế đã biết bàn giao cho QA.
 
 Căn cứ:
 
 - Đúng phạm vi CT-01; AC-1.1 đến AC-1.7 đã hiện thực và có test (phần "gỡ mục chờ" của AC-1.7 chuyển sang CT-07).
-- 49/49 test pass, lint sạch, 14 test cũ không đổi.
+- 50/50 test pass, lint sạch, 14 test cũ không đổi.
 - Code Review đã thực hiện, issue được chấp nhận đã sửa và có test hồi quy.
 
 Hạn chế QA cần biết:

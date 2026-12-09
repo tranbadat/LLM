@@ -165,7 +165,7 @@
       <div class="kpis">
         <div class="kpi"><div class="v teal">10</div><div class="l">coding task phân rã từ US-01 đến US-06 (53 AC, 16 BR)</div></div>
         <div class="kpi"><div class="v">CT-01</div><div class="l">task được chọn và hiện thực trong workshop</div></div>
-        <div class="kpi"><div class="v ok">49/49</div><div class="l">test pass (14 cũ, 18 unit, 17 API); lint sạch</div></div>
+        <div class="kpi"><div class="v ok">50/50</div><div class="l">test pass (14 cũ, 18 unit, 18 API); lint sạch</div></div>
         <div class="kpi"><div class="v ok">PASS</div><div class="l">Quality Gate: Ready for QA, 0 issue Critical</div></div>
       </div>
       <div class="cols-62" style="display: grid; gap: 1.2cqw; min-height: 0;">
@@ -268,7 +268,7 @@
             <div class="down">|</div>
             <div class="layer"><span class="n">Service</span><span><code>waitingListService.js</code>: kiểm tra dữ liệu (FR-003), tồn tại bệnh nhân, chuyên khoa, bác sĩ; bác sĩ thuộc chuyên khoa; 23505 -&gt; 409 (BR-02)</span></div>
             <div class="down">|</div>
-            <div class="layer"><span class="n">Repository</span><span><code>waitingListRepository.js</code>, <code>doctorRepository.js</code>: SQL tham số hóa; thứ tự BR-04 (chuyên khoa, hạng ưu tiên, thời điểm, id)</span></div>
+            <div class="layer"><span class="n">Repository</span><span><code>waitingListRepository.js</code>, <code>doctorRepository.js</code>: SQL tham số hóa; thứ tự BR-04 (chuyên khoa theo tiếng Việt, hạng ưu tiên, thời điểm, id)</span></div>
             <div class="down">|</div>
             <div class="layer db"><span class="n">PostgreSQL</span><span>Bảng <code>waiting_list_entries</code>, CHECK, chỉ mục duy nhất từng phần <code>one_active_entry_per_patient_specialty</code></span></div>
           </div>
@@ -296,7 +296,7 @@
             <tr><td><span class="tag t-mod">Sửa</span></td><td><code>server.js</code>, <code>package.json</code></td><td>Đăng ký router; lệnh test tuần tự</td></tr>
             <tr><td><span class="tag t-new">Mới</span></td><td><code>tests/run-serial.js</code></td><td>Chạy file test lần lượt (D3-11)</td></tr>
             <tr><td><span class="tag t-new">Mới</span></td><td><code>tests/waitlist.unit.test.js</code></td><td>18 unit test, mock repository</td></tr>
-            <tr><td><span class="tag t-new">Mới</span></td><td><code>tests/waitlist.test.js</code></td><td>17 API test trên DB thật</td></tr>
+            <tr><td><span class="tag t-new">Mới</span></td><td><code>tests/waitlist.test.js</code></td><td>18 API test trên DB thật</td></tr>
           </tbody>
         </table>
       </div>
@@ -316,7 +316,7 @@
     <div class="body cols-55">
       <div class="col">
         <div class="kpis" style="grid-template-columns: repeat(3, 1fr);">
-          <div class="kpi"><div class="v ok">49/49</div><div class="l">test pass, 3 lần liên tiếp</div></div>
+          <div class="kpi"><div class="v ok">50/50</div><div class="l">test pass, 3 lần liên tiếp</div></div>
           <div class="kpi"><div class="v teal">100%</div><div class="l">dòng, nhánh, hàm của service (unit test)</div></div>
           <div class="kpi"><div class="v ok">10/10</div><div class="l">đột biến cố ý bị test phát hiện</div></div>
         </div>
@@ -345,7 +345,7 @@
             <tr><td class="id">RV-02</td><td>Nhánh 500 chưa có test qua HTTP</td><td>Phủ bằng test của RV-01</td></tr>
             <tr><td class="id">RV-03</td><td>Id dạng chuỗi số, <code>doctorId</code> rỗng chưa có test</td><td><b>Thêm test</b></td></tr>
             <tr><td class="id">RV-04</td><td>Id vượt giới hạn integer gây 500 nếu bỏ kiểm tra</td><td><b>Thêm test</b></td></tr>
-            <tr><td class="id">RV-05, 06</td><td>Comment cũ; <code>plan.md</code> chưa cập nhật</td><td>Sửa; còn thiếu 1 dòng</td></tr>
+            <tr><td class="id">RV-05, 06</td><td>Comment cũ; <code>plan.md</code> chưa cập nhật</td><td>Đã sửa</td></tr>
             <tr><td class="id">RV-07</td><td>Thêm mục chờ tốn 5 lượt truy vấn</td><td>Tech debt</td></tr>
             <tr><td class="id">RV-08, 09</td><td>Endpoint cũ lộ lỗi PostgreSQL; API-02 chưa phân trang</td><td>Hoãn: đổi endpoint cũ hoặc contract</td></tr>
             <tr><td class="id">RV-10</td><td>Đề xuất SELECT kiểm tra trùng trước khi insert</td><td>Từ chối (D3-15)</td></tr>
@@ -363,7 +363,7 @@
         <h1><span class="q">4</span>Human-AI Collaboration</h1>
         <div class="case">AI làm tốt gì và Human phải điều chỉnh hoặc quyết định điều gì?</div>
       </div>
-      <div class="who"><b>AI đề xuất, Human quyết định</b>D3-01..17, RD-01..10, HD5-01</div>
+      <div class="who"><b>AI đề xuất, Human quyết định</b>D3-01..17, D3-21..25, RD-01..10, HD5-01</div>
     </header>
     <div class="body cols-2">
       <div class="box teal">
@@ -386,6 +386,7 @@
           <li><span><b>Bác đề xuất của AI</b> kiểm tra trùng bằng SELECT trước khi insert: SELECT không khóa được dòng chưa tồn tại; chống trùng chỉ dựa vào chỉ mục duy nhất (D3-15).</span></li>
           <li><span><b>Duyệt từng issue review</b>: chấp nhận, điều chỉnh, hoãn hoặc từ chối (RD-01 đến RD-10).</span></li>
           <li><span><b>Giới hạn phạm vi sửa</b>: lỗi JSON sai định dạng có từ trước, để ngoài CT-01 (D3-17).</span></li>
+          <li><span><b>Không theo đề xuất của AI</b> ở D3-22: yêu cầu sắp tên chuyên khoa theo tiếng Việt (D trước Đ), có test I-18.</span></li>
         </ul>
       </div>
     </div>
@@ -409,7 +410,7 @@
           <tbody>
             <tr><td class="id">QG-1</td><td>Đúng phạm vi coding task</td><td>Chỉ API-01, API-02, ENT-01; không có API-03, UI, Offer Engine</td></tr>
             <tr><td class="id">QG-2</td><td>BR và AC đã hiện thực</td><td>AC-1.1 đến AC-1.7 có vị trí mã và test; BR-02, BR-03 c, BR-04, BR-14</td></tr>
-            <tr><td class="id">QG-3</td><td>Unit Tests chạy và đạt</td><td>49/49 pass 3 lần, lint sạch</td></tr>
+            <tr><td class="id">QG-3</td><td>Unit Tests chạy và đạt</td><td>50/50 pass 3 lần, lint sạch</td></tr>
             <tr><td class="id">QG-4</td><td>Code Review hoàn thành</td><td>10 issue có quyết định RD-01 đến RD-10</td></tr>
             <tr><td class="id">QG-5</td><td>Không còn Critical</td><td>0 Critical; Major RV-01 đã sửa, có test hồi quy</td></tr>
             <tr><td class="id">QG-6</td><td>Hạn chế, rủi ro đã ghi nhận</td><td>Known Issues KI-01 đến KI-14</td></tr>

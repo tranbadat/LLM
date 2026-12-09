@@ -27,21 +27,20 @@
 | 2. AI-Assisted Coding | Source Code + `coding-log.md` | Migration ENT-01, repository, service, route API-01, API-02 |
 | 3. AI-Assisted Unit Testing | Test source + `unit-test-report.md` | 18 unit test (mock repository), 14 API test; runner tuần tự (D3-11) |
 | 4. AI-Assisted Code Review | `review-report.md` | 10 issue (0 Critical, 1 Major, 9 Minor); sửa RV-01, thêm 3 test hồi quy |
-| 5. Development Quality Gate | `development-handoff.md` | 6/6 tiêu chí Đạt; đề xuất PASS - Ready for QA (HD5-01) |
+| 5. Development Quality Gate | `development-handoff.md` | 6/6 tiêu chí Đạt; PASS - Ready for QA (HD5-01, nhóm đã xác nhận) |
 | Development Package | `api-specification.md` | Đặc tả API-01, API-02 đúng như đã hiện thực, bàn giao cho QA |
 | Deliverables | `deliverables.md` | Nội dung trình bày 5 phút theo 5 câu hỏi của workbook |
 
 ## 3. Kết quả kiểm chứng
 
-- `npm test`: 49/49 pass (14 test cũ, 18 unit test, 17 API test); `npm run lint`: sạch.
+- `npm test`: 50/50 pass (14 test cũ, 18 unit test, 18 API test); `npm run lint`: sạch.
 - Không thêm dependency; 16 endpoint và 14 test hiện có không đổi hành vi.
 - Mã nguồn CT-01 nằm trên nhánh `feature/waitlist` của repo `medbook`.
 
 ## 4. Quyết định Human trong Day 3
 
-D3-01 đến D3-17 (ghi tại `development-context.md` mục 9 và `coding-log.md`), RD-01 đến RD-10 (quyết định cho từng issue review, `review-report.md`), HD5-01 (Quality Gate, `development-handoff.md`). Các quyết định do AI đề xuất và được nhóm xác nhận.
+D3-01 đến D3-17 (ghi tại `development-context.md` mục 9 và `coding-log.md`), D3-21 đến D3-25 (`human-decisions.md` mục A, nhóm đã xác nhận ngày 2026-12-09; D3-22 nhóm chọn sắp tên chuyên khoa theo tiếng Việt thay cho đề xuất của AI), RD-01 đến RD-10 (quyết định cho từng issue review, `review-report.md`), HD5-01 (Quality Gate, `development-handoff.md`). Các quyết định do AI đề xuất và được nhóm xác nhận.
 
 ## 5. Việc còn mở
 
-- `specs/001-waiting-list/plan.md` chưa ghi lệnh chạy test tuần tự `tests/run-serial.js` (D3-11, RV-06).
 - Activity 2 (QA): `qa-context.md`, `test-execution-report.md`, `test-analysis-report.md`, `qa-assessment.md` dùng Development Package ở trên làm đầu vào.
