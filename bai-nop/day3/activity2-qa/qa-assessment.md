@@ -143,7 +143,7 @@ Giải thích rõ căn cứ cho khuyến nghị và các vấn đề cần đư�
 
 | Mã | Rủi ro còn lại | Mức | Căn cứ | Xử lý đề xuất |
 | --- | --- | --- | --- | --- |
-| RK-01 | Phiên bản đạt 30/30 (gồm bản sửa mã xác thực dùng chung, làm sau HD5-01) chưa commit và chưa chạy CI: kết quả chưa tái lập được trên một mã commit | Trung bình | OI-03 (`test-analysis-report.md` mục 6.1) | RC-01, RC-02 |
+| RK-01 | Phiên bản đạt 30/30 (gồm bản sửa mã xác thực dùng chung, làm sau HD5-01) chưa commit và chưa chạy CI: kết quả chưa tái lập được trên một mã commit. **Đã đóng** sau RC-01, RC-02 (mục 8) | Trung bình | OI-03 (`test-analysis-report.md` mục 6.1) | RC-01, RC-02 |
 | RK-02 | Hồi quy của 13 endpoint cũ sau bản sửa DF-01 chỉ có bằng chứng thăm dò, chưa nằm trong `npm test` | Thấp | `test-analysis-report.md` mục 3.2; NFR-01 | **Đã đóng**: RT-01 đến RT-04 trong `npm test` (D3-30, mục 8) |
 | RK-03 | CSDL triển khai khác image đã kiểm (CI `postgres:16`, PostgreSQL không ICU): API-01, API-02 trả 500 nếu thiếu `vi-x-icu`. Đã kiểm: image `postgres:16` của CI có `vi-x-icu` (mục 8); còn rủi ro với CSDL triển khai ngoài hai image đã kiểm | Thấp (hạ từ Trung bình) | KI-11; QQ-07; `.github/workflows/ci.yml:14` | RC-02 |
 | RK-04 | Migration nâng cấp trên CSDL có dữ liệu trước CT-01 chưa kiểm | Thấp | `test-execution-report.md:275`; OI-06 | RC-06 |
@@ -158,7 +158,7 @@ Giải thích rõ căn cứ cho khuyến nghị và các vấn đề cần đư�
 | Mã | Việc cần làm | Thời điểm | Liên quan |
 | --- | --- | --- | --- |
 | RC-01 | Commit bản sửa DF-01 và mã test QA trên nhánh `feature/waitlist` (nhóm quyết định thời điểm và nội dung commit) | **Điều kiện** trước giai đoạn tiếp theo | RK-01 |
-| RC-02 | Chạy RT-05: CI (`postgres:16`) và TS-14 đến TS-30 trên máy chủ thật với phiên bản đã commit; nếu có test hỏng thì đánh giá lại (có thể thành Not Ready) | **Điều kiện**, ngay sau RC-01. Đã chạy trên máy (mục 8); còn GitHub Actions khi có pull request | RK-01, RK-03 |
+| RC-02 | Chạy RT-05: CI (`postgres:16`) và TS-14 đến TS-30 trên máy chủ thật với phiên bản đã commit; nếu có test hỏng thì đánh giá lại (có thể thành Not Ready) | **Đã thực hiện** (mục 8): chạy trên máy và trên GitHub Actions (PR #2, 69/69) | RK-01, RK-03 |
 | RC-03 | Quyết định D3-29, D3-30; nếu chọn bổ sung, thêm RT-01 đến RT-04 và chạy lại `npm test` | **Đã thực hiện** (mục 8) | RK-02, RK-07 |
 | RC-04 | Đồng bộ tài liệu: OI-04, IC-01 đến IC-05; ghi D3-26 đến D3-30, HQ1 đến HQ4 và HQA-01 vào bản tổng hợp quyết định | **Đã thực hiện** (mục 8) | `test-analysis-report.md` mục 6 |
 | RC-05 | Giữ DF-03 cùng RV-08, KI-13 trong hạng mục backlog D3-17 (bộ xử lý lỗi chung và `express.json()`) | Backlog | RK-06 |
@@ -217,10 +217,14 @@ việc cần làm tại đây.
 | RT-05 trên máy | `npm test` 69/69 x 3 trên `postgres:16-alpine`; theo đúng các bước của CI trên container tạm `postgres:16` (16.16 Debian): 69/69 x 3, có `vi-x-icu`; black-box 16/16, 1/1 trên mã cuối | `test-execution-report.md` mục 11 |
 | RC-04 | OI-04: ghi thay đổi `authService.js` vào `development-handoff.md` mục 11, `api-specification.md`, `contracts/README.md`; IC-01 (DF-01 thành Major), IC-02, IC-03 (13 endpoint), IC-04 (số dòng) đã sửa trong `test-execution-report.md`; IC-05: bản tổng hợp `human-decisions.md` của Activity 2 | Các file nêu |
 | RC-01 | Đã commit trên `feature/waitlist`: `43e81ba` (bản sửa DF-01, DF-04 và RT-01 đến RT-04), `99cdf4b` (mã kiểm thử QA), `327ed12` (tài liệu) | `git log` |
-| Còn lại | GitHub Actions trên mã commit (RC-02, cần pull request); RC-05, RC-06 theo backlog | Mục 5 |
+| RC-02 (GitHub Actions) | PR #2: GitHub Actions run `48311128000` trên `7667113` đạt 69/69; sau khi merge vào `main` (`804419b`), run `48311339276` đạt 69/69 | `gh run list`, `gh run view --log` |
+| Còn lại | RC-05, RC-06 theo backlog | Mục 5 |
 
 Khuyến nghị giữ nguyên **Ready with Known Risks**: các điều kiện kỹ thuật đã đạt trên máy; rủi ro còn lại là RK-01 (chờ
 commit), RK-04, RK-05, RK-06, RK-08, RK-09. **Đã xác nhận** (nhóm, 2026-12-09).
+
+Cập nhật cùng ngày sau RC-02: mã đã commit qua CI trên GitHub (69/69, image `postgres:16`), nên RK-01 đóng; HQA-01 giữ
+nguyên Ready with Known Risks với rủi ro còn lại RK-04, RK-05, RK-06, RK-08, RK-09.
 
 ---
 
@@ -231,4 +235,4 @@ commit), RK-04, RK-05, RK-06, RK-08, RK-09. **Đã xác nhận** (nhóm, 2026-12
 | QA Strategy | Integration Testing (API với PostgreSQL thật, kiểm cả trạng thái CSDL) và API Testing black-box trên tiến trình `node server.js` thật với CSDL mới; không E2E vì CT-01 không có giao diện. Tập trung vào khoảng trống mà 50 test của nhóm phát triển để lại | D3-26; `test-execution-report.md:135-155` |
 | QA Findings | DF-01: header ngoài giới hạn `integer` trả 500 thay vì 401, đã sửa (30/30, 63/63); DF-03: thông báo tiếng Anh của `express.json()` (Known Issue); DF-02: `id` có khoảng trống (không phải lỗi); DF-04: phát hiện khi đọc mã bản sửa | `test-analysis-report.md` mục 2 |
 | Human-AI Collaboration | AI hỗ trợ tốt nhất ở thiết kế kịch bản phủ khoảng trống, chạy kiểm thử, tìm lỗi ở giá trị biên và phân tích ảnh hưởng mã. Human quyết định D3-26 (loại kiểm thử), D3-27 (sửa ngay, khác đề xuất của AI), D3-28, D3-29, D3-30, mức độ defect và HQA-01 | `test-execution-report.md:298-299`; mục 7 |
-| QA Assessment | Ready with Known Risks: AC trong phạm vi đạt, không còn defect mở; còn rủi ro về phiên bản chưa commit, migration nâng cấp, hiệu năng và Known Issue đã chấp nhận | Mục 6, 8 |
+| QA Assessment | Ready with Known Risks: AC trong phạm vi đạt, không còn defect mở; còn rủi ro về migration nâng cấp, hiệu năng và Known Issue đã chấp nhận | Mục 6, 8 |

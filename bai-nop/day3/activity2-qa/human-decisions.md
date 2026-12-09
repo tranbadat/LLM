@@ -34,7 +34,7 @@
 | --- | --- | --- | --- | --- |
 | HQA-01 | Mức sẵn sàng của CT-01 | **Ready with Known Risks** | 7/7 AC và BR trong phạm vi đạt; 30/30 kịch bản; `npm test` 69/69 trên `postgres:16-alpine` và `postgres:16`; 0 defect mở; rủi ro còn lại RK-01, RK-04, RK-05, RK-06, RK-08, RK-09 (`qa-assessment.md` mục 4, 6, 8) | Đồng ý |
 | RC-01 | Commit bản sửa và mã test QA trên `feature/waitlist` | Điều kiện của HQA-01 | RK-01 | Đồng ý; đã thực hiện: `43e81ba` (fix), `99cdf4b` (test), `327ed12` (docs) |
-| RC-02 | Chạy GitHub Actions trên mã commit (đã chạy tương đương trên máy với image `postgres:16`) | Điều kiện của HQA-01 | RK-01, RK-03 | Đồng ý |
+| RC-02 | Chạy GitHub Actions trên mã commit (đã chạy tương đương trên máy với image `postgres:16`) | Điều kiện của HQA-01 | RK-01, RK-03 | Đồng ý; đã thực hiện: PR #2: GitHub Actions run `48311128000` trên `7667113` đạt 69/69; sau khi merge vào `main` (`804419b`), run `48311339276` đạt 69/69 |
 | RC-05, RC-06 | DF-03 ở backlog D3-17; trả lời QQ-01 và câu hỏi migration nâng cấp trước khi triển khai trên dữ liệu thật | Backlog, trước triển khai | RK-04, RK-06, RK-08 | Đồng ý |
 
 ## C. Phân loại defect và hành vi bất thường
