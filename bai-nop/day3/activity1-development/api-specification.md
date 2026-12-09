@@ -68,11 +68,14 @@ Dấu vân tay SHA-256 (12 ký tự đầu) của các file đã đọc (lần �
   xử lý lỗi cấp router (`waitingList.routes.js:40-45`, RV-01): lỗi nghiệp vụ 4xx giữ nguyên, lỗi khác thành 500
   `Lỗi máy chủ`. Lỗi của `express.json()` xảy ra trước router nên không đi qua bộ xử lý này (D3-17).
 - CT-01 chỉ thêm hai endpoint trên; 16 endpoint hiện có không đổi (D3-01, D3-04; `server.js` chỉ thêm dòng 9 và 30).
+  Cập nhật sau Activity 2: `authService.js` được sửa theo DF-01, DF-04 (D3-27, D3-29): header `X-Demo-User-Id` ngoài
+  khoảng integer trả 401 `Tài khoản demo không hợp lệ` thay vì 500 ở API-01, API-02 và 13 endpoint cũ dùng `demoAuth`;
+  mọi giá trị khác giữ hành vi cũ (RT-01 đến RT-04, `activity2-qa/test-analysis-report.md`).
 
 ## 2. Xác thực và phân quyền
 
 - **Xác thực demo**: header `X-Demo-User-Id: <users.id>` (cơ chế hiện có, HT-BR-02). `demoAuth`
-  (`src/middleware/demoAuth.js:3-10`) gọi `authService.authenticateByHeader` (`src/services/authService.js:31-44`).
+  (`src/middleware/demoAuth.js:3-10`) gọi `authService.authenticateByHeader` (`src/services/authService.js:31-47`).
   Không có token, mật khẩu hay phiên.
 - **Phân quyền**: `requireRole("staff")` (`src/middleware/requireRole.js:1-8`) chỉ cho người dùng `role = staff`
   (`waitingList.routes.js:10`, `:26`). Service kiểm tra lại bằng `assertStaff` (`waitingListService.js:15-19`), cùng
@@ -82,8 +85,8 @@ Dấu vân tay SHA-256 (12 ký tự đầu) của các file đã đọc (lần �
 | HTTP | Thông báo (nguyên văn) | Điều kiện | Nguồn | Kiểm chứng |
 | :---: | --- | --- | --- | --- |
 | 401 | `Thiếu tài khoản demo` | Không gửi header hoặc header rỗng | `contracts/README.md:34-35`; HT-BR-02; `authService.js:32-34` | I-11 |
-| 401 | `Tài khoản demo không hợp lệ` | `parseInt` của header không cho số khác 0 (ví dụ `abc`, `0`) | `authService.js:35-38` | Đọc mã |
-| 401 | `Không tìm thấy tài khoản demo` | Mã đọc được nhưng không có người dùng tương ứng | `authService.js:39-42` | Đọc mã |
+| 401 | `Tài khoản demo không hợp lệ` | `parseInt` của header không cho số khác 0 (ví dụ `abc`, `0`), hoặc cho số ngoài khoảng integer từ -2147483648 đến 2147483647 (bổ sung khi sửa DF-01, DF-04; D3-27, D3-29; Activity 2) | `authService.js:35-41` | Đọc mã; TS-05, TS-29, RT-01 đến RT-03 (Activity 2) |
+| 401 | `Không tìm thấy tài khoản demo` | Mã đọc được nhưng không có người dùng tương ứng | `authService.js:42-45` | Đọc mã |
 | 403 | `Không đủ quyền` | Người dùng không phải staff (ví dụ bệnh nhân) | AC-1.7, BR-14, FR-004; `requireRole.js:4` | I-10, U-01, U-13 |
 | 500 | `Lỗi máy chủ` | Lỗi không lường trước khi xác thực (ví dụ CSDL mất kết nối lúc tìm người dùng) | FR-025; `waitingList.routes.js:40-45` (RV-01) | `waitlist.test.js:333` (POST và GET) |
 

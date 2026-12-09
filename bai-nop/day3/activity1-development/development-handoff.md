@@ -232,3 +232,12 @@ Mã nguồn liên quan cho QA: `src/routes/waitingList.routes.js`, `src/services
 `src/utils/safeError.js`, `src/db/migrate.js`, `src/db/seed.js`, `server.js`; test: `tests/waitlist.test.js`,
 `tests/waitlist.unit.test.js`, `tests/run-serial.js`, `tests/api.test.js`. Chạy: khởi động CSDL Docker của bài tập
 (`docker compose up -d db`), rồi `npm test` và `npm run lint`.
+
+## 11. Cập nhật sau Activity 2 (QA)
+
+QG-1 đúng tại thời điểm bàn giao (`de48ace`). Activity 2 phát hiện DF-01 (header `X-Demo-User-Id` ngoài khoảng integer
+trả 500 thay vì 401) trong mã xác thực hiện có; nhóm chọn sửa ngay (D3-27), kèm sửa DF-04 (cận dưới `-2147483648`,
+D3-29) và thêm test hồi quy cho 13 endpoint cũ dùng `demoAuth` (D3-30). Thay đổi chạm mã hiện có:
+`src/services/authService.js:35-41`, `src/utils/validate.js` (hằng cận dưới và hàm `isPostgresInt`). `tests/api.test.js`
+không sửa. Chi tiết và bằng chứng: `bai-nop/day3/activity2-qa/test-execution-report.md` mục 10, 11;
+`test-analysis-report.md`; `qa-assessment.md`.
