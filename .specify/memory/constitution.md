@@ -1,5 +1,20 @@
 <!--
-Sync Impact Report
+Sync Impact Report (1.0.1, 2026-12-09)
+- Version change: 1.0.0 -> 1.0.1 (PATCH: làm rõ phạm vi "hợp đồng" của Nguyên tắc I; không thêm, bỏ hay định
+  nghĩa lại nguyên tắc nào).
+- Nguyên tắc sửa: I. Không phá hợp đồng đang chạy: thêm một gạch đầu dòng: sửa một phản hồi lỗi 500 ngoài ý muốn
+  để endpoint trả đúng mã lỗi mà hợp đồng hiện trạng đã mô tả không tính là sửa hợp đồng, kèm ba điều kiện.
+- Lý do: finding C1 của `/speckit-analyze` ngày 2026-12-09 (tính năng 001-waiting-list): bản sửa DF-01, DF-04 của
+  Day 3 (D3-27, D3-29) đổi 500 -> 401 ở 13 endpoint dùng `demoAuth` khi header `X-Demo-User-Id` nằm ngoài khoảng
+  integer, đúng HT-BR-02. Human chọn làm rõ constitution thay vì ghi ngoại lệ ở Complexity Tracking.
+- Human phê duyệt: nhóm (Trần Bá Đạt), 2026-12-09.
+- Template phụ thuộc: plan-template.md, spec-template.md, tasks-template.md, checklist-template.md: OK, không
+  cần sửa.
+- Tài liệu phụ thuộc đã cập nhật: specs/001-waiting-list/plan.md (Constitution Check), spec.md (FR-024, SC-006),
+  tasks.md (T136).
+- TODO hoãn lại: không có.
+
+Sync Impact Report (1.0.0, 2026-11-25)
 - Version change: (template chưa điền, chưa có phiên bản) -> 1.0.0
 - Lý do tăng phiên bản: lần ban hành đầu tiên. Toàn bộ placeholder của template được thay bằng
   8 nguyên tắc I-VIII lấy từ context/boi-canh-chung/10-nguyen-tac-va-rang-buoc.md.
@@ -42,6 +57,10 @@ riêng một tính năng nào. Mỗi nguyên tắc nêu quy tắc bất biến, 
 - 16 endpoint hiện có (`HT-API-01` đến `HT-API-16`: 15 endpoint dưới `/api` và `/health`) PHẢI giữ
   nguyên request, response và mã lỗi.
 - Thay đổi chỉ được THÊM endpoint mới; KHÔNG được sửa hợp đồng của endpoint cũ.
+- Hợp đồng là hành vi đã mô tả trong `context/boi-canh-chung/` (HT-API, HT-BR). Sửa một phản hồi lỗi 500
+  ngoài ý muốn để endpoint trả đúng mã lỗi mà hợp đồng đã mô tả KHÔNG tính là sửa hợp đồng, với ba điều
+  kiện: Human phê duyệt bằng một quyết định có mã; thay đổi được ghi vào `contracts/` của tính năng; có
+  kiểm thử hồi quy cho mọi endpoint bị ảnh hưởng.
 - 14 test tích hợp hiện có trong `tests/api.test.js` PHẢI luôn xanh. Một phần việc làm đỏ bất kỳ
   test nào trong 14 test này bị coi là chưa xong, bất kể phần mới đã đúng đến đâu.
 
@@ -171,4 +190,4 @@ Nguồn: `09-truy-vet.md` §1, `HT-GAP-18`.
 - **Tuân thủ**: mọi rà soát yêu cầu, thiết kế, task và code PHẢI kiểm tra sự tuân thủ tám nguyên tắc;
   phát hiện vi phạm chưa được giải thích là finding mức CRITICAL.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-11-25
+**Version**: 1.0.1 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-09

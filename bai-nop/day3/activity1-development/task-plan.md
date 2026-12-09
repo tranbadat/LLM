@@ -367,15 +367,18 @@ thực hiện bằng `/speckit-tasks` và `/speckit-implement` theo hướng d�
 
 | Mã nguồn | Nội dung | Task bị ảnh hưởng | Trạng thái |
 | --- | --- | --- | --- |
-| MB-01, MB-03 | BR-03 (e) áp theo bệnh nhân hay theo mục chờ; đề xuất `superseded` có loại bệnh nhân khỏi lần xét sau của cùng slot không | CT-02 | **Cần xác nhận** trước `/speckit-tasks` |
-| MB-02 | Mục chờ chỉ định bác sĩ khi bác sĩ không còn slot | CT-02 | **Cần xác nhận** |
-| IS-02, MR-02 | Khoảng hợp lệ của chu kỳ quét | CT-05 | **Cần xác nhận** |
-| RSK-21 | US-06 có nằm trong phạm vi hiện thực không | CT-07, CT-09 | **Cần xác nhận** |
-| MA-03 đến MA-08 | AC còn thiếu (khởi động lại, lỗi API-02, API-03, API-06, đổi giờ slot, chấp nhận cùng lúc gỡ) | CT-05, CT-07, CT-10 (và lỗi API-02 của CT-01, xem `development-context.md`) | **Cần xác nhận** |
-| `design-context/README.md:137` | Bố cục thẻ đề xuất | CT-09 | **Cần xác nhận** |
+| MB-01, MB-03 | BR-03 (e) áp theo bệnh nhân hay theo mục chờ; đề xuất `superseded` có loại bệnh nhân khỏi lần xét sau của cùng slot không | CT-02 | Đã chốt D-38, D-39 (2026-12-09) |
+| MB-02 | Mục chờ chỉ định bác sĩ khi bác sĩ không còn slot | CT-02 | Đã chốt D-40 (2026-12-09) |
+| IS-02, MR-02 | Khoảng hợp lệ của chu kỳ quét | CT-05 | Đã chốt D-41 (2026-12-09) |
+| RSK-21 | US-06 có nằm trong phạm vi hiện thực không | CT-07, CT-09 | Đã chốt D-43 (2026-12-09) |
+| MA-03 đến MA-08 | AC còn thiếu (khởi động lại, lỗi API-02, API-03, API-06, đổi giờ slot, chấp nhận cùng lúc gỡ) | CT-05, CT-07, CT-10 (và lỗi API-02 của CT-01, xem `development-context.md`) | Đã chốt D-44 (2026-12-09) |
+| `design-context/README.md:137` | Bố cục thẻ đề xuất | CT-09 | Hoãn tới Human checkpoint T119 của `tasks.md` |
 | IS-03 | ADR-008 cho tầng con `src/engine/` (việc tài liệu, không phải coding task) | CT-02 | **Cần xác nhận** thời điểm soạn |
 
 ---
+
+Cập nhật 2026-12-09: các điểm trên được nhóm chốt bằng D-38 đến D-44 (`spec.md` Clarifications, phiên 2026-12-09)
+trước `/speckit-tasks`; ghi chú "Cần xác nhận" ở bảng 1.2 là trạng thái tại ngày lập kế hoạch.
 
 ## 7. Human checkpoint
 

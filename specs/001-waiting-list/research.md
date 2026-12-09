@@ -246,8 +246,8 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   lệnh, `commit`); bước 3 chỉ chạy sau khi cả hai đã commit, đúng ràng buộc 1 của D-24. `lock_timeout` là thiết
   lập phòng thủ để lượt quét không treo sau một giao dịch chấp nhận; lượt sau thử lại. Bước 1 ghi
   `superseded_reason = 'slot_taken'` (D-35).
-  Chu kỳ mặc định 30 giây, cấu hình `OFFER_SWEEP_INTERVAL_SECONDS` trong khoảng 5 đến 60 (AI đề xuất) để
-  độ trễ không vượt 60 giây (D-12). Một cờ "đang chạy" trong tiến trình bỏ qua lượt mới khi lượt trước
+  Chu kỳ mặc định 30 giây, cấu hình `OFFER_SWEEP_INTERVAL_SECONDS` trong khoảng 5 đến 60 (AI đề xuất, Human duyệt D-41); chu kỳ
+  mặc định giữ độ trễ trong 60 giây (D-12), chu kỳ đặt sát 60 có thể vượt (hạn chế đã chấp nhận ở D-41). Một cờ "đang chạy" trong tiến trình bỏ qua lượt mới khi lượt trước
   chưa xong; cờ này chỉ là trạng thái điều phối, không phải dữ liệu nghiệp vụ (D-24 vẫn giữ).
 - **Rationale**: đúng D-09, D-12, D-34; câu lệnh có điều kiện và chỉ mục duy nhất làm nhiều lượt quét hoặc
   nhiều bản sao vẫn an toàn. Thao tác từ chối cũng khóa slot và chuyển `superseded` khi slot không còn
@@ -263,7 +263,7 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   số nguyên hoặc ngoài khoảng làm hàm kiểm tra cấu hình ném lỗi, `start()` trong `server.js` gọi hàm này
   trước khi lắng nghe nên ứng dụng ghi lỗi và thoát mã 1, đúng cách khởi động lỗi hiện có (F-6), không tự
   thay bằng giá trị mặc định (Human D-33).
-  `OFFER_SWEEP_INTERVAL_SECONDS` (AI đề xuất): số nguyên từ 5 đến 60, mặc định 30; để nhất quán với D-33,
+  `OFFER_SWEEP_INTERVAL_SECONDS` (AI đề xuất, Human duyệt D-41 ngày 2026-12-09): số nguyên từ 5 đến 60, mặc định 30; để nhất quán với D-33,
   giá trị sai cũng làm ứng dụng báo lỗi và không khởi động. Lead time 30 phút là hằng số (D-10 không yêu cầu
   cấu hình). Bổ sung hai biến vào `.env.example`.
 - **Rationale**: không thêm thư viện đọc `.env` (Nguyên tắc II); HT-GAP-13 cho thấy dự án chưa có cơ chế
@@ -327,10 +327,13 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
      `superseded`); quá hạn thì 409 `Đề xuất đã hết hạn`.
   5. Slot không `available` thì đề xuất chuyển `superseded` (`superseded_reason = 'slot_taken'`), `commit`, trả
      409 `Khung giờ không còn khả dụng` (D-18, D-34).
+  5b. Giờ bắt đầu slot theo giờ Asia/Ho_Chi_Minh đã qua (slot bị đổi giờ sau khi tạo đề xuất, R-26) thì
+     `rollback`, trả 409 `Khung giờ không còn khả dụng`, đề xuất giữ `pending` (D-46).
   6. Kiểm tra lại trùng giờ theo D-31 với các lịch hẹn đang hoạt động của bệnh nhân; trùng thì `rollback`,
      trả 409 `Đã có lịch hẹn khác trùng giờ`, đề xuất giữ `pending` (D-27).
-  7. Cập nhật có điều kiện đề xuất sang `accepted`, tạo lịch hẹn `booked` với `type` đã chọn, slot `booked`,
-     mục chờ `active` -> `fulfilled`, `commit`. Mọi câu lệnh có điều kiện phải đổi đúng 1 dòng; đổi mục chờ được
+  7. Tạo lịch hẹn `booked` với `type` đã chọn, slot `booked`, rồi cập nhật có điều kiện đề xuất sang `accepted`
+     kèm `appointment_id` và `closed_at` trong cùng một câu (CHECK của ENT-02 không hoãn được; `/speckit-analyze`
+     I1, 2026-12-09), mục chờ `active` -> `fulfilled`, `commit`. Mọi câu lệnh có điều kiện phải đổi đúng 1 dòng; đổi mục chờ được
      0 dòng (mục vừa bị gỡ) thì `rollback`, 409 `Đề xuất không còn hiệu lực` (I-W6).
 - **Decision (từ chối, D-34)**: đọc đề xuất, kiểm chủ sở hữu, `pending`, hạn trước; `begin`; khóa slot; đọc lại
   đề xuất `for update` như bước 4; slot không `available` (đề xuất còn `pending`, còn hạn) thì `superseded`
@@ -341,8 +344,11 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   chấp nhận vẫn có thể lọt qua bước 6. Không sửa luồng cũ (Nguyên tắc I, D-18); ghi vào rà soát độ tin cậy.
 - **Decision (gỡ mục chờ, D-29)**: theo thứ tự khóa toàn cục: đọc đề xuất `pending` của mục (nếu có); `begin`;
   khóa slot của đề xuất, khóa dòng bệnh nhân, đọc lại đề xuất `for update`, còn `pending` thì đổi sang
-  `superseded` (`superseded_reason = 'entry_removed'`, D-35); nếu không có đề xuất thì khóa dòng bệnh nhân rồi
-  kiểm lại, nếu Engine vừa tạo đề xuất cho mục thì `rollback` và chạy lại thủ tục một lần; cuối cùng cập nhật có
+  `superseded` (`superseded_reason = 'entry_removed'`, D-35); sau khi khóa dòng bệnh nhân luôn đọc lại đề xuất
+  `pending` của mục (Engine khóa bệnh nhân trước khi chèn nên từ đây không phát sinh đề xuất mới); đề xuất thuộc slot
+  chưa khóa (lần đầu không có đề xuất, hoặc đề xuất đọc lần đầu đã kết thúc và Engine vừa tạo đề xuất khác cho mục)
+  thì `rollback` và chạy lại thủ tục một lần; lần chạy lại vẫn lệch thì `rollback`, ghi log mức error, trả 500
+  `Lỗi máy chủ` (FR-025), hợp đồng API-03 không đổi (`/speckit-analyze` U1, Human duyệt 2026-12-09); cuối cùng cập nhật có
   điều kiện mục chờ `active` sang `removed` (bản trước đổi mục chờ trước rồi mới đổi đề xuất, ngược thứ tự của
   chấp nhận nên có thể bế tắc); sau `commit`, `waitingListService`
   gọi `offerEngine.handleSlotFreed({ slotId, reason: 'entry_removed' })` để xét người kế tiếp; lỗi của

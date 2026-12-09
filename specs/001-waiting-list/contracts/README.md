@@ -34,7 +34,9 @@ Offer Engine và sweeper không có endpoint (không có API kích hoạt thủ 
 - JSON hai chiều. Thành công `{ "data": ... }`; lỗi `{ "error": "<tiếng Việt>" }`.
 - Khai báo người dùng bằng header `X-Demo-User-Id`; thiếu hoặc sai trả 401 như HT-BR-02. Sai vai trò trả
   403 `Không đủ quyền` (middleware `requireRole` hiện có).
-- Kiểm tra quyền sở hữu đề xuất nằm ở tầng service (BR-14, Constitution), không dựa vào header.
+- Kiểm tra quyền sở hữu đề xuất nằm ở tầng service (BR-14, Constitution), dùng danh tính đã xác thực
+  (`req.user`), không dựa vào mã bệnh nhân trong thân yêu cầu hoặc tham số (HT-GAP-12: xác thực demo giả mạo
+  được).
 - Tham số `:id` trên đường dẫn phải là số nguyên dương viết đầy đủ (ví dụ `"12abc"` không hợp lệ, tránh
   HT-GAP-11); không hợp lệ thì xử lý như không tìm thấy.
 - Route không ghép `...req.body` vào tham số (tránh HT-GAP-07); chỉ đọc đúng các trường đã khai báo.
@@ -65,6 +67,6 @@ Offer Engine và sweeper không có endpoint (không có API kích hoạt thủ 
 | 409 | `Chỉ gỡ được mục chờ đang hoạt động` | API-03 | AC-6.2 |
 | 409 | `Đề xuất không còn hiệu lực` | API-05, API-06 | AC-3.5, AC-3.8, AC-4.8, AC-4.10, AC-6.3 |
 | 409 | `Đề xuất đã hết hạn` | API-05, API-06 | AC-3.6 |
-| 409 | `Khung giờ không còn khả dụng` | API-05, API-06 (D-34) | AC-3.2, AC-3.3, AC-3.4, AC-4.9 |
+| 409 | `Khung giờ không còn khả dụng` | API-05, API-06 (D-34); API-05 khi slot đã bắt đầu (D-46) | AC-3.2, AC-3.3, AC-3.4, AC-4.9; FR-033 |
 | 409 | `Đã có lịch hẹn khác trùng giờ` | API-05 | AC-3.12 |
 | 500 | `Lỗi máy chủ` | mọi endpoint mới | FR-025 |

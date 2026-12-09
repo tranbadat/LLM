@@ -39,7 +39,11 @@ Cả ba endpoint chỉ dành cho `patient` (`requireRole('patient')`); nhân vi�
 - Đề xuất `superseded` vẫn được trả về trong danh sách (không bị ẩn); giao diện hiển thị thông báo theo
   nguyên nhân (Human D-35): `slot_taken` là "Khung giờ không còn khả dụng", `entry_removed` là "Đề xuất không
   còn hiệu lực"; cả hai không hiện nút Chấp nhận, Từ chối (Human D-18, D-34). Đề xuất `expired`
-  hiển thị "Đề xuất đã hết hạn". Chỉ đề xuất `pending` còn hạn mới có thao tác phản hồi.
+  hiển thị "Đề xuất đã hết hạn". Chỉ đề xuất `pending` còn hạn mới có thao tác phản hồi. Đề xuất còn
+  `pending` nhưng đã quá `expiresAt` (`remainingSeconds` bằng 0, lượt quét chưa chạy) hiển thị như `expired`
+  (FR-018). Nhãn của các trạng thái còn lại (AI đề xuất, chốt cùng bố cục thẻ đề xuất trước các task giao
+  diện): `pending` còn hạn là "Chờ phản hồi" kèm đếm ngược, `accepted` là "Đã chấp nhận", `declined` là
+  "Đã từ chối".
 - Đề xuất có slot đã bị đặt trực tiếp chuyển `superseded` chậm nhất ở lượt quét kế tiếp (tối đa 60 giây)
   hoặc ngay khi bệnh nhân chấp nhận hay từ chối (D-34); trong khoảng trễ đó danh sách có thể vẫn trả
   `pending`.
@@ -76,10 +80,13 @@ Ví dụ: `{ "type": "in_person" }`.
    khi xét slot (yêu cầu thứ hai gửi đồng thời dừng ở đây); quá hạn thì 409 `Đề xuất đã hết hạn`.
 5. Nếu slot không còn `available` thì đề xuất chuyển `superseded` (`supersededReason = slot_taken`), commit,
    trả 409 (BR-10).
+5b. Giờ bắt đầu slot theo giờ Asia/Ho_Chi_Minh đã qua (slot bị đổi giờ sau khi tạo đề xuất) thì hoàn tác, trả
+   409 `Khung giờ không còn khả dụng`, đề xuất giữ `pending` (D-46).
 6. Kiểm tra lại trùng giờ theo D-31 với các lịch hẹn đang hoạt động của bệnh nhân; trùng thì hoàn tác, trả 409,
    đề xuất giữ `pending` (D-27).
-7. Cập nhật có điều kiện đề xuất sang `accepted`; tạo lịch hẹn `booked` với `type` đã chọn (tái dùng hàm
-   tạo lịch hẹn hiện có); slot sang `booked`; mục chờ `active` sang `fulfilled`; mọi câu lệnh có điều kiện phải
+7. Tạo lịch hẹn `booked` với `type` đã chọn (tái dùng hàm tạo lịch hẹn hiện có); slot sang `booked`; cập nhật
+   có điều kiện đề xuất sang `accepted` kèm `appointmentId` trong cùng một câu (CHECK của ENT-02 không hoãn
+   được); mục chờ `active` sang `fulfilled`; mọi câu lệnh có điều kiện phải
    đổi đúng 1 dòng, 0 dòng (ví dụ mục chờ vừa bị gỡ) thì hoàn tác và trả 409 `Đề xuất không còn hiệu lực`;
    commit.
 
@@ -94,11 +101,12 @@ khác (AC-3.1, AC-3.10, AC-5.2).
 | :---: | --- | --- | --- |
 | 400 | `Thiếu type` | Không gửi `type` (D-26) | AC-3.11 |
 | 400 | `Hình thức khám không hợp lệ` | `type` khác `in_person` và `online` (D-26) | AC-3.11 |
-| 403 | `Không đủ quyền` | Người gọi không phải bệnh nhân, hoặc đề xuất thuộc bệnh nhân khác; không tiết lộ nội dung đề xuất | AC-3.7, AC-3.9 |
+| 403 | `Không đủ quyền` | Người gọi không phải bệnh nhân, hoặc đề xuất thuộc bệnh nhân khác; không tiết lộ nội dung đề xuất. Dùng 403 thay vì 404 theo quy ước hiện có khi bệnh nhân hủy lịch hẹn của người khác (HT-BR-09) | AC-3.7, AC-3.9 |
 | 404 | `Không tìm thấy đề xuất` | Mã không tồn tại hoặc không hợp lệ | AC-3.8 |
 | 409 | `Đề xuất không còn hiệu lực` | Đề xuất đã `accepted`, `declined`, `expired`, `superseded` (kể cả yêu cầu thứ hai khi gửi đồng thời, đề xuất đã bị thay thế do mục chờ bị gỡ, và đề xuất đã `superseded` vì slot bị đặt trực tiếp) | AC-3.5, AC-3.8, AC-4.10, AC-6.3 |
 | 409 | `Đề xuất đã hết hạn` | `pending` nhưng `expiresAt` đã qua (sweeper chưa chạy) | AC-3.6, AC-4.6 |
 | 409 | `Khung giờ không còn khả dụng` | Slot đã bị đặt trực tiếp hoặc bị chặn giờ; đề xuất thành `superseded` | AC-3.2, AC-3.3, AC-3.4 |
+| 409 | `Khung giờ không còn khả dụng` | Giờ bắt đầu slot đã qua (slot bị đổi giờ sau khi tạo đề xuất); đề xuất giữ `pending` (D-46) | FR-033 |
 | 409 | `Đã có lịch hẹn khác trùng giờ` | Bệnh nhân đã có lịch hẹn đang hoạt động trùng giờ với slot theo khoảng nửa mở D-31; đề xuất giữ `pending` (D-27) | AC-3.12 |
 
 **Đồng thời**: chấp nhận cùng lúc với đặt trực tiếp `POST /api/appointments` cho cùng slot: đúng một bên
@@ -128,7 +136,7 @@ slot; lỗi của Engine không đổi kết quả từ chối và được ghi 
 
 | HTTP | Thông báo | Khi nào | Tiêu chí |
 | :---: | --- | --- | --- |
-| 403 | `Không đủ quyền` | Không phải bệnh nhân, hoặc không phải chủ sở hữu | AC-3.7, AC-3.9 |
+| 403 | `Không đủ quyền` | Không phải bệnh nhân, hoặc không phải chủ sở hữu (403 theo quy ước HT-BR-09, như API-05) | AC-3.7, AC-3.9 |
 | 404 | `Không tìm thấy đề xuất` | Mã không tồn tại hoặc không hợp lệ | - |
 | 409 | `Đề xuất không còn hiệu lực` | Đề xuất đã ở trạng thái cuối, kể cả `superseded` | AC-4.8, AC-4.10 |
 | 409 | `Đề xuất đã hết hạn` | `pending` nhưng đã quá hạn | - |

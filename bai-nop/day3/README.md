@@ -58,7 +58,7 @@ D3-01 đến D3-17 (ghi tại `development-context.md` mục 9 và `coding-log.m
 
 ## 6. Việc còn mở
 
-- Điều kiện RC-02 của HQA-01: chạy GitHub Actions trên mã đã commit (cần pull request; các bước của CI đã chạy tương đương
-  trên máy với image `postgres:16`).
 - Backlog: DF-03 cùng hạng mục D3-17 (RC-05); migration nâng cấp và ngưỡng hiệu năng trước khi triển khai (RC-06).
-- CT-02 đến CT-10 của `activity1-development/task-plan.md`.
+- CT-02 đến CT-10 của `activity1-development/task-plan.md`: ngày 2026-12-09 đã qua bước 13 đến 17 của hướng dẫn
+  (`specs/001-waiting-list/tasks.md` 142 task, checklist 34/34, `/speckit-analyze` với finding CRITICAL, HIGH đã xử lý ở
+  tài liệu; quyết định D-38 đến D-46; constitution v1.0.1). Việc kế tiếp: T004, rồi `/speckit-implement` đợt 1 (CT-02).
