@@ -216,7 +216,8 @@ việc cần làm tại đây.
 | D3-30 | Nhóm chọn (a): thêm `tests/auth.unit.test.js` (RT-03) và `tests/auth.regression.test.js` (RT-01, RT-02, RT-04); RT-01 phủ đủ 13 endpoint dùng `demoAuth` thay vì 4 endpoint đại diện | `test-execution-report.md` mục 11 |
 | RT-05 trên máy | `npm test` 69/69 x 3 trên `postgres:16-alpine`; theo đúng các bước của CI trên container tạm `postgres:16` (16.16 Debian): 69/69 x 3, có `vi-x-icu`; black-box 16/16, 1/1 trên mã cuối | `test-execution-report.md` mục 11 |
 | RC-04 | OI-04: ghi thay đổi `authService.js` vào `development-handoff.md` mục 11, `api-specification.md`, `contracts/README.md`; IC-01 (DF-01 thành Major), IC-02, IC-03 (13 endpoint), IC-04 (số dòng) đã sửa trong `test-execution-report.md`; IC-05: bản tổng hợp `human-decisions.md` của Activity 2 | Các file nêu |
-| Còn lại | RC-01 (commit) và GitHub Actions trên mã commit; RC-05, RC-06 theo backlog | Mục 5 |
+| RC-01 | Đã commit trên `feature/waitlist`: `43e81ba` (bản sửa DF-01, DF-04 và RT-01 đến RT-04), `99cdf4b` (mã kiểm thử QA), `327ed12` (tài liệu) | `git log` |
+| Còn lại | GitHub Actions trên mã commit (RC-02, cần pull request); RC-05, RC-06 theo backlog | Mục 5 |
 
 Khuyến nghị giữ nguyên **Ready with Known Risks**: các điều kiện kỹ thuật đã đạt trên máy; rủi ro còn lại là RK-01 (chờ
 commit), RK-04, RK-05, RK-06, RK-08, RK-09. **Đã xác nhận** (nhóm, 2026-12-09).
