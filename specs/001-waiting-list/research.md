@@ -205,8 +205,16 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
      mục `one_pending_offer_per_entry`: không chèn được thì loại ứng viên và quay lại bước 4; vướng chỉ mục
      `one_pending_offer_per_slot` (slot đã có `pending`) thì dừng, xử lý như "đã có đề xuất".
   7. Commit.
+- **Savepoint cho từng ứng viên** (Human D-47, checkpoint T042; AI đề xuất sau review độc lập, finding M1):
+  bước 5 và 6 của mỗi ứng viên chạy trong savepoint `offer_candidate`. Ứng viên bị loại thì `rollback to
+  savepoint` (PostgreSQL nhả khóa dòng bệnh nhân và mục chờ lấy sau savepoint) rồi `release savepoint` trước khi
+  quay lại bước 4; ứng viên được chọn thì `release savepoint`, khóa giữ tới commit. Không có savepoint, Engine giữ
+  khóa của mọi ứng viên đã loại, nên hai lượt xét hai slot khác chuyên khoa có thể khóa hai bệnh nhân theo thứ
+  tự ngược nhau và bế tắc (40P01): một giao dịch bị hủy, lỗi chỉ được ghi log (D-32) và slot bị bỏ trống tới
+  lần kích hoạt sau. Test: "R-05 D-47 ..." trong `tests/offerEngine.test.js` (tái hiện bế tắc khi chưa sửa).
 - **Thứ tự khóa toàn cục** (rà soát độc lập Activity 2): **slot -> bệnh nhân -> đề xuất -> mục chờ**. Mỗi luồng
-  chỉ lấy một dãy con theo đúng thứ tự: Engine slot -> bệnh nhân -> mục chờ; chấp nhận slot -> bệnh nhân ->
+  chỉ lấy một dãy con theo đúng thứ tự: Engine slot -> bệnh nhân -> mục chờ (nhờ savepoint của D-47, tại mỗi thời
+  điểm Engine giữ tối đa một khóa bệnh nhân); chấp nhận slot -> bệnh nhân ->
   đề xuất -> mục chờ; từ chối slot -> đề xuất; gỡ mục chờ slot của đề xuất -> bệnh nhân -> đề xuất -> mục chờ
   (R-13); lượt quét chỉ khóa dòng đề xuất trong từng câu lệnh ngắn (R-07). Luồng hủy cũ khóa lịch hẹn rồi slot
   nhưng gọi Engine sau khi đã commit, nên không lồng khóa.
@@ -269,7 +277,8 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   kiểm tra giá trị, `getOfferConfig()` đọc `process.env` một lần ở lần gọi đầu và giữ kết quả; `start()` trong
   `server.js` gọi `getOfferConfig()` ở bước đầu tiên, trước `waitForDatabase()` và trước khi lắng nghe (AI đề xuất
   ở T012, T013, Human duyệt ở T042):
-  `OFFER_TTL_MINUTES` (D-01, D-33): số nguyên từ 1 đến 29, mặc định 15 khi không đặt; giá trị không phải
+  `OFFER_TTL_MINUTES` (D-01, D-33): số nguyên từ 1 đến 29, mặc định 15 khi không đặt; biến được đặt nhưng rỗng
+  là giá trị sai, áp cho cả hai biến (Human D-48, checkpoint T042); giá trị không phải
   số nguyên hoặc ngoài khoảng làm hàm kiểm tra cấu hình ném lỗi, nên ứng dụng ghi lỗi và thoát mã 1, đúng cách
   khởi động lỗi hiện có (F-6), không tự thay bằng giá trị mặc định (Human D-33).
   `OFFER_SWEEP_INTERVAL_SECONDS` (AI đề xuất, Human duyệt D-41 ngày 2026-12-09): số nguyên từ 5 đến 60, mặc định 30; để nhất quán với D-33,

@@ -5,7 +5,7 @@ tính năng nằm trên nhánh git `feature/waitlist` và các nhánh con tách 
 
 **Created**: 2026-11-25
 
-**Status**: Đã làm rõ (D-01 đến D-46) và đã qua `/speckit-analyze` (2026-12-09); CT-01 đã hiện thực ở workshop
+**Status**: Đã làm rõ (D-01 đến D-48) và đã qua `/speckit-analyze` (2026-12-09); CT-01 đã hiện thực ở workshop
 Day 3, phần còn lại theo `tasks.md`
 
 **Input**: User description: "Quản lý linh hoạt danh sách chờ (waiting list) cho MedBook. Hiện hệ thống không có cơ chế nào khi một khung giờ khám trống đột ngột; nhân viên phải gọi/nhắn từng bệnh nhân. Tính năng mới: khi một slot trở nên khả dụng (do hủy lịch hoặc nhân viên mở lại slot), hệ thống tự xác định bệnh nhân phù hợp nhất trong danh sách chờ theo mức ưu tiên y tế, thời gian chờ và sự phù hợp chuyên khoa/bác sĩ; gửi đề xuất cho bệnh nhân; bệnh nhân phản hồi trong X phút; nếu từ chối hoặc không phản hồi thì chuyển sang bệnh nhân kế tiếp; xử lý xung đột lịch; thông báo đầy đủ cho các bên (bệnh nhân, nhân viên). Vai trò: bệnh nhân (patient), nhân viên (staff). Cần ít nhất 3 user story chính + acceptance criteria Given-When-Then (happy path và edge case: danh sách chờ trống, tất cả từ chối, hết hạn, xung đột lịch, hai người cùng nhận). Giữ nguyên mọi hành vi hiện có của MedBook; tuân thủ constitution."
@@ -185,7 +185,8 @@ Vòng clarify thứ sáu, không tương tác, làm trước `/speckit-tasks` (b
 chấp nhận phương án mặc định của thiết kế WB-2 cho các điểm còn mở (`RequirementTraceability.md` mục 3 đến 5,
 `SecurityReliabilityReview.md` RSK-17, RSK-21; `task-plan.md` mục 6 của WB-3). Không đổi mã hay ý nghĩa của quyết
 định trước. D-38 đến D-45 không thêm quy tắc nghiệp vụ mới, chỉ làm rõ BR-03, cấu hình, phạm vi và tiêu chí
-thành công; D-46 bổ sung một điều kiện của BR-07 do Human chọn sau `/speckit-analyze` (finding I2).
+thành công; D-46 bổ sung một điều kiện của BR-07 do Human chọn sau `/speckit-analyze` (finding I2). D-47,
+D-48 do Human chọn ở checkpoint T042 của CT-02, là quyết định mức hiện thực, không đổi quy tắc nghiệp vụ.
 
 - Q: Điều kiện (e) của BR-03 áp theo bệnh nhân hay theo mục chờ, khi mục chờ bị gỡ rồi thêm lại? (MB-01, CHK004)
   -> A: theo bệnh nhân: bệnh nhân đã từ chối hoặc để hết hạn đề xuất của một slot không được đề xuất lại slot đó,
@@ -218,6 +219,14 @@ thành công; D-46 bổ sung một điều kiện của BR-07 do Human chọn sa
   I2) -> A: không; khi chấp nhận, nếu giờ bắt đầu slot theo giờ Asia/Ho_Chi_Minh đã qua thì từ chối 409 `Khung giờ
   không còn khả dụng`, đề xuất giữ `pending` cho tới khi bệnh nhân từ chối hoặc hết hạn; thao tác từ chối vẫn được
   phép (D-46).
+- Q: Offer Engine giữ khóa dòng bệnh nhân của ứng viên đã bị loại tới hết giao dịch, nên hai lượt xét song song có
+  thể khóa hai bệnh nhân theo thứ tự ngược nhau và bế tắc, slot bị bỏ trống mà không có đề xuất (checkpoint T042,
+  review độc lập finding M1) -> A: mỗi ứng viên được xét trong một savepoint; ứng viên bị loại thì quay về
+  savepoint để nhả khóa trước khi xét người kế tiếp, nên Engine giữ tối đa một khóa bệnh nhân tại mỗi thời điểm
+  (D-47; AI đề xuất, Human chọn; `research.md` R-05).
+- Q: Biến cấu hình đề xuất được đặt nhưng để rỗng (ví dụ dòng `OFFER_TTL_MINUTES=` trong `.env`) thì xử lý thế
+  nào? (checkpoint T042) -> A: là giá trị sai, ứng dụng báo lỗi và không khởi động như D-33, D-41; chỉ khi biến
+  không được đặt mới dùng mặc định (D-48).
 
 Còn một điểm thiết kế chưa chốt, không phải quy tắc nghiệp vụ: bố cục thẻ đề xuất trên giao diện bệnh nhân
 (`design-context/README.md:137`). Điểm này hoãn tới trước các task giao diện; `tasks.md` đặt một Human checkpoint
@@ -648,8 +657,8 @@ Mỗi yêu cầu ghi mã quy tắc nghiệp vụ trong ngoặc vuông và nguồ
 - **FR-011**: Mỗi đề xuất PHẢI có hạn phản hồi bằng thời điểm tạo cộng thời hạn cấu hình
   `OFFER_TTL_MINUTES`: số nguyên từ 1 đến 29 phút (nhỏ hơn lead time 30 phút của FR-009, BR-16), mặc định 15
   khi không cấu hình, thay đổi được mà không sửa mã. Giá trị không phải số nguyên hoặc ngoài khoảng 1 đến 29
-  thì ứng dụng báo lỗi rõ ràng và không khởi động, không tự thay bằng giá trị mặc định. [BR-06, BR-16]
-  (Human D-01, D-33)
+  thì ứng dụng báo lỗi rõ ràng và không khởi động, không tự thay bằng giá trị mặc định; biến được đặt nhưng
+  rỗng cũng là giá trị sai. [BR-06, BR-16] (Human D-01, D-33, D-48)
 - **FR-012**: Mọi phép tính thời gian của tính năng (hạn phản hồi, lead time, trùng giờ) PHẢI dùng múi
   giờ Asia/Ho_Chi_Minh (UTC+7); ngày giờ slot do nhân viên nhập được hiểu là giờ địa phương. [BR-06,
   BR-16] (Human D-21; HT-GAP-23)
@@ -673,8 +682,9 @@ Mỗi yêu cầu ghi mã quy tắc nghiệp vụ trong ngoặc vuông và nguồ
   nhận ở D-41), sau đó hệ thống xét người kế tiếp; bệnh nhân để hết hạn không được đề xuất lại đúng
   slot đó và vẫn ở trong danh sách chờ. Nếu slot của đề xuất không còn `available` thì áp dụng FR-032 thay
   cho quy tắc này. Chu kỳ quét cấu hình bằng `OFFER_SWEEP_INTERVAL_SECONDS`: số nguyên từ 5 đến 60 giây, mặc
-  định 30; giá trị sai thì ứng dụng báo lỗi và không khởi động (D-41). Lỗi của một lượt quét được ghi log mức
-  error và không dừng các lượt sau; `GET /health` không đổi (D-42). [BR-09] (Human D-09, D-12, D-34, D-41, D-42)
+  định 30; giá trị sai, kể cả biến được đặt nhưng rỗng, thì ứng dụng báo lỗi và không khởi động (D-41, D-48). Lỗi của một lượt quét được ghi log mức
+  error và không dừng các lượt sau; `GET /health` không đổi (D-42). [BR-09] (Human D-09, D-12, D-34, D-41, D-42,
+  D-48)
 - **FR-018**: Phản hồi (chấp nhận hoặc từ chối) gửi sau hạn phản hồi PHẢI bị từ chối kể cả khi đề xuất
   chưa được cơ chế quét chuyển sang `expired`. Trong khoảng trễ trước lượt quét, đề xuất đó hiển thị như đã
   hết hạn ("Đề xuất đã hết hạn") và không còn thao tác phản hồi. [BR-06, BR-09] (AI đề xuất suy ra từ D-01, D-09; Human

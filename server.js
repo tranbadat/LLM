@@ -7,6 +7,7 @@ const authRoutes = require("./src/routes/auth.routes");
 const doctorRoutes = require("./src/routes/doctors.routes");
 const appointmentRoutes = require("./src/routes/appointments.routes");
 const waitingListRoutes = require("./src/routes/waitingList.routes");
+const { getOfferConfig } = require("./src/engine/offerConfig");
 
 const PORT = Number(process.env.PORT || 4300);
 
@@ -49,6 +50,8 @@ async function migrateAndSeed(options = {}) {
 }
 
 async function start() {
+  // AC-4.11 (D-33, D-41): cấu hình đề xuất sai thì dừng ngay, trước mọi truy cập CSDL, thoát mã 1 ở nhánh catch.
+  getOfferConfig();
   await waitForDatabase();
   await migrateAndSeed();
   app.listen(PORT, () => {

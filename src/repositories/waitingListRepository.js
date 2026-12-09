@@ -63,10 +63,30 @@ async function create({ patientId, specializationId, doctorId, priority }) {
   return findDetailedById(rows[0].id);
 }
 
+// R-05 bước 5, R-13: khóa dòng bệnh nhân trong giao dịch của người gọi (Engine, chấp nhận, gỡ mục chờ), theo thứ tự
+// khóa toàn cục slot -> bệnh nhân -> đề xuất -> mục chờ. Chặn hai giao dịch tạo hai đề xuất trùng giờ cho một
+// bệnh nhân (BR-03 f, BR-15). Đặt ở đây vì chưa có repository riêng cho patients (AI đề xuất, T039).
+async function lockPatientForUpdate(client, patientId) {
+  const result = await client.query("select id from patients where id = $1 for update", [patientId]);
+  return result.rows[0] || null;
+}
+
+// R-05 bước 5, I-W6: khóa dòng mục chờ để kiểm lại trạng thái trong cùng giao dịch.
+async function lockEntryForUpdate(client, entryId) {
+  const result = await client.query(
+    `select id, patient_id as "patientId", status from waiting_list_entries where id = $1 for update`,
+    [entryId],
+  );
+  return result.rows[0] || null;
+}
+
 module.exports = {
+  PRIORITY_RANK,
   entrySelect,
   findPatientById,
   findDetailedById,
   list,
   create,
+  lockPatientForUpdate,
+  lockEntryForUpdate,
 };
