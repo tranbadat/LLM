@@ -1,4 +1,19 @@
 <!--
+Sync Impact Report (1.0.2, 2026-12-09)
+- Version change: 1.0.1 -> 1.0.2 (PATCH: làm rõ Nguyên tắc III cho tầng con `src/engine/`; không thêm, bỏ hay định
+  nghĩa lại nguyên tắc nào).
+- Nguyên tắc sửa: III. Kiến trúc phân lớp, không nhảy tầng: thêm một gạch đầu dòng về tầng con `src/engine/`.
+- Lý do và nguồn: Human D-24 (2026-11-25) chấp thuận tầng con `src/engine/` cùng quy tắc gọi một chiều và ghi việc
+  tiếp theo là soạn ADR-008 và làm rõ Nguyên tắc III trước `/speckit-tasks`
+  (`bai-nop/day2/design-context/ArchitectureDecision.md` mục 9, 11). Việc này bị sót tới khi rà CX-03 ngày 2026-12-09.
+- Human phê duyệt: nội dung theo D-24; câu chữ sửa đổi chờ nhóm duyệt ở Human checkpoint T042 của
+  `specs/001-waiting-list/tasks.md`.
+- Template phụ thuộc: plan-template.md, spec-template.md, tasks-template.md, checklist-template.md: OK, không
+  cần sửa.
+- Tài liệu phụ thuộc đã cập nhật: doc/adr/008-offer-engine-in-process.md (mới), doc/adr/README.md,
+  specs/001-waiting-list/plan.md, tasks.md.
+- TODO hoãn lại: không có.
+
 Sync Impact Report (1.0.1, 2026-12-09)
 - Version change: 1.0.0 -> 1.0.1 (PATCH: làm rõ phạm vi "hợp đồng" của Nguyên tắc I; không thêm, bỏ hay định
   nghĩa lại nguyên tắc nào).
@@ -84,6 +99,10 @@ trận tương thích cần bảo trì. Nguồn: `01-pham-vi-va-boi-canh.md` §5
 - Repository chỉ chứa SQL tham số hóa; repository KHÔNG quyết định mã HTTP và KHÔNG chứa luật
   nghiệp vụ.
 - Service KHÔNG được gọi service khác; chỉ gọi xuống repository, để tránh vòng phụ thuộc.
+- Tầng con `src/engine/` (Offer Engine và sweeper, Human D-24) nằm dưới tầng service: service được gọi Engine một
+  chiều, sau `commit`; Engine chỉ gọi repository, `db/pool`, `errors` và cấu hình của chính nó, KHÔNG gọi service
+  hay route; sweeper chỉ gọi Engine và repository. Engine không phải service nên service gọi Engine không phạm
+  quy tắc trên. Chi tiết: `doc/adr/008-offer-engine-in-process.md`.
 
 **Lý do**: bốn endpoint chỉ đọc hiện gọi thẳng repository từ route là một sai lệch đã biết, không
 phải mẫu để nhân rộng. Nguồn: `HT-GAP-20`, `06-thanh-phan-va-luong.md` §4.
@@ -190,4 +209,4 @@ Nguồn: `09-truy-vet.md` §1, `HT-GAP-18`.
 - **Tuân thủ**: mọi rà soát yêu cầu, thiết kế, task và code PHẢI kiểm tra sự tuân thủ tám nguyên tắc;
   phát hiện vi phạm chưa được giải thích là finding mức CRITICAL.
 
-**Version**: 1.0.1 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-09
+**Version**: 1.0.2 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-09

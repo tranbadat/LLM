@@ -56,17 +56,21 @@ Offer Engine và sweeper không có endpoint (không có API kích hoạt thủ 
 | 400 | `Thiếu patientId` / `Thiếu specializationId` / `Thiếu priority` | API-01 | AC-1.5 |
 | 400 | `Mức ưu tiên không hợp lệ` | API-01 | AC-1.5 |
 | 400 | `Bác sĩ không thuộc chuyên khoa đã chọn` | API-01 | AC-1.6 |
-| 400 | `Trạng thái mục chờ không hợp lệ` | API-02 | - |
+| 400 | `Trạng thái mục chờ không hợp lệ` | API-02 | MA-04 (D-44) |
 | 400 | `Thiếu type` | API-05 | AC-3.11 |
 | 400 | `Hình thức khám không hợp lệ` | API-05 | AC-3.11 |
 | 403 | `Không đủ quyền` (đã có) | mọi endpoint mới | AC-1.7, AC-2.13, AC-3.7, AC-3.9 |
 | 404 | `Không tìm thấy bệnh nhân` / `Không tìm thấy chuyên khoa` / `Không tìm thấy bác sĩ` | API-01 | AC-1.6 |
-| 404 | `Không tìm thấy mục chờ` | API-03 | - |
-| 404 | `Không tìm thấy đề xuất` | API-05, API-06 | AC-3.8 |
+| 404 | `Không tìm thấy mục chờ` | API-03 | MA-04 (D-44) |
+| 404 | `Không tìm thấy đề xuất` | API-05, API-06 | AC-3.8 (API-05); MA-04 (API-06, D-44) |
 | 409 | `Bệnh nhân đã có mục chờ đang hoạt động ở chuyên khoa này` | API-01 | AC-1.4 |
 | 409 | `Chỉ gỡ được mục chờ đang hoạt động` | API-03 | AC-6.2 |
 | 409 | `Đề xuất không còn hiệu lực` | API-05, API-06 | AC-3.5, AC-3.8, AC-4.8, AC-4.10, AC-6.3 |
-| 409 | `Đề xuất đã hết hạn` | API-05, API-06 | AC-3.6 |
+| 409 | `Đề xuất đã hết hạn` | API-05, API-06 | AC-3.6 (API-05); MA-04 (API-06, D-44) |
 | 409 | `Khung giờ không còn khả dụng` | API-05, API-06 (D-34); API-05 khi slot đã bắt đầu (D-46) | AC-3.2, AC-3.3, AC-3.4, AC-4.9; FR-033 |
 | 409 | `Đã có lịch hẹn khác trùng giờ` | API-05 | AC-3.12 |
 | 500 | `Lỗi máy chủ` | mọi endpoint mới | FR-025 |
+
+Cột "Tiêu chí" ghi MA-04 cho lỗi không có AC riêng: MA-xx là điểm còn thiếu AC của
+`bai-nop/day2/design-context/RequirementTraceability.md` mục 3, kiểm bằng task kiểm thử riêng theo Human D-44
+(`tasks.md`), không thêm AC.

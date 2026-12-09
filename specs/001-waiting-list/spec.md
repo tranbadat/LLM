@@ -1,10 +1,12 @@
 # Feature Specification: Quản lý linh hoạt danh sách chờ (Waiting List)
 
-**Feature Branch**: `001-waiting-list` (tên thư mục tính năng; không tạo nhánh git)
+**Feature Branch**: `001-waiting-list` (tên thư mục tính năng của Spec-Kit, không phải tên nhánh git); code của
+tính năng nằm trên nhánh git `feature/waitlist` và các nhánh con tách từ đó (ví dụ `feature/waitlist-offer-engine`)
 
 **Created**: 2026-11-25
 
-**Status**: Draft
+**Status**: Đã làm rõ (D-01 đến D-46) và đã qua `/speckit-analyze` (2026-12-09); CT-01 đã hiện thực ở workshop
+Day 3, phần còn lại theo `tasks.md`
 
 **Input**: User description: "Quản lý linh hoạt danh sách chờ (waiting list) cho MedBook. Hiện hệ thống không có cơ chế nào khi một khung giờ khám trống đột ngột; nhân viên phải gọi/nhắn từng bệnh nhân. Tính năng mới: khi một slot trở nên khả dụng (do hủy lịch hoặc nhân viên mở lại slot), hệ thống tự xác định bệnh nhân phù hợp nhất trong danh sách chờ theo mức ưu tiên y tế, thời gian chờ và sự phù hợp chuyên khoa/bác sĩ; gửi đề xuất cho bệnh nhân; bệnh nhân phản hồi trong X phút; nếu từ chối hoặc không phản hồi thì chuyển sang bệnh nhân kế tiếp; xử lý xung đột lịch; thông báo đầy đủ cho các bên (bệnh nhân, nhân viên). Vai trò: bệnh nhân (patient), nhân viên (staff). Cần ít nhất 3 user story chính + acceptance criteria Given-When-Then (happy path và edge case: danh sách chờ trống, tất cả từ chối, hết hạn, xung đột lịch, hai người cùng nhận). Giữ nguyên mọi hành vi hiện có của MedBook; tuân thủ constitution."
 
@@ -219,7 +221,8 @@ thành công; D-46 bổ sung một điều kiện của BR-07 do Human chọn sa
 
 Còn một điểm thiết kế chưa chốt, không phải quy tắc nghiệp vụ: bố cục thẻ đề xuất trên giao diện bệnh nhân
 (`design-context/README.md:137`). Điểm này hoãn tới trước các task giao diện; `tasks.md` đặt một Human checkpoint
-trước khi code giao diện.
+trước khi code giao diện (T119). Các điểm thiết kế mức hiện thực khác còn **Cần xác nhận** (CX-01 đến CX-05, không
+phải quy tắc nghiệp vụ) ghi ở `tasks.md`, mục "Phân tách nguồn quyết định".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -450,7 +453,7 @@ xuất lại slot.
    nhưng vẫn là ứng viên cho các slot phù hợp khác. (BR-03 e, BR-08)
 3. **AC-4.3** [Không phản hồi trong thời hạn] **Given** An có đề xuất `pending` cho S và không phản hồi,
    **When** hạn phản hồi trôi qua (15 phút với cấu hình mặc định; luôn là số nguyên từ 1 đến 29 phút theo
-   FR-011), **Then** trong vòng tối đa 60 giây sau hạn (chu kỳ quét mặc định, D-41), đề xuất chuyển
+   FR-011), **Then** trong vòng tối đa 60 giây sau hạn với chu kỳ quét mặc định (D-41), đề xuất chuyển
    `expired`, đề xuất kế tiếp cho S được tạo cho Huy (nếu còn ứng viên và còn đủ lead time), mục chờ của
    An vẫn `active` và An không được đề xuất lại S. (BR-09, BR-03 e; D-33, D-41)
 4. **AC-4.4** [Tất cả từ chối hoặc hết hạn] **Given** chỉ An và Huy là ứng viên hợp lệ cho S, **When** cả
@@ -474,8 +477,8 @@ xuất lại slot.
    chối đề xuất, hoặc hạn phản hồi trôi qua và lượt quét chạy, **Then** đề xuất của An chuyển `superseded`
    (không phải `declined` hay `expired`), không có đề xuất mới nào cho S (Huy không nhận), mục chờ của An
    vẫn `active`; khi An từ chối, An nhận thông báo "Khung giờ không còn khả dụng". Nếu không có thao tác nào
-   của An, đề xuất chuyển `superseded` chậm nhất ở lượt quét kế tiếp, tối đa 60 giây sau khi S bị đặt.
-   (BR-10, FR-032; D-34)
+   của An, đề xuất chuyển `superseded` chậm nhất ở lượt quét kế tiếp, tối đa 60 giây sau khi S bị đặt với chu
+   kỳ quét mặc định (D-41). (BR-10, FR-032; D-34)
 10. **AC-4.10** [Hiển thị đề xuất bị thay thế] **Given** đề xuất của An đã `superseded` vì S bị đặt trực
     tiếp, **When** An mở danh sách đề xuất của mình, **Then** đề xuất vẫn hiển thị với trạng thái "Khung giờ
     không còn khả dụng" và không có thao tác chấp nhận hay từ chối; nếu An vẫn gửi chấp nhận hoặc từ chối
@@ -552,7 +555,8 @@ chứng bệnh nhân không còn được xét.
 - **Slot bắt đầu trong vòng dưới 30 phút**, kể cả slot đã qua (hệ thống hiện cho phép hủy lịch của
   slot ở quá khứ, HT-GAP-04): không tạo đề xuất (AC-2.8, AC-4.5, BR-16).
 - **Slot đang có đề xuất `pending` bị đặt trực tiếp**: đề xuất chuyển `superseded` khi hệ thống phát hiện,
-  chậm nhất ở lượt quét kế tiếp (tối đa 60 giây) hoặc ngay khi bệnh nhân chấp nhận hoặc từ chối; không xét
+  chậm nhất ở lượt quét kế tiếp (tối đa 60 giây với chu kỳ quét mặc định, D-41) hoặc ngay khi bệnh nhân chấp
+  nhận hoặc từ chối; không xét
   người kế tiếp, kể cả khi bệnh nhân từ chối hoặc đề xuất hết hạn; mục chờ giữ `active`; bệnh nhân vẫn thấy
   đề xuất với trạng thái "Khung giờ không còn khả dụng" (FR-032, AC-4.9, AC-4.10, D-34).
 - **"Hai người cùng nhận"**: vì mỗi slot chỉ có tối đa một đề xuất `pending` (BR-05), hai bệnh nhân
@@ -627,8 +631,8 @@ Mỗi yêu cầu ghi mã quy tắc nghiệp vụ trong ngoặc vuông và nguồ
   (d) bệnh nhân không có lịch hẹn đang hoạt động trùng giờ với slot; (e) bệnh nhân chưa từ chối hoặc để
   hết hạn đề xuất của chính slot đó, xét theo bệnh nhân kể cả khi mục chờ bị gỡ rồi thêm lại (D-38), đề xuất
   `superseded` không tính (D-39); (f) bệnh nhân không đang giữ đề xuất `pending` trùng giờ với slot.
-  "Trùng giờ" theo định nghĩa ở FR-031. Mục không thỏa bị bỏ qua và hệ thống xét mục kế tiếp. Ngoài ra mục
-  chờ đang giữ một đề xuất `pending` không được xét (FR-010). [BR-03, BR-15, BR-05] (Human D-04, D-06,
+  "Trùng giờ" theo định nghĩa ở FR-031. Mục không thỏa bị bỏ qua và hệ thống xét mục kế tiếp. Mục chờ đang
+  giữ đề xuất `pending`: xem FR-010 (b). [BR-03, BR-15, BR-05] (Human D-04, D-06,
   D-08, D-09, D-15, D-25, D-31, D-38, D-39)
 - **FR-008**: Trong các ứng viên hợp lệ, hệ thống PHẢI chọn theo thứ tự: mức ưu tiên giảm dần, rồi thời
   điểm vào danh sách chờ tăng dần, rồi mã mục chờ tăng dần; không chọn ngẫu nhiên, không FIFO thuần.
@@ -677,8 +681,8 @@ Mỗi yêu cầu ghi mã quy tắc nghiệp vụ trong ngoặc vuông và nguồ
   checkpoint)
 - **FR-019**: Trong lúc một đề xuất đang `pending`, slot vẫn `available` và luồng đặt lịch trực tiếp hiện
   có không đổi; ai giữ được slot trước (đặt trực tiếp, nhân viên chặn giờ hoặc chấp nhận đề xuất) thì
-  thắng, an toàn cả khi các thao tác xảy ra đồng thời; đề xuất còn lại chuyển `superseded` và bệnh nhân
-  thấy thông báo "Khung giờ không còn khả dụng". Đây là trade-off Human đã chấp nhận: ưu tiên không phá
+  thắng, an toàn cả khi các thao tác xảy ra đồng thời; đề xuất còn lại chuyển `superseded` và hiển thị cho
+  bệnh nhân theo FR-014. Đây là trade-off Human đã chấp nhận: ưu tiên không phá
   luồng cũ hơn tính công bằng tuyệt đối cho người đang chờ (rủi ro Fairness). [BR-10] (Human D-18)
 - **FR-020**: Mọi chuyển trạng thái của đề xuất chỉ xuất phát từ `pending`; `accepted`, `declined`,
   `expired`, `superseded` là trạng thái cuối. Mục chờ chỉ chuyển từ `active` sang `fulfilled` hoặc
@@ -727,11 +731,11 @@ Mỗi yêu cầu ghi mã quy tắc nghiệp vụ trong ngoặc vuông và nguồ
   (FR-012). Định nghĩa này dùng cho FR-007 (d), (f) và FR-027. [BR-03, BR-15] (Human D-31, D-21)
 - **FR-032**: Khi slot của một đề xuất `pending` không còn `available` vì đã bị luồng khác giữ (ví dụ đặt
   trực tiếp), đề xuất PHẢI chuyển `superseded` khi hệ thống phát hiện: chậm nhất ở lượt quét kế tiếp (tối đa
-  60 giây) hoặc ngay khi bệnh nhân chấp nhận hoặc từ chối đề xuất đó. Hệ thống KHÔNG xét người kế tiếp vì
-  slot đã có chủ; từ chối hoặc hết hạn một đề xuất mà slot không còn `available` thì đề xuất chuyển
-  `superseded` (không phải `declined` hay `expired`) và không có đề xuất mới. Đề xuất `superseded` vẫn hiển
-  thị trong danh sách đề xuất của bệnh nhân với trạng thái "Khung giờ không còn khả dụng", không còn thao
-  tác phản hồi; mục chờ của bệnh nhân giữ `active`. [BR-10, BR-11] (Human D-34)
+  60 giây với chu kỳ quét mặc định, D-41) hoặc ngay khi bệnh nhân chấp nhận hoặc từ chối đề xuất đó. Hệ thống
+  KHÔNG xét người kế tiếp vì slot đã có chủ; từ chối hoặc hết hạn một đề xuất mà slot không còn `available`
+  thì đề xuất chuyển `superseded` (không phải `declined` hay `expired`) và không có đề xuất mới. Đề xuất
+  `superseded` vẫn hiển thị trong danh sách đề xuất của bệnh nhân theo FR-014 (nguyên nhân slot đã có chủ);
+  mục chờ của bệnh nhân giữ `active`. [BR-10, BR-11] (Human D-34)
 - **FR-033**: Khi bệnh nhân chấp nhận một đề xuất mà giờ bắt đầu slot theo giờ Asia/Ho_Chi_Minh đã qua (có thể
   xảy ra khi nhân viên đổi giờ slot sau khi đề xuất được tạo, R-26), hệ thống PHẢI từ chối 409 `Khung giờ không
   còn khả dụng`; đề xuất giữ `pending`, không tạo lịch hẹn, slot không đổi; bệnh nhân vẫn từ chối được. [BR-07]
@@ -752,13 +756,13 @@ Quy tắc hiện có giữ mã `HT-BR-xx` (`context/boi-canh-chung/02-quy-tac-ng
 | BR-06 | Hạn phản hồi 15 phút, cấu hình được (số nguyên 1 đến 29), theo giờ Asia/Ho_Chi_Minh | D-01, D-21; khoảng hợp lệ do D-33 | FR-011, FR-012, FR-018 |
 | BR-07 | Chấp nhận: tạo lịch `booked`, slot `booked`, mục chờ `fulfilled`, đề xuất `accepted` trong một giao dịch | D-17; làm rõ bởi D-26, D-27, D-46 | FR-015, FR-026, FR-027, FR-033 |
 | BR-08 | Từ chối: `declined`, xét người kế tiếp, giữ trong danh sách chờ, không đề xuất lại slot đó | D-08 | FR-016 |
-| BR-09 | Hết hạn: `expired` bởi lượt quét định kỳ (trễ tối đa 60 giây), xét người kế tiếp | D-09, D-12 | FR-017, FR-018 |
+| BR-09 | Hết hạn: `expired` bởi lượt quét định kỳ (trễ tối đa 60 giây với chu kỳ quét mặc định), xét người kế tiếp | D-09, D-12; làm rõ bởi D-41, D-42 | FR-017, FR-018 |
 | BR-10 | Slot vẫn `available` khi có đề xuất `pending`; ai giữ slot trước thắng; đề xuất còn lại `superseded` | D-18; thời điểm phát hiện và xử lý khi từ chối, hết hạn do D-34; trạng thái `superseded` dùng chung khi gỡ mục chờ, D-29 | FR-019, FR-014, FR-029, FR-032 |
 | BR-11 | Thông báo trong ứng dụng, bệnh nhân tự xem danh sách đề xuất, mới nhất trước | D-07, D-14 | FR-014 |
 | BR-12 | Hết ứng viên: slot giữ `available` | D-11 | FR-013 |
 | BR-13 | Không kích hoạt với slot mới tạo, dữ liệu mẫu hoặc khi nhân viên chỉ đổi giờ slot | D-05 | FR-006 |
 | BR-14 | Quyền sở hữu và riêng tư của đề xuất và danh sách chờ | D-22 | FR-004, FR-021, FR-022 |
-| BR-15 | Không tạo đề xuất mới cho bệnh nhân đang giữ đề xuất `pending` trùng giờ (trùng với BR-03 f, giữ mã riêng để truy vết) | D-15; làm rõ bởi D-31 | FR-007, FR-031 |
+| BR-15 | Bệnh nhân đang giữ đề xuất `pending` trùng giờ: xem BR-03 (f); giữ mã riêng để truy vết D-15 | D-15; làm rõ bởi D-31 | FR-007, FR-031 |
 | BR-16 | Lead time 30 phút theo giờ Asia/Ho_Chi_Minh | D-10, D-21 | FR-009, FR-012 |
 
 ### Key Entities *(include if feature involves data)*
@@ -791,7 +795,8 @@ nhận ngưỡng và cách đo ở D-45 (phiên 2026-12-09).
 - **SC-002**: Bệnh nhân thấy đề xuất mới ngay ở lần mở hoặc làm mới danh sách đề xuất đầu tiên sau khi
   thao tác hủy hoặc mở lại hoàn tất (không cam kết SLA cứng).
 - **SC-003**: 100% đề xuất quá hạn được chuyển trạng thái và chuyển cho người kế tiếp trong vòng 60 giây
-  sau hạn phản hồi với chu kỳ quét mặc định 30 giây (D-41); không đề xuất nào ở trạng thái chờ phản hồi lâu hơn hạn phản hồi cộng 60 giây.
+  sau hạn phản hồi với chu kỳ quét mặc định 30 giây (D-41); với chu kỳ đó, không đề xuất nào ở trạng thái chờ
+  phản hồi lâu hơn hạn phản hồi cộng 60 giây.
 - **SC-004**: 0 trường hợp một slot có hơn một lịch hẹn đang hoạt động, hoặc một slot hay một mục chờ có
   hơn một đề xuất chờ phản hồi, kể cả trong các kịch bản thao tác đồng thời (chấp nhận cùng đặt trực tiếp, chấp nhận cùng hết hạn,
   hai lượt quét chồng).
@@ -818,6 +823,12 @@ nhận ngưỡng và cách đo ở D-45 (phiên 2026-12-09).
 - Lịch hẹn tạo từ đề xuất được nhân viên xác nhận theo luồng hiện có (HT-BR-10).
 - Danh sách chờ không có dữ liệu mẫu; dữ liệu mẫu hiện có không bị ghi đè hay mở rộng bởi tính năng này.
 - US-06 (Could) vẫn được hiện thực, làm sau các story Must và Should (D-43).
+- Hạn chế đã biết R-24 (Human chấp nhận cho MVP; `bai-nop/day2/design-context/ImpactAnalysis.md` mục 1.6): slot đã
+  `available` trước khi có mục chờ phù hợp, hoặc bị bỏ qua vì ứng viên đứng đầu đang giữ đề xuất khác (D-25), không
+  được đề xuất lại cho tới sự kiện kích hoạt kế tiếp của chính slot đó (D-05, D-11); thêm mục chờ không kích hoạt.
+- Hạn chế đã biết R-25 (Human chấp nhận cho MVP, cùng nguồn): bệnh nhân tự đặt lịch trực tiếp vẫn giữ mục chờ
+  `active` (D-28) nên có thể nhận thêm một lịch không trùng giờ cho cùng nhu cầu; nhân viên gỡ mục chờ thủ công
+  (FR-023).
 - Phụ thuộc: luồng hủy lịch (HT-BR-09), mở lại slot (HT-BR-15), đặt lịch (HT-BR-05 đến HT-BR-08) và
   danh sách lịch hẹn của nhân viên (HT-BR-11) hiện có.
 
@@ -838,9 +849,12 @@ nhận ngưỡng và cách đo ở D-45 (phiên 2026-12-09).
 ## Câu hỏi mở (Cần xác nhận)
 
 Bảng ghi các điểm từng thiếu nguồn quyết định. Mã giữ nguyên để truy vết. Sau phiên clarify 4, cả chín
-câu hỏi đều đã có quyết định của Human; không còn mục Cần xác nhận. Phiên 2026-12-09 ghi thêm D-38 đến D-46 cho
-các điểm còn mở của thiết kế WB-2 (MB-01 đến MB-03, MR-01, MR-02, RSK-21, MA-03 đến MA-08) ngưỡng SC (CHK033) và chặn chấp nhận slot đã bắt đầu (finding I2 của `/speckit-analyze`); bố cục thẻ đề xuất
-hoãn tới trước các task giao diện.
+câu hỏi đều đã có quyết định của Human; không còn câu hỏi nghiệp vụ nào Cần xác nhận. Phiên 2026-12-09 ghi thêm D-38
+đến D-46 cho các điểm còn mở của thiết kế WB-2 (MB-01 đến MB-03, MR-01, MR-02, RSK-21, MA-03 đến MA-08), ngưỡng SC
+(CHK033) và chặn chấp nhận slot đã bắt đầu (finding I2 của `/speckit-analyze`); bố cục thẻ đề xuất hoãn tới trước
+các task giao diện (T119). Năm điểm thiết kế mức hiện thực CX-01 đến CX-05 (giá trị `lock_timeout`, nhãn tiếng Việt
+trên giao diện, thời điểm soạn ADR-008, cách đo coverage, thời điểm lượt quét đầu tiên) vẫn **Cần xác nhận**; chúng
+không phải quy tắc nghiệp vụ nên ghi ở `tasks.md` (mục "Phân tách nguồn quyết định"), kèm lý do và người trả lời.
 
 | Mã | Thiếu gì | Vì sao quan trọng | Trạng thái | Kết quả (quyết định của Human) |
 | --- | --- | --- | --- | --- |

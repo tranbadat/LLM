@@ -44,8 +44,8 @@ Cả ba endpoint chỉ dành cho `patient` (`requireRole('patient')`); nhân vi�
   (FR-018). Nhãn của các trạng thái còn lại (AI đề xuất, chốt cùng bố cục thẻ đề xuất trước các task giao
   diện): `pending` còn hạn là "Chờ phản hồi" kèm đếm ngược, `accepted` là "Đã chấp nhận", `declined` là
   "Đã từ chối".
-- Đề xuất có slot đã bị đặt trực tiếp chuyển `superseded` chậm nhất ở lượt quét kế tiếp (tối đa 60 giây)
-  hoặc ngay khi bệnh nhân chấp nhận hay từ chối (D-34); trong khoảng trễ đó danh sách có thể vẫn trả
+- Đề xuất có slot đã bị đặt trực tiếp chuyển `superseded` chậm nhất ở lượt quét kế tiếp (tối đa 60 giây với
+  chu kỳ quét mặc định, D-41) hoặc ngay khi bệnh nhân chấp nhận hay từ chối (D-34); trong khoảng trễ đó danh sách có thể vẫn trả
   `pending`.
 - Không có trường nào về danh sách chờ, vị trí trong hàng chờ, mức ưu tiên hay bệnh nhân khác (D-22).
 
@@ -137,9 +137,9 @@ slot; lỗi của Engine không đổi kết quả từ chối và được ghi 
 | HTTP | Thông báo | Khi nào | Tiêu chí |
 | :---: | --- | --- | --- |
 | 403 | `Không đủ quyền` | Không phải bệnh nhân, hoặc không phải chủ sở hữu (403 theo quy ước HT-BR-09, như API-05) | AC-3.7, AC-3.9 |
-| 404 | `Không tìm thấy đề xuất` | Mã không tồn tại hoặc không hợp lệ | - |
+| 404 | `Không tìm thấy đề xuất` | Mã không tồn tại hoặc không hợp lệ | MA-04 (D-44) |
 | 409 | `Đề xuất không còn hiệu lực` | Đề xuất đã ở trạng thái cuối, kể cả `superseded` | AC-4.8, AC-4.10 |
-| 409 | `Đề xuất đã hết hạn` | `pending` nhưng đã quá hạn | - |
+| 409 | `Đề xuất đã hết hạn` | `pending` nhưng đã quá hạn | MA-04 (D-44) |
 | 409 | `Khung giờ không còn khả dụng` | `pending`, còn hạn, nhưng slot đã bị giữ; đề xuất chuyển `superseded`, không tạo đề xuất mới (D-34) | AC-4.9 |
 
 **Tiêu chí**: AC-4.1, AC-4.2, AC-4.8, AC-4.9, AC-4.10.
