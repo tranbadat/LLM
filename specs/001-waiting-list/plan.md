@@ -124,7 +124,7 @@ src/
   db/migrate.js                             SỬA: thêm 2 bảng, chỉ mục (if not exists); ENT-01 đã có (CT-01)
   db/seed.js                                SỬA: resetData() truncate thêm 2 bảng mới; ENT-01 đã có (CT-01)
   engine/offerConfig.js                     MỚI: đọc và kiểm tra cấu hình, hằng số lead time, múi giờ
-  engine/offerEngine.js                     MỚI: handleSlotFreed, handleSlotFreedAfterCommit, evaluateSlot
+  engine/offerEngine.js                     MỚI: handleSlotFreed, handleSlotFreedAfterCommit, evaluateSlot, TRIGGER_REASON
   engine/offerSweeper.js                    MỚI: sweepOnce, startSweeper, stopSweeper
   repositories/waitingListRepository.js     MỚI (CT-01): SQL mục chờ; thêm khóa dòng bệnh nhân và mục chờ (T039), fulfilled, removed, pendingOffer
   repositories/offerRepository.js           MỚI: SQL đề xuất, truy vấn ứng viên
@@ -179,8 +179,8 @@ sweeper, là thành phần lá dưới tầng service (research R-02).
 
 | ID | Thành phần | File | Trách nhiệm | Phụ thuộc |
 | --- | --- | --- | --- | --- |
-| CMP-01 | Offer Engine | `src/engine/offerEngine.js` | `handleSlotFreed({ slotId, reason })` với `reason` thuộc `appointment_cancelled`, `slot_reopened`, `offer_declined`, `offer_expired`, `entry_removed` (D-29), lý do khác bị bỏ qua (BR-13); `evaluateSlot(slotId)` chọn ứng viên và tạo đề xuất trong một giao dịch (R-05): khóa slot, vòng lặp ứng viên (khóa bệnh nhân, khóa mục chờ, kiểm lại; không đạt thì xét người kế tiếp; chèn với `on conflict do nothing` trên chỉ mục mỗi mục chờ). Mọi lời gọi từ ngoài đi qua `handleSlotFreed`. Không trạng thái trong bộ nhớ | repository, `db/pool`, CMP-03 |
-| CMP-02 | Sweeper | `src/engine/offerSweeper.js` | `sweepOnce()`: trước tiên `superseded` (lý do `slot_taken`) cho đề xuất có slot không còn trống (Human D-34, không xét người kế tiếp), sau đó `expired` hàng loạt có điều kiện; hai bước là hai giao dịch ngắn riêng có `lock_timeout` (giá trị: CX-01 của `tasks.md`); chỉ sau khi cả hai commit mới gọi `handleSlotFreed` lý do `offer_expired` cho slot vừa hết hạn; `startSweeper()`, `stopSweeper()` (R-07); mỗi lượt tự bắt lỗi, ghi log mức error và không dừng các lượt sau, `GET /health` không đổi (Human D-42) | CMP-01, `offerRepository` |
+| CMP-01 | Offer Engine | `src/engine/offerEngine.js` | `handleSlotFreed({ slotId, reason })` với `reason` thuộc `appointment_cancelled`, `slot_reopened`, `offer_declined`, `offer_expired`, `entry_removed` (D-29), lý do khác bị bỏ qua và ghi `console.warn` kèm `slotId`, lý do (BR-13); xuất hằng đóng băng `TRIGGER_REASON` để service và Sweeper dùng chung tên lý do (F5, AI đề xuất, Human duyệt ở checkpoint giữa đợt CT-03); `handleSlotFreedAfterCommit` bọc `handleSlotFreed`, chỉ ghi log lỗi, dùng ở mọi điểm gọi sau commit (T041, D-32); `evaluateSlot(slotId)` chọn ứng viên và tạo đề xuất trong một giao dịch (R-05): khóa slot, vòng lặp ứng viên (khóa bệnh nhân, khóa mục chờ, kiểm lại; không đạt thì xét người kế tiếp; chèn với `on conflict do nothing` trên chỉ mục mỗi mục chờ). Mọi lời gọi từ ngoài đi qua `handleSlotFreed`. Không trạng thái trong bộ nhớ | repository, `db/pool`, CMP-03 |
+| CMP-02 | Sweeper | `src/engine/offerSweeper.js` | `sweepOnce()`: trước tiên `superseded` (lý do `slot_taken`) cho đề xuất có slot không còn trống (Human D-34, không xét người kế tiếp), sau đó `expired` hàng loạt có điều kiện; hai bước là hai giao dịch ngắn riêng có `lock_timeout` (giá trị: CX-01 của `tasks.md`); chỉ sau khi cả hai commit mới gọi `offerEngine.handleSlotFreedAfterCommit` (T041, bọc `handleSlotFreed`) lý do `offer_expired` cho slot vừa hết hạn; `startSweeper()`, `stopSweeper()` (R-07); mỗi lượt tự bắt lỗi, ghi log mức error và không dừng các lượt sau, `GET /health` không đổi (Human D-42) | CMP-01, `offerRepository` |
 | CMP-03 | Cấu hình đề xuất | `src/engine/offerConfig.js` | TTL: số nguyên 1 đến 29, mặc định 15, sai thì ném lỗi để `start()` dừng khởi động (D-01, D-33); chu kỳ quét 5 đến 60 giây, mặc định 30 (Human D-41, cùng cách kiểm tra như D-33); lead time 30 phút (D-10); múi giờ (D-21) | `process.env` |
 | CMP-04 | Repository mục chờ | `src/repositories/waitingListRepository.js` | Thêm, liệt kê kèm đề xuất `pending` và tên, số điện thoại bệnh nhân (D-36), khóa dòng bệnh nhân (`patients ... for update`, dùng chung cho Engine, chấp nhận và gỡ mục chờ theo R-05 bước 5, R-13; AI đề xuất đặt ở đây vì chưa có repository riêng cho `patients` và CT-01 đã đọc `patients` ở file này, T039), khóa dòng mục chờ, gỡ có điều kiện, chuyển `fulfilled` có điều kiện (nhận `client`, trả số dòng) | `db/pool` |
 | CMP-05 | Repository đề xuất | `src/repositories/offerRepository.js` | Truy vấn ứng viên (BR-03, BR-04, BR-05 b; điều kiện (e) xét theo `patient_id` và chỉ tính đề xuất `declined`, `expired`, Human D-38, D-39), chèn đề xuất, cập nhật trạng thái có điều kiện, liệt kê theo bệnh nhân, hết hạn hàng loạt | `db/pool`; CMP-04 chỉ để dùng chung hằng `PRIORITY_RANK` (thứ tự BR-04 giống API-02; AI đề xuất ở T038, Human duyệt ở T042) |
@@ -222,8 +222,9 @@ dùng lại hàm hoặc quy ước của chủ (`/speckit-analyze` C2, Human duy
 ## Luồng xử lý chính
 
 **F-W1 Hủy lịch kích hoạt đề xuất** (BR-01): luồng F-2 hiện có chạy nguyên vẹn đến `commit`, `release` ->
-`appointmentService` gọi `offerEngine.handleSlotFreed({ slotId, reason: 'appointment_cancelled' })` trong
-khối bắt lỗi riêng -> Engine mở giao dịch mới, `evaluateSlot` (R-05) -> response hủy trả như cũ.
+`appointmentService` gọi `offerEngine.handleSlotFreedAfterCommit({ slotId, reason: 'appointment_cancelled' })`
+(T041), hàm bọc `handleSlotFreed` trong khối bắt lỗi riêng và ghi log -> Engine mở giao dịch mới, `evaluateSlot`
+(R-05) -> response hủy trả như cũ.
 
 **F-W2 Mở lại slot kích hoạt đề xuất** (BR-01): `slotService.updateSlot` với `status = 'available'`:
 `begin` -> khóa slot -> đếm lịch hoạt động trong giao dịch (lớn hơn 0 thì 409 như cũ) -> cập nhật ->
@@ -251,7 +252,8 @@ sang `superseded` (`slot_taken`), `commit`, trả 409 `Khung giờ không còn k
 với `reason: 'offer_declined'` cho slot đó; lỗi Engine không đổi kết quả từ chối.
 
 **F-W5 Lượt quét** (BR-09, BR-10): bước `superseded` rồi bước `expired`, mỗi bước là một giao dịch ngắn riêng đã
-commit trước khi gọi `handleSlotFreed` lý do `offer_expired`; xem research R-07.
+commit trước khi gọi `offerEngine.handleSlotFreedAfterCommit` (T041, bọc `handleSlotFreed`) lý do `offer_expired`;
+xem research R-07.
 
 **F-W6 Gỡ mục chờ** (BR-02; D-29, D-35): đọc đề xuất `pending` của mục (nếu có) -> `begin` -> khóa slot của đề
 xuất -> khóa dòng bệnh nhân -> đọc lại đề xuất `for update`, còn `pending` thì sang `superseded`
@@ -272,7 +274,8 @@ sequenceDiagram
     participant A as Bệnh nhân An
     P->>AS: hủy lịch hẹn (HT-API-16)
     AS->>DB: begin, khóa lịch hẹn, cancelled, slot available, commit
-    AS->>OE: handleSlotFreed(slotId, appointment_cancelled)
+    AS->>OE: handleSlotFreedAfterCommit(slotId, appointment_cancelled)
+    Note over OE: bọc handleSlotFreed, bắt lỗi và ghi log (T041)
     OE->>DB: begin, khóa slot, lead time, chọn ứng viên, khóa bệnh nhân, chèn pending, commit
     AS-->>P: response hủy như hiện tại
     A->>DB: polling GET /api/my-offers (qua offerService)

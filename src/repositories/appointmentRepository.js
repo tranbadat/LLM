@@ -70,13 +70,21 @@ async function updateStatus(client, id, status) {
   await client.query("update appointments set status = $2 where id = $1", [id, status]);
 }
 
+// Lịch hẹn đang hoạt động (booked, confirmed) của một slot; dùng chung cho countActiveBySlot và bản nhận client.
+const COUNT_ACTIVE_BY_SLOT_SQL = `
+  select count(*)::int as count from appointments
+  where slot_id = $1 and status in ('booked', 'confirmed')`;
+
 async function countActiveBySlot(slotId) {
-  const rows = await query(
-    `select count(*)::int as count from appointments
-     where slot_id = $1 and status in ('booked', 'confirmed')`,
-    [slotId],
-  );
+  const rows = await query(COUNT_ACTIVE_BY_SLOT_SQL, [slotId]);
   return rows[0].count;
+}
+
+// T050 (R-04): đếm trong giao dịch đã khóa dòng slot, đóng khe hở đọc rồi ghi HT-GAP-10. countActiveBySlot giữ nguyên
+// chữ ký và hành vi.
+async function countActiveBySlotWithClient(client, slotId) {
+  const result = await client.query(COUNT_ACTIVE_BY_SLOT_SQL, [slotId]);
+  return result.rows[0].count;
 }
 
 async function confirmBooked(id) {
@@ -96,5 +104,6 @@ module.exports = {
   findForUpdate,
   updateStatus,
   countActiveBySlot,
+  countActiveBySlotWithClient,
   confirmBooked,
 };

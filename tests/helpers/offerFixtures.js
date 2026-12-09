@@ -13,6 +13,9 @@ const STARTUP_EXIT_TIMEOUT_MS = 5000;
 const STARTUP_READY_TIMEOUT_MS = 15000;
 const LEAD_TIME_TOLERANCE_SECONDS = 10;
 const EXPIRY_EDGE_MS = 100;
+// Hạn chờ của hàng rào createBarrier: quá hạn thì ném lỗi để test đỏ rõ ràng thay vì treo (AI đề xuất ở CT-03, Human
+// duyệt ở checkpoint CT-03).
+const BARRIER_TIMEOUT_MS = 5000;
 
 const APP_TIME_ZONE = "Asia/Ho_Chi_Minh";
 const SECONDS_PER_MINUTE = 60;
@@ -294,6 +297,32 @@ async function listOffersByPatient(patientId) {
   return result.rows;
 }
 
+// Hàng rào cho `parties` lượt gọi, dùng để ép xen kẽ tất định trong test đồng thời: lượt nào tới cũng chờ đủ số lượt
+// rồi mới đi tiếp, lượt tới sau khi đã mở thì đi ngay. Quá timeoutMs mà chưa đủ lượt thì ném lỗi nêu số lượt đã tới.
+function createBarrier(parties, { timeoutMs = BARRIER_TIMEOUT_MS } = {}) {
+  let arrived = 0;
+  let open;
+  const opened = new Promise((resolve) => {
+    open = resolve;
+  });
+  return async () => {
+    arrived += 1;
+    if (arrived === parties) open();
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(`Hàng rào: chỉ ${arrived}/${parties} lượt tới trong ${timeoutMs} ms`)),
+        timeoutMs,
+      );
+    });
+    try {
+      await Promise.race([opened, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+}
+
 // Chạy n lời gọi cùng lúc; chờ tất cả kết thúc rồi mới báo lỗi đầu tiên (không để lời gọi dở dang chạm test sau).
 async function runConcurrently(n, fn) {
   const settled = await Promise.allSettled(Array.from({ length: n }, (_, index) => fn(index)));
@@ -340,6 +369,7 @@ module.exports = {
   STARTUP_READY_TIMEOUT_MS,
   LEAD_TIME_TOLERANCE_SECONDS,
   EXPIRY_EDGE_MS,
+  BARRIER_TIMEOUT_MS,
   APP_TIME_ZONE,
   DEFAULT_TTL_MINUTES,
   USERS,
@@ -370,6 +400,7 @@ module.exports = {
   setOfferStatus,
   listOffers,
   listOffersByPatient,
+  createBarrier,
   runConcurrently,
   assertInvariants,
 };

@@ -152,7 +152,8 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
 ## R-03 Gọi Engine sau commit, ngoài giao dịch
 
 - **Decision**: sau `commit` và `release` của thao tác hủy hoặc mở lại, service gọi và chờ
-  `offerEngine.handleSlotFreed({ slotId, reason })` trong một khối bắt lỗi riêng; lỗi được ghi log mức error
+  `offerEngine.handleSlotFreedAfterCommit({ slotId, reason })` (T041), hàm bọc `handleSlotFreed` trong một khối
+  bắt lỗi riêng; lỗi được ghi log mức error
   (`console.error`, cơ chế log hiện có) kèm `slotId` và `reason`, không làm thất bại và không đổi response
   của endpoint cũ (FR-024, AC-2.12). Engine mở giao dịch riêng của nó. Áp dụng như nhau cho các điểm gọi
   Engine sau từ chối và sau gỡ mục chờ.
@@ -251,8 +252,9 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
      `superseded`, không thành `expired` (AC-4.9).
   2. `expired`: câu lệnh cập nhật có điều kiện `status = 'pending' and expires_at <= now()` và slot còn
      `available`, trả về các dòng đã đổi (BR-09). Mỗi đề xuất chỉ được một lượt quét đổi trạng thái (AC-4.7).
-  3. Với mỗi slot của đề xuất vừa `expired`: gọi `offerEngine.handleSlotFreed({ slotId, reason:
-     'offer_expired' })` (Engine chạy `evaluateSlot`) để xét người kế tiếp (BR-09, BR-16); Engine tự dừng nếu
+  3. Với mỗi slot của đề xuất vừa `expired`: gọi `offerEngine.handleSlotFreedAfterCommit({ slotId, reason:
+     'offer_expired' })` (T041, bọc `handleSlotFreed` trong khối bắt lỗi và ghi log; Engine chạy `evaluateSlot`)
+     để xét người kế tiếp (BR-09, BR-16); Engine tự dừng nếu
      slot không còn `available`, nên không tạo đề xuất mới (D-34).
   Ranh giới giao dịch: bước 1 và bước 2 là hai giao dịch ngắn riêng (`begin`, `set local lock_timeout`, một câu
   lệnh, `commit`); bước 3 chỉ chạy sau khi cả hai đã commit, đúng ràng buộc 1 của D-24. `lock_timeout` là thiết
@@ -385,7 +387,8 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   `Lỗi máy chủ` (FR-025), hợp đồng API-03 không đổi (`/speckit-analyze` U1, Human duyệt 2026-12-09); cuối cùng cập nhật có
   điều kiện mục chờ `active` sang `removed` (bản trước đổi mục chờ trước rồi mới đổi đề xuất, ngược thứ tự của
   chấp nhận nên có thể bế tắc); sau `commit`, `waitingListService`
-  gọi `offerEngine.handleSlotFreed({ slotId, reason: 'entry_removed' })` để xét người kế tiếp; lỗi của
+  gọi `offerEngine.handleSlotFreedAfterCommit({ slotId, reason: 'entry_removed' })` (T041, bọc `handleSlotFreed`
+  trong khối bắt lỗi và ghi log) để xét người kế tiếp; lỗi của
   Engine không đổi kết quả gỡ. `entry_removed` là lý do xét lại (như `offer_declined`, `offer_expired`),
   không phải sự kiện kích hoạt mới theo BR-01.
 - **Rationale**: thứ tự trên cho thông báo rõ nhất (đề xuất đã kết thúc báo trước, slot mất báo trước trùng

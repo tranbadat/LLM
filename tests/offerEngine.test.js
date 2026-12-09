@@ -27,6 +27,7 @@ const {
   setOfferStatus,
   listOffers,
   listOffersByPatient,
+  createBarrier,
   runConcurrently,
   assertInvariants,
   APP_TIME_ZONE,
@@ -418,9 +419,11 @@ test("AC-2.17 BR-03 d a direct booking overlapping S makes the patient skipped",
 
 // ---------- T032: AC-2.9 (vế Engine), BR-13 ----------
 
-test("AC-2.9 BR-13 reasons outside the five trigger reasons never create an offer", async () => {
+test("AC-2.9 BR-13 reasons outside the five trigger reasons never create an offer", async (t) => {
   const slot = await slotAt(HUNG, "09:00", "09:30");
   const an = await entry(AN, TIM_MACH, "urgent");
+  // F5 (checkpoint CT-03): lý do không hợp lệ được ghi console.warn; test này chỉ kiểm việc không có đề xuất.
+  t.mock.method(console, "warn", () => {});
 
   for (const reason of ["slot_created", "seed", "slot_time_changed", "", undefined, null]) {
     await freeSlot(slot.id, reason);
@@ -442,6 +445,38 @@ test("BR-13 FR-005 D-29 each of the five trigger reasons lets the Engine create 
     await setOfferStatus(offer.id, "declined");
   }
   assert.equal((await listOffersByPatient(AN)).length, TRIGGER_REASONS.length);
+});
+
+// F5 (AI đề xuất, Human duyệt ở checkpoint CT-03): một nguồn duy nhất cho lý do kích hoạt, lý do sai không còn im lặng.
+test("BR-13 D-29 the Engine exports the five trigger reasons as one frozen TRIGGER_REASON object", () => {
+  const offerEngine = require("../src/engine/offerEngine");
+
+  assert.deepEqual(offerEngine.TRIGGER_REASON, {
+    APPOINTMENT_CANCELLED: "appointment_cancelled",
+    SLOT_REOPENED: "slot_reopened",
+    OFFER_DECLINED: "offer_declined",
+    OFFER_EXPIRED: "offer_expired",
+    ENTRY_REMOVED: "entry_removed",
+  });
+  assert.ok(Object.isFrozen(offerEngine.TRIGGER_REASON));
+  assert.deepEqual(Object.values(offerEngine.TRIGGER_REASON), TRIGGER_REASONS);
+});
+
+test("BR-13 FR-006 a reason outside the five trigger reasons is logged with console.warn including slotId and reason and creates no offer", async (t) => {
+  const slot = await slotAt(HUNG, "09:00", "09:30");
+  const an = await entry(AN, TIM_MACH, "urgent");
+  const misspelled = "slot_reopend";
+  const warned = t.mock.method(console, "warn", () => {});
+
+  const ignored = await freeSlot(slot.id, misspelled);
+  await freeSlot(slot.id, CANCELLED);
+  const warnings = warned.mock.calls.map((call) => call.arguments);
+  t.mock.restoreAll();
+
+  assert.equal(ignored, null);
+  assert.equal(warnings.length, 1, "phải có đúng một cảnh báo (cho lý do sai); lý do hợp lệ không bị cảnh báo");
+  assert.ok(warnings[0].some((arg) => arg && arg.slotId === slot.id && arg.reason === misspelled));
+  await assertSinglePending(slot.id, an);
 });
 
 // ---------- T033: BR-03 (e) theo bệnh nhân (D-38) ----------
@@ -604,20 +639,6 @@ test("AC-2.7 BR-15 two overlapping slots freed concurrently give An exactly one 
 // ---------- Checkpoint T042: nhánh loại ứng viên (M2) và nhả khóa ứng viên bị loại (M1, D-47) ----------
 
 const LOCK_NOT_AVAILABLE = "55P03";
-
-// Hàng rào cho `parties` lượt gọi: lượt nào tới cũng chờ tới khi đủ số lượt rồi mới đi tiếp.
-function createBarrier(parties) {
-  let arrived = 0;
-  let open;
-  const opened = new Promise((resolve) => {
-    open = resolve;
-  });
-  return async () => {
-    arrived += 1;
-    if (arrived === parties) open();
-    await opened;
-  };
-}
 
 // Thử khóa dòng bệnh nhân ở kết nối khác, không chờ: true nếu khóa được (không ai đang giữ).
 async function canLockPatientNow(patientId) {

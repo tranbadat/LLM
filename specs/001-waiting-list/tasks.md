@@ -246,21 +246,66 @@ và phản hồi của endpoint cũ.
 
 ### Tests for User Story 2 - Kích hoạt (viết trước, phải đỏ)
 
-- [ ] T043 [US2] CT-03 - Test AC-2.1 (vế kích hoạt), AC-2.3 và AC-2.10 (vế thao tác hủy) trong `tests/offerTriggers.test.js`: Linh đặt S rồi hủy qua `POST /api/appointments/:id/cancel` -> 200 với đúng các trường và `status = 'cancelled'` như trước tính năng, An có đúng một `pending` cho S, S `available`; lịch `confirmed` ở S bị hủy bởi bệnh nhân và bởi nhân viên -> đề xuất được tạo như lịch `booked`; không có mục chờ phù hợp -> phản hồi hủy như hiện tại, không đề xuất (BR-01, BR-12, FR-005; D-05; HT-GAP-19)
-- [ ] T044 [US2] CT-03 - Test AC-2.2 trong `tests/offerTriggers.test.js`: nhân viên chặn S (`PUT /api/slots/:id` với `{"status":"booked"}`) rồi mở lại (`{"status":"available"}`) -> phản hồi đúng hợp đồng HT-API-11, An có `pending` cho S (BR-01; R-04)
-- [ ] T045 [US2] CT-03 - Test đồng thời AC-2.2 trong `tests/offerTriggers.test.js`: S đang bị chặn, hai yêu cầu mở lại đồng thời -> cả hai trả theo hợp đồng hiện có, chỉ lần chuyển `booked` -> `available` thật sự gọi Engine, S có đúng một `pending` (`one_pending_offer_per_slot`; R-04)
-- [ ] T046 [US2] CT-03 - Test AC-2.9 trong `tests/offerTriggers.test.js`: có ứng viên hợp lệ; nhân viên tạo slot mới (`POST /api/slots`), nạp lại dữ liệu mẫu (`migrateAndSeed()` không reset), chỉ đổi giờ một slot `available`, gửi `available` cho slot vốn `available` -> không có đề xuất (BR-13, FR-006; D-05)
-- [ ] T047 [US2] CT-03 - Test AC-2.12 trong `tests/offerTriggers.test.js`: giả lập lỗi Engine sau commit (`t.mock.method` làm một hàm của `offerRepository` dùng trong `evaluateSlot` ném lỗi; theo dõi `console.error`) -> hủy lịch và mở lại slot vẫn trả thành công như hiện tại, S `available`, không có đề xuất cho lần kích hoạt đó, `console.error` được gọi với `slotId` và lý do `appointment_cancelled` hoặc `slot_reopened` (FR-024; D-32; Nguyên tắc I)
-- [ ] T048 [US2] CT-03 - Test hồi quy luật hiện có bị luồng hủy và mở lại chạm tới trong `tests/offerTriggers.test.js` (AC-2.10; IS-09, HT-GAP-18; Nguyên tắc I): bệnh nhân hủy lịch của người khác -> 403 `Không đủ quyền`; hủy lần hai -> 409 `Lịch hẹn đã bị hủy`; mở lại slot còn lịch hoạt động -> 409 `Không thể mở lại khung giờ đang có lịch hẹn`; cả ba không tạo đề xuất
+- [X] T043 [US2] CT-03 - Test AC-2.1 (vế kích hoạt), AC-2.3 và AC-2.10 (vế thao tác hủy) trong `tests/offerTriggers.test.js`: Linh đặt S rồi hủy qua `POST /api/appointments/:id/cancel` -> 200 với đúng các trường và `status = 'cancelled'` như trước tính năng, An có đúng một `pending` cho S, S `available`; lịch `confirmed` ở S bị hủy bởi bệnh nhân và bởi nhân viên -> đề xuất được tạo như lịch `booked`; không có mục chờ phù hợp -> phản hồi hủy như hiện tại, không đề xuất (BR-01, BR-12, FR-005; D-05; HT-GAP-19) Bằng chứng (CT-03, 2026-12-09): `tests/offerTriggers.test.js` "AC-2.1 BR-01 FR-005 Linh cancelling her booked appointment keeps the HT-API-16 response and gives An one pending offer for S", "AC-2.3 BR-01 HT-GAP-19 cancelling a confirmed appointment, by the patient or by staff, creates the offer as for a booked one" (bệnh nhân hủy và nhân viên hủy), "AC-2.10 BR-12 with no matching active entry the cancel response is unchanged ..."; phản hồi hủy so trường theo trường với lịch hẹn lúc đặt (hoặc lúc xác nhận), chỉ khác `status = 'cancelled'`. Đỏ 2/3 trước T052 (slot có 0 đề xuất `pending`, cần đúng 1); ca AC-2.10 xanh từ đầu vì là ca phủ định (vế Engine đã kiểm ở T024); xanh 3/3 sau T052
+- [X] T044 [US2] CT-03 - Test AC-2.2 trong `tests/offerTriggers.test.js`: nhân viên chặn S (`PUT /api/slots/:id` với `{"status":"booked"}`) rồi mở lại (`{"status":"available"}`) -> phản hồi đúng hợp đồng HT-API-11, An có `pending` cho S (BR-01; R-04) Bằng chứng (CT-03, 2026-12-09): "AC-2.2 BR-01 R-04 staff blocking then reopening S keeps the HT-API-11 responses and gives An one pending offer"; phản hồi chặn và mở lại so với biểu diễn slot của HT-API-09 trước khi đổi, chỉ khác `status`. Đỏ trước T051 (0 đề xuất `pending`); xanh sau T051
+- [X] T045 [US2] CT-03 - Test đồng thời AC-2.2 trong `tests/offerTriggers.test.js`: S đang bị chặn, hai yêu cầu mở lại đồng thời -> cả hai trả theo hợp đồng hiện có, chỉ lần chuyển `booked` -> `available` thật sự gọi Engine, S có đúng một `pending` (`one_pending_offer_per_slot`; R-04) Bằng chứng (CT-03, 2026-12-09): "AC-2.2 R-04 two concurrent reopen requests both keep the HT-API-11 response and only the real booked -> available transition calls the Engine" (`CONCURRENCY_ROUNDS` vòng). Đỏ trước T051 (Engine được gọi 0 lần, cần đúng 1 lần với `slot_reopened`); xanh sau T051. Số lần gọi đếm bằng `t.mock.method(offerEngine, "handleSlotFreedAfterCommit")` (vẫn chạy bản gốc). Xen kẽ được ép tất định (AI đề xuất): hàng rào hai bên bọc `slotRepository.findForUpdate`, hai giao dịch mở lại chỉ khóa slot khi cả hai đã tới, quá `BARRIER_TIMEOUT_MS = 5000` thì ném lỗi thay vì treo (từ checkpoint CT-03, `createBarrier` và `BARRIER_TIMEOUT_MS` là bản dùng chung trong `tests/helpers/offerFixtures.js`, lỗi quá hạn được in kèm thân phản hồi); đột biến đọc trạng thái trước mà không giữ khóa (gọi `findForUpdate` trước `begin`) làm test đỏ ngay vòng 0, còn khi bỏ hàng rào thì cùng đột biến chỉ đỏ từ vòng 1
+- [X] T046 [US2] CT-03 - Test AC-2.9 trong `tests/offerTriggers.test.js`: có ứng viên hợp lệ; nhân viên tạo slot mới (`POST /api/slots`), nạp lại dữ liệu mẫu (`migrateAndSeed()` không reset), chỉ đổi giờ một slot `available`, gửi `available` cho slot vốn `available` -> không có đề xuất (BR-13, FR-006; D-05) Bằng chứng (CT-03, 2026-12-09): "AC-2.9 BR-13 FR-006 creating a new slot or reloading the seed data creates no offer even with a valid candidate", "AC-2.9 BR-13 changing only the time of an available slot or sending available to an available slot creates no offer". Xanh từ đầu vì là ca phủ định (chưa có điểm kích hoạt nào); chứng minh bằng đột biến: gọi Engine ở mọi lần đổi trạng thái -> test thứ hai đỏ ở bước gửi `available` cho slot vốn `available`; gọi Engine cả khi chỉ đổi giờ -> test thứ hai đỏ ở bước đổi giờ. Ca nạp lại dữ liệu mẫu chặn trước slot mẫu số 3 để `migrateAndSeed()` thật sự đưa slot về `available` (HT-GAP-01) mà không kích hoạt (AI đề xuất)
+- [X] T047 [US2] CT-03 - Test AC-2.12 trong `tests/offerTriggers.test.js`: giả lập lỗi Engine sau commit (`t.mock.method` làm một hàm của `offerRepository` dùng trong `evaluateSlot` ném lỗi; theo dõi `console.error`) -> hủy lịch và mở lại slot vẫn trả thành công như hiện tại, S `available`, không có đề xuất cho lần kích hoạt đó, `console.error` được gọi với `slotId` và lý do `appointment_cancelled` hoặc `slot_reopened` (FR-024; D-32; Nguyên tắc I) Bằng chứng (CT-03, 2026-12-09): "AC-2.12 FR-024 D-32 an Engine failure after the cancel commit keeps the HT-API-16 success ...", "AC-2.12 FR-024 D-32 an Engine failure after the reopen commit keeps the HT-API-11 success ..."; hàm bị giả lập lỗi là `offerRepository.findTopCandidate` (AI đề xuất). Đỏ 2/2 trước T051, T052 (`console.error` không được gọi với `slotId` và lý do); xanh sau T051, T052
+- [X] T048 [US2] CT-03 - Test hồi quy luật hiện có bị luồng hủy và mở lại chạm tới trong `tests/offerTriggers.test.js` (AC-2.10; IS-09, HT-GAP-18; Nguyên tắc I): bệnh nhân hủy lịch của người khác -> 403 `Không đủ quyền`; hủy lần hai -> 409 `Lịch hẹn đã bị hủy`; mở lại slot còn lịch hoạt động -> 409 `Không thể mở lại khung giờ đang có lịch hẹn`; cả ba không tạo đề xuất Bằng chứng (CT-03, 2026-12-09): "AC-2.10 HT-GAP-18 a patient cancelling another patient's appointment still gets 403 Không đủ quyền ...", "AC-2.10 HT-GAP-18 cancelling twice still gets 409 Lịch hẹn đã bị hủy ...", "AC-2.10 R-04 reopening a slot that still has an active appointment still gets 409 ...". Xanh từ đầu (hồi quy luật hiện có); ca hủy hai lần chỉ thêm An vào danh sách chờ sau lần hủy đầu, nên đột biến gọi Engine cả khi hủy thất bại (gọi trong `finally`) làm test này đỏ (An nhận đề xuất). Bổ sung (AI đề xuất, xanh từ đầu, hồi quy nhánh vừa đưa vào giao dịch): "FR-024 HT-API-11 HT-API-16 missing or non-numeric ids keep their 404 responses on the reopen, block and cancel paths, an unknown status keeps 400"
 
 ### Implementation for User Story 2 - Kích hoạt
 
-- [ ] T049 [P] [US2] CT-03 - Thêm `updateSlotWithClient(client, { id, startTime, endTime, status })` vào `src/repositories/slotRepository.js` (cùng câu `coalesce` như `updateSlot`, nhận `client`, trả `id` đã đổi); không đổi chữ ký `updateSlot`, `findForUpdate`, `updateStatus` (R-04)
-- [ ] T050 [P] [US2] CT-03 - Thêm `countActiveBySlotWithClient(client, slotId)` vào `src/repositories/appointmentRepository.js` (R-04); `countActiveBySlot` giữ nguyên
-- [ ] T051 [US2] CT-03 - Sửa nội bộ `updateSlot` trong `src/services/slotService.js` (F-W2; R-04; D-37): khi có `status`, mở giao dịch, `slotRepository.findForUpdate` (không có -> 404 `Không tìm thấy khung giờ`), ghi trạng thái trước; với `available` đếm lịch hoạt động bằng `countActiveBySlotWithClient` (lớn hơn 0 -> 409 như cũ); cập nhật bằng `updateSlotWithClient`; commit; nhánh chặn giờ (`booked`) cũng trong giao dịch này; sau commit, chỉ khi trạng thái trước là `booked` và sau là `available` mới gọi `offerEngine.handleSlotFreedAfterCommit({ slotId, reason: 'slot_reopened' })`; chỉ đổi giờ thì giữ đường cũ, không gọi Engine (BR-01, BR-13). Request, response, mã lỗi, thông báo của HT-API-11 giữ nguyên, kể cả HT-GAP-07
-- [ ] T052 [US2] CT-03 - Sửa nội bộ `cancelAppointment` trong `src/services/appointmentService.js` (F-W1; R-03): sau `commit` và `release`, gọi và chờ `offerEngine.handleSlotFreedAfterCommit({ slotId: <slot_id của lịch>, reason: 'appointment_cancelled' })`, rồi trả `findDetailedById` như cũ (BR-01, FR-005). Luồng F-2 và phản hồi của HT-API-16 không đổi
+- [X] T049 [P] [US2] CT-03 - Thêm `updateSlotWithClient(client, { id, startTime, endTime, status })` vào `src/repositories/slotRepository.js` (cùng câu `coalesce` như `updateSlot`, nhận `client`, trả `id` đã đổi); không đổi chữ ký `updateSlot`, `findForUpdate`, `updateStatus` (R-04) Bằng chứng (CT-03, 2026-12-09): `src/repositories/slotRepository.js` (`updateSlotWithClient` trả `{ id }` hoặc `null`); câu SQL dùng chung `UPDATE_SLOT_SQL` với `updateSlot` để hai hàm không lệch nhau, chữ ký và hành vi `updateSlot` giữ nguyên (AI đề xuất); T044, T045 và `tests/api.test.js:191` xanh
+- [X] T050 [P] [US2] CT-03 - Thêm `countActiveBySlotWithClient(client, slotId)` vào `src/repositories/appointmentRepository.js` (R-04); `countActiveBySlot` giữ nguyên Bằng chứng (CT-03, 2026-12-09): `src/repositories/appointmentRepository.js` (`countActiveBySlotWithClient`); câu SQL dùng chung `COUNT_ACTIVE_BY_SLOT_SQL` với `countActiveBySlot` (AI đề xuất); T048 (409 khi mở lại) và `tests/api.test.js:152` xanh
+- [X] T051 [US2] CT-03 - Sửa nội bộ `updateSlot` trong `src/services/slotService.js` (F-W2; R-04; D-37): khi có `status`, mở giao dịch, `slotRepository.findForUpdate` (không có -> 404 `Không tìm thấy khung giờ`), ghi trạng thái trước; với `available` đếm lịch hoạt động bằng `countActiveBySlotWithClient` (lớn hơn 0 -> 409 như cũ); cập nhật bằng `updateSlotWithClient`; commit; nhánh chặn giờ (`booked`) cũng trong giao dịch này; sau commit, chỉ khi trạng thái trước là `booked` và sau là `available` mới gọi `offerEngine.handleSlotFreedAfterCommit({ slotId, reason: 'slot_reopened' })`; chỉ đổi giờ thì giữ đường cũ, không gọi Engine (BR-01, BR-13). Request, response, mã lỗi, thông báo của HT-API-11 giữ nguyên, kể cả HT-GAP-07 Bằng chứng (CT-03, 2026-12-09): `src/services/slotService.js` (`updateSlotStatusLocked`: `begin` -> khóa slot (có thể không thấy dòng) -> với `available`, đếm lịch hoạt động -> 409 -> cập nhật -> 404 khi cập nhật không đổi dòng nào -> `commit`, trả trạng thái trước đọc dưới khóa). Bản đầu của T051 trả 404 trước khi chạy câu cập nhật và ghi rằng thứ tự này tương đương code cũ nhờ khóa ngoại `appointments.slot_id`; lập luận đó bỏ sót trường hợp id không tồn tại kèm giờ sai: code cũ trả 500 `date/time field value out of range: "25:99"` vì PostgreSQL đổi tham số ở bước Bind cả khi không có dòng nào khớp, bản đầu trả 404. Checkpoint CT-03 (F1) khôi phục thứ tự cũ như trên; lỗi 500 với id ngoài khoảng integer cũng giữ nguyên thông báo (thử trên CSDL kiểm thử riêng). Phản hồi đọc bằng `findDetailedById` ngay sau commit, trước khi gọi Engine (F3), rồi mới gọi `offerEngine.handleSlotFreedAfterCommit` qua đối tượng module để test theo dõi được (AI đề xuất, Human duyệt). T044, T045, T046, T047 (vế mở lại) và ba test cũ `tests/api.test.js:152`, `:163`, `:191` xanh. Bổ sung (AI đề xuất, viết sau khi xanh): "FR-005 R-03 the Engine is called once and only after the reopen transaction has committed and released its client" thay Engine bằng bản ghi trạng thái đã commit mà kết nối khác thấy lúc Engine được gọi và số kết nối đang bị mượn khỏi pool (F6c); đột biến gọi Engine trước `commit` làm test đỏ (slot còn `booked`), đột biến gọi Engine ở mọi lần đổi trạng thái làm T045, T046 đỏ
+- [X] T052 [US2] CT-03 - Sửa nội bộ `cancelAppointment` trong `src/services/appointmentService.js` (F-W1; R-03): sau `commit` và `release`, gọi và chờ `offerEngine.handleSlotFreedAfterCommit({ slotId: <slot_id của lịch>, reason: 'appointment_cancelled' })`, rồi trả `findDetailedById` như cũ (BR-01, FR-005). Luồng F-2 và phản hồi của HT-API-16 không đổi Bằng chứng (CT-03, 2026-12-09): `src/services/appointmentService.js` (`slotId` ghi sau `commit`, Engine gọi sau `release`, rồi `findDetailedById` như cũ); T043, T047 (vế hủy) và `tests/api.test.js:163` xanh. Bổ sung (AI đề xuất, viết sau khi xanh): "FR-005 R-03 the Engine is called once and only after the cancel transaction has committed and released its client"; đột biến bỏ lời gọi Engine làm 4 test đỏ (hai test AC-2.1, AC-2.3, test FR-005 vế hủy, AC-2.12 vế hủy); đột biến gọi Engine trước `commit` làm test FR-005 đỏ (Engine thấy lịch hẹn và slot còn `booked`), còn với Engine thật thì luồng hủy treo vì Engine chờ khóa dòng slot do chính giao dịch gọi nó giữ. Lý do kích hoạt lấy từ `offerEngine.TRIGGER_REASON` (F5 của checkpoint CT-03; bản đầu dùng hằng số cục bộ của từng service)
 
 **Checkpoint**: T043 đến T048 xanh; ba test cũ `tests/api.test.js:152`, `:163`, `:191` xanh (R-04).
+
+**Human checkpoint giữa đợt CT-03 (2026-12-09)**: review độc lập diff CT-03 không có finding CRITICAL, HIGH. Các điểm
+xử lý theo TDD trên CSDL kiểm thử riêng (test mới đỏ đúng lý do trước khi sửa, hoặc được chứng minh bằng đột biến):
+
+- F1 (Nguyên tắc I): `updateSlotStatusLocked` giữ thứ tự kiểm tra của code cũ (khóa slot, với `available` đếm lịch
+  hoạt động -> 409, cập nhật, 404 khi cập nhật không đổi dòng nào), nên hợp đồng HT-API-11 không đổi và không cần mã
+  quyết định mới. Test: "FR-024 HT-API-11 a missing or non-numeric slot id with an invalid time still gets the old 500
+  for both statuses" (đỏ trước khi sửa: 404 thay vì 500), "FR-024 HT-API-11 reopening a blocked slot with an invalid
+  time still gets the old 500, leaves the slot unchanged and does not call the Engine" (F6a). Thông báo mong đợi đo
+  bằng code cũ (HEAD `cc52e72`) chạy trên CSDL kiểm thử riêng: `date/time field value out of range: "25:99"`.
+- F2 (R-04, HT-GAP-10, Nguyên tắc V): "AC-2.2 R-04 HT-GAP-10 a reopen paused after counting active appointments still
+  holds the slot lock, so a concurrent booking wins cleanly and no offer is made". Cổng bọc cả
+  `countActiveBySlotWithClient` và `countActiveBySlot`; lời đặt lịch được gửi khi yêu cầu mở lại đang dừng sau bước
+  đếm, cổng chỉ mở khi lời đặt đã có phản hồi hoặc `pg_stat_activity` có backend của CSDL này chờ khóa. Xanh trên code
+  hiện có; đột biến đếm trước `begin` (ngoài khóa) làm test đỏ (slot `available` có lịch hẹn đang hoạt động).
+- F3: `slotService.updateSlot` đọc `findDetailedById` ngay sau commit, trước khi gọi Engine. Test: "FR-024 R-03 the
+  HT-API-11 reopen response is read right after commit, before the Engine runs" (đỏ trước khi sửa: phản hồi trả
+  `booked`).
+- F5 (AI đề xuất, Human duyệt ở checkpoint CT-03 (F5)): `src/engine/offerEngine.js` xuất `TRIGGER_REASON` (đóng
+  băng), `TRIGGER_REASONS` lấy từ `Object.values(TRIGGER_REASON)`, hai service dùng `offerEngine.TRIGGER_REASON.*`;
+  `handleSlotFreed` vẫn bỏ qua lý do ngoài danh sách (BR-13, không đề xuất) nhưng ghi `console.warn` kèm
+  `{ slotId, reason }`. Test: "BR-13 D-29 the Engine exports the five trigger reasons as one frozen TRIGGER_REASON
+  object", "BR-13 FR-006 a reason outside the five trigger reasons is logged with console.warn including slotId and
+  reason and creates no offer" (cả hai đỏ trước khi sửa); test của T032 chặn `console.warn`.
+- F6: (b) "AC-2.2 BR-01 R-04 staff blocking then reopening S ..." kiểm bằng spy rằng bước chặn giờ không gọi Engine;
+  (c) hai test "FR-005 R-03 the Engine is called once and only after the cancel (reopen) transaction has committed and
+  released its client" kiểm `pool.totalCount - pool.idleCount === 0` lúc Engine được gọi, đột biến gọi Engine giữa
+  `commit` và `release` làm cả hai đỏ; (d) T045 in thân phản hồi khi mã khác 200, lỗi quá hạn của hàng rào đọc được.
+- F4 (rollback lỗi che lỗi gốc, cùng mẫu với `bookAppointment`, `cancelAppointment` hiện có): Human chấp nhận là nợ
+  kỹ thuật, không sửa.
+- Bốn AI đề xuất được Human duyệt: gửi `available` kèm đổi giờ cho slot đang bị chặn là mở lại (test "AC-2.2 BR-01 a
+  blocked slot updated with available and new times counts as a reopen and the top candidate gets the offer"); test
+  AC-2.9 dựa vào hành vi seed HT-GAP-01; service gọi Engine qua đối tượng module; hằng số SQL dùng chung trong
+  repository.
+- Dọn dẹp: `createBarrier` (có hạn chờ `BARRIER_TIMEOUT_MS = 5000`) chuyển vào `tests/helpers/offerFixtures.js`, dùng
+  chung cho `tests/offerEngine.test.js` và `tests/offerTriggers.test.js`; `slotService.createSlot` dùng hằng số
+  `AVAILABLE`; `plan.md` (CMP-02, F-W1, F-W5, sơ đồ tuần tự) và `research.md` (R-03, R-07 bước 3, R-13) ghi điểm gọi
+  sau commit và lượt quét là `offerEngine.handleSlotFreedAfterCommit` (T041), hàm bọc `handleSlotFreed`.
+- AI đề xuất, Human duyệt (2026-12-09): khi khóa slot không thấy dòng mà câu cập nhật vẫn đổi được dòng (dòng vừa
+  được chèn và commit ở giao dịch khác), trạng thái trước coi là không rõ, trả 200 như code cũ và không gọi Engine
+  (chưa có test riêng vì không dựng tất định được); hằng số `OVERLAP_TIMEOUT_MS = 5000`, `POLL_INTERVAL_MS = 10` của
+  test F2.
+- Đồng bộ thêm: `doc/specs/waitlist-feature.md` BR-01 và `plan.md` CMP-01, cây file ghi `handleSlotFreedAfterCommit`,
+  `TRIGGER_REASON` và cảnh báo khi gặp lý do lạ (F5).
+- Kết quả: `npm test` 146/146 hai lần trên CSDL kiểm thử riêng; `npm run lint` sạch.
 
 ---
 
@@ -696,7 +741,7 @@ Sau T082, có thể chia: một người Phase 8 (sweeper), một người Phase
 | 2 Foundational | 7 | 7 |
 | 3 US-01 | 10 | 10 |
 | 4 US-02 Engine (gồm T042) | 19 | 19 |
-| 5 US-02 kích hoạt | 10 | 0 |
+| 5 US-02 kích hoạt | 10 | 10 |
 | 6 US-03 | 17 | 0 |
 | 7 US-04 từ chối (gồm T082) | 14 | 0 |
 | 8 US-04 sweeper | 12 | 0 |
@@ -706,7 +751,7 @@ Sau T082, có thể chia: một người Phase 8 (sweeper), một người Phase
 | 12 Giao diện (gồm T131) | 13 | 0 |
 | 13 CT-10 | 7 | 0 |
 | 14 Polish | 3 | 0 |
-| **Tổng** | **142** | **42** |
+| **Tổng** | **142** | **52** |
 
 Theo nhãn story: US1 12, US2 38, US3 18, US4 27, US5 5, US6 15; không nhãn 27 (Setup, Foundational, bốn Human
 checkpoint T042, T082, T119, T131, CT-10, Polish).
@@ -717,8 +762,9 @@ checkpoint T042, T082, T119, T131, CT-10, Polish).
 
 Cột "Test" liệt kê T-ID của task kiểm thử trỏ đúng mã AC; "(đt)" là test đồng thời. Trạng thái "Đã có" nghĩa là
 test đã xanh ở `npm test` 69/69; "Đã xong" nghĩa là mọi task kiểm thử của dòng đã xanh ở đợt 1 (CT-02, `npm test`
-117/117 trên CSDL kiểm thử riêng, 2026-12-09); "Một phần" ghi task đã xanh và task còn lại; "Kế hoạch" là task chưa
-làm. T137 cập nhật cột này sau bước 22.
+124/124 sau T042 trên CSDL kiểm thử riêng, 2026-12-09), với dòng có task của CT-03 là ở đợt 2 (`npm test` 139/139
+hai lần khi xong T052, 146/146 hai lần sau Human checkpoint giữa đợt CT-03, trên CSDL kiểm thử riêng, 2026-12-09);
+"Một phần" ghi task đã xanh và task còn lại; "Kế hoạch" là task chưa làm. T137 cập nhật cột này sau bước 22.
 
 | AC | Story | Test | CT | Trạng thái |
 | --- | --- | --- | --- | --- |
@@ -729,18 +775,18 @@ làm. T137 cập nhật cột này sau bước 22.
 | AC-1.5 | US-01 | T016 | CT-01 | Đã có |
 | AC-1.6 | US-01 | T016 | CT-01 | Đã có |
 | AC-1.7 | US-01 | T017 (thêm, xem), T109 (gỡ) | CT-01, CT-07 | Một phần (vế gỡ: Kế hoạch) |
-| AC-2.1 | US-02 | T024, T043, T095, T132 | CT-02, CT-03, CT-06, CT-10 | Một phần (T024 đã xong; T043, T095, T132: Kế hoạch) |
-| AC-2.2 | US-02 | T044, T045 (đt) | CT-03 | Kế hoạch |
-| AC-2.3 | US-02 | T043 | CT-03 | Kế hoạch |
+| AC-2.1 | US-02 | T024, T043, T095, T132 | CT-02, CT-03, CT-06, CT-10 | Một phần (T024, T043 đã xong; T095, T132: Kế hoạch) |
+| AC-2.2 | US-02 | T044, T045 (đt) | CT-03 | Đã xong |
+| AC-2.3 | US-02 | T043 | CT-03 | Đã xong |
 | AC-2.4 | US-02 | T025, T133 | CT-02, CT-10 | Một phần (T025 đã xong; T133: Kế hoạch) |
 | AC-2.5 | US-02 | T026 | CT-02 | Đã xong |
 | AC-2.6 | US-02 | T027 | CT-02 | Đã xong |
 | AC-2.7 | US-02 | T028, T037 (đt) | CT-02 | Đã xong |
 | AC-2.8 | US-02 | T029, T134 | CT-02, CT-10 | Một phần (T029 đã xong; T134: Kế hoạch) |
-| AC-2.9 | US-02 | T032, T046 | CT-02, CT-03 | Một phần (T032 vế Engine đã xong; T046: Kế hoạch) |
-| AC-2.10 | US-02 | T024, T043, T048 | CT-02, CT-03 | Một phần (T024 vế Engine đã xong; T043, T048: Kế hoạch) |
+| AC-2.9 | US-02 | T032, T046 | CT-02, CT-03 | Đã xong |
+| AC-2.10 | US-02 | T024, T043, T048 | CT-02, CT-03 | Đã xong |
 | AC-2.11 | US-02 | T035 (đt), T135 (đt) | CT-02, CT-10 | Một phần (T035 đã xong; T135: Kế hoạch) |
-| AC-2.12 | US-02 | T047 | CT-03 | Kế hoạch |
+| AC-2.12 | US-02 | T047 | CT-03 | Đã xong |
 | AC-2.13 | US-02 | T096 | CT-06 | Kế hoạch |
 | AC-2.14 | US-02 | T030, T036 (đt) | CT-02 | Đã xong |
 | AC-2.15 | US-02 | T028 | CT-02 | Đã xong |

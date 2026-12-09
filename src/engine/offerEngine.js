@@ -8,14 +8,16 @@ const waitingListRepository = require("../repositories/waitingListRepository");
 const offerRepository = require("../repositories/offerRepository");
 const { getOfferConfig, LEAD_TIME_MINUTES, APP_TIME_ZONE } = require("./offerConfig");
 
-// BR-01, BR-13 (D-05, D-29): chỉ năm lý do này kích hoạt việc xét đề xuất; lý do khác bị bỏ qua.
-const TRIGGER_REASONS = Object.freeze([
-  "appointment_cancelled",
-  "slot_reopened",
-  "offer_declined",
-  "offer_expired",
-  "entry_removed",
-]);
+// BR-01, BR-13 (D-05, D-29): chỉ năm lý do này kích hoạt việc xét đề xuất; lý do khác bị bỏ qua. TRIGGER_REASON là nguồn
+// duy nhất của chuỗi lý do cho service, sweeper và Engine (F5, AI đề xuất, Human duyệt ở checkpoint CT-03 (F5)).
+const TRIGGER_REASON = Object.freeze({
+  APPOINTMENT_CANCELLED: "appointment_cancelled",
+  SLOT_REOPENED: "slot_reopened",
+  OFFER_DECLINED: "offer_declined",
+  OFFER_EXPIRED: "offer_expired",
+  ENTRY_REMOVED: "entry_removed",
+});
+const TRIGGER_REASONS = Object.freeze(Object.values(TRIGGER_REASON));
 const AVAILABLE = "available";
 const UNIQUE_VIOLATION = "23505";
 const ONE_PENDING_OFFER_PER_SLOT = "one_pending_offer_per_slot";
@@ -121,9 +123,13 @@ async function evaluateSlot(slotId) {
   }
 }
 
-// Điểm vào duy nhất từ ngoài Engine (CMP-01). Lý do ngoài TRIGGER_REASONS bị bỏ qua (BR-13, FR-006).
+// Điểm vào duy nhất từ ngoài Engine (CMP-01). Lý do ngoài TRIGGER_REASONS bị bỏ qua (BR-13, FR-006), không tạo đề xuất;
+// F5 (checkpoint CT-03): ghi console.warn kèm slotId và reason để lỗi gõ sai ở điểm gọi không bị im lặng.
 async function handleSlotFreed({ slotId, reason } = {}) {
-  if (!TRIGGER_REASONS.includes(reason)) return null;
+  if (!TRIGGER_REASONS.includes(reason)) {
+    console.warn("Offer Engine bỏ qua lý do kích hoạt không hợp lệ", { slotId, reason });
+    return null;
+  }
   return evaluateSlot(slotId);
 }
 
@@ -139,4 +145,5 @@ async function handleSlotFreedAfterCommit({ slotId, reason } = {}) {
 }
 
 // evaluateSlot không được xuất: mọi lời gọi từ ngoài đi qua handleSlotFreed để BR-13 luôn được áp (CMP-01).
-module.exports = { handleSlotFreed, handleSlotFreedAfterCommit };
+// TRIGGER_REASON chỉ là hằng số lý do (F5), không phải điểm vào.
+module.exports = { TRIGGER_REASON, handleSlotFreed, handleSlotFreedAfterCommit };
