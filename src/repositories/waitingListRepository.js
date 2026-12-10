@@ -80,6 +80,17 @@ async function lockEntryForUpdate(client, entryId) {
   return result.rows[0] || null;
 }
 
+// T065 (BR-07, I-W5, I-W6): mục chờ active -> fulfilled khi chấp nhận đề xuất, ghi closed_at theo CHECK của ENT-01;
+// câu lệnh có điều kiện (Nguyên tắc V), trả số dòng đã đổi để service hoàn tác khi mục vừa bị gỡ.
+async function markFulfilled(client, entryId) {
+  const result = await client.query(
+    `update waiting_list_entries set status = 'fulfilled', closed_at = now()
+     where id = $1 and status = 'active'`,
+    [entryId],
+  );
+  return result.rowCount;
+}
+
 module.exports = {
   PRIORITY_RANK,
   entrySelect,
@@ -89,4 +100,5 @@ module.exports = {
   create,
   lockPatientForUpdate,
   lockEntryForUpdate,
+  markFulfilled,
 };

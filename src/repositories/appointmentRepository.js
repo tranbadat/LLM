@@ -1,4 +1,5 @@
 const { query } = require("../db/pool");
+const { sameDateOverlapSql } = require("./slotOverlap");
 
 function appointmentSelect(where = "") {
   return `
@@ -87,6 +88,22 @@ async function countActiveBySlotWithClient(client, slotId) {
   return result.rows[0].count;
 }
 
+// T066 (FR-027, FR-031; D-27, D-31): bệnh nhân có lịch hẹn đang hoạt động (booked, confirmed) ở slot cùng ngày giao
+// khoảng nửa mở [start_time, end_time) với slot đề xuất; chạm mép không trùng. Điều kiện trùng giờ dùng chung với truy
+// vấn ứng viên của offerRepository (BR-03 d) qua slotOverlap.js (checkpoint T082, F6).
+const ACTIVE_OVERLAP_SQL = `select exists (
+  select 1 from appointments a
+  join slots a_slot on a_slot.id = a.slot_id
+  join slots s on s.id = $2
+  where a.patient_id = $1 and a.status in ('booked', 'confirmed')
+    and ${sameDateOverlapSql("a_slot", "s")}
+) as "hasOverlap"`;
+
+async function hasActiveOverlap(client, { patientId, slotId }) {
+  const result = await client.query(ACTIVE_OVERLAP_SQL, [patientId, slotId]);
+  return result.rows[0].hasOverlap;
+}
+
 async function confirmBooked(id) {
   const rows = await query(
     "update appointments set status = 'confirmed' where id = $1 and status = 'booked' returning id",
@@ -105,5 +122,6 @@ module.exports = {
   updateStatus,
   countActiveBySlot,
   countActiveBySlotWithClient,
+  hasActiveOverlap,
   confirmBooked,
 };

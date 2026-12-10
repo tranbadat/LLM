@@ -8,6 +8,7 @@ const assert = require("node:assert/strict");
 const { migrateAndSeed } = require("../server");
 const {
   CONCURRENCY_ROUNDS,
+  LOCK_TEST_TIMEOUT_MS,
   APP_TIME_ZONE,
   USERS,
   PATIENTS,
@@ -20,6 +21,7 @@ const {
   addEntry,
   book,
   cancel,
+  confirmAppointment,
   blockSlot,
   reopenSlot,
   createSlotAt,
@@ -64,15 +66,6 @@ function cancelAs(appointmentId, userId) {
 
 function putSlot(slotId, body) {
   return request(`/api/slots/${slotId}`, { method: "PUT", userId: USERS.MAI_STAFF, body });
-}
-
-async function confirmAppointment(appointmentId) {
-  const result = await request(`/api/appointments/${appointmentId}/confirm`, {
-    method: "POST",
-    userId: USERS.MAI_STAFF,
-  });
-  assert.equal(result.status, 200, "xác nhận lịch hẹn");
-  return result.body.data;
 }
 
 // Biểu diễn slot của HT-API-09 trước khi đổi, để so phản hồi của HT-API-11 trường theo trường.
@@ -222,7 +215,7 @@ function holdSlotLockUntilBothArrive(t, slotRepository) {
   });
 }
 
-test("AC-2.2 R-04 two concurrent reopen requests both keep the HT-API-11 response and only the real booked -> available transition calls the Engine", async (t) => {
+test("AC-2.2 R-04 two concurrent reopen requests both keep the HT-API-11 response and only the real booked -> available transition calls the Engine", { timeout: LOCK_TEST_TIMEOUT_MS }, async (t) => {
   const slotRepository = require("../src/repositories/slotRepository");
   for (let round = 0; round < CONCURRENCY_ROUNDS; round += 1) {
     const label = `vòng ${round}: `;
@@ -354,7 +347,7 @@ async function reopenWhileBooking(slotId, gate) {
   return { reopened, booked };
 }
 
-test("AC-2.2 R-04 HT-GAP-10 a reopen paused after counting active appointments still holds the slot lock, so a concurrent booking wins cleanly and no offer is made", async (t) => {
+test("AC-2.2 R-04 HT-GAP-10 a reopen paused after counting active appointments still holds the slot lock, so a concurrent booking wins cleanly and no offer is made", { timeout: LOCK_TEST_TIMEOUT_MS }, async (t) => {
   const slot = await slotAt(HUNG, "09:00", "09:30");
   await entry(AN, TIM_MACH, "urgent");
   const engineCalls = spyOnEngine(t);
@@ -393,6 +386,34 @@ test("FR-024 R-03 the HT-API-11 reopen response is read right after commit, befo
 
   assert.equal(result.status, 200, JSON.stringify(result.body));
   assert.deepEqual(result.body, { data: { ...before, status: "available" } });
+});
+
+// ---------- Checkpoint T082 (F2): Engine vẫn chạy khi đọc phản hồi sau commit lỗi ----------
+
+test("FR-024 R-03 D-32 when reading the HT-API-11 reopen response fails after commit the Engine still runs once with slot_reopened, the response is a 500 with only an error field and S stays available with An's offer", async (t) => {
+  const slotRepository = require("../src/repositories/slotRepository");
+  const slot = await slotAt(HUNG, "09:00", "09:30");
+  const an = await entry(AN, TIM_MACH, "urgent");
+  await blockSlot(slot.id);
+  const findDetailedById = t.mock.method(slotRepository, "findDetailedById");
+  findDetailedById.mock.mockImplementationOnce(async () => {
+    throw new Error("giả lập lỗi đọc phản hồi sau commit");
+  });
+  t.mock.method(console, "error", () => {});
+  const engineCalls = spyOnEngine(t);
+
+  const result = await putSlot(slot.id, { status: "available" });
+  const calls = engineArgs(engineCalls);
+  t.mock.restoreAll();
+
+  // HT-API-11 giữ bộ xử lý lỗi chung của ứng dụng (HT-GAP-06, không đổi ở tính năng này): chỉ kiểm mã 500 và thân
+  // chỉ có trường error.
+  assert.equal(result.status, 500, JSON.stringify(result.body));
+  assert.deepEqual(Object.keys(result.body), ["error"]);
+  assert.deepEqual(calls, [{ slotId: slot.id, reason: REOPENED }]);
+  assert.equal(await slotStatus(slot.id), "available");
+  await assertSinglePending(slot.id, an);
+  await assertInvariants();
 });
 
 // ---------- T046: AC-2.9 không kích hoạt ----------

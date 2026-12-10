@@ -1,12 +1,13 @@
 // CMP-05 Repository đề xuất (ENT-02 appointment_offers). Chỉ chứa SQL tham số hóa, nhận `client` của giao dịch do
-// Offer Engine mở (research R-05). Luật chọn ứng viên thuộc CMP-01; file này là điểm thực thi truy vấn (plan.md BR-03,
-// BR-04). Alias trong các mảnh SQL: `w` là mục chờ ứng viên, `s` là slot đang xét.
+// Offer Engine hoặc offerService mở (research R-05, R-13). Luật chọn ứng viên thuộc CMP-01; file này là điểm thực thi
+// truy vấn (plan.md BR-03, BR-04). Alias trong các mảnh SQL: `w` là mục chờ ứng viên, `s` là slot đang xét.
+const { query } = require("../db/pool");
 const { PRIORITY_RANK } = require("./waitingListRepository");
+const { sameDateOverlapSql } = require("./slotOverlap");
 
-// D-31 (FR-031): hai slot cùng ngày giao nhau theo khoảng nửa mở [start_time, end_time); chạm mép không trùng.
-// Cả hai là giờ địa phương Asia/Ho_Chi_Minh (D-21) nên so trực tiếp.
+// D-31 (FR-031): slot `alias` trùng giờ với slot đang xét `s`; định nghĩa ở slotOverlap.js (checkpoint T082, F6).
 function overlapsEvaluatedSlot(alias) {
-  return `${alias}.date = s.date and ${alias}.start_time < s.end_time and s.start_time < ${alias}.end_time`;
+  return sameDateOverlapSql(alias, "s");
 }
 
 // BR-03 (d): bệnh nhân không có lịch hẹn đang hoạt động trùng giờ với slot (D-06, D-28).
@@ -115,10 +116,110 @@ async function insertPending(client, { slotId, entryId, patientId, ttlMinutes })
   return result.rows[0] || null;
 }
 
+// ---------- Phản hồi của bệnh nhân (CT-04; T064, T079; research R-13; plan.md F-W3, F-W4) ----------
+
+// T064 (contracts/offers.md "Đối tượng Đề xuất", data-model.md mục 7): đối tượng Đề xuất trả cho bệnh nhân, không có
+// trường nào về mục chờ, mức ưu tiên hay bệnh nhân (D-22). remainingSeconds tính tại máy chủ theo now() của CSDL,
+// bằng 0 khi không pending hoặc đã quá hạn (FR-018); làm tròn xuống giây (AI đề xuất). Sắp mới nhất trước (BR-11).
+function offerSelect(where = "") {
+  return `
+    select
+      o.id,
+      o.status,
+      o.superseded_reason as "supersededReason",
+      o.slot_id as "slotId",
+      s.doctor_id as "doctorId",
+      d.name as "doctorName",
+      sp.name as specialization,
+      d.room,
+      to_char(s.date, 'YYYY-MM-DD') as date,
+      to_char(s.start_time, 'HH24:MI') as "startTime",
+      to_char(s.end_time, 'HH24:MI') as "endTime",
+      o.created_at as "createdAt",
+      o.expires_at as "expiresAt",
+      case when o.status = 'pending' and o.expires_at > now()
+        then floor(extract(epoch from o.expires_at - now()))::int else 0 end as "remainingSeconds",
+      o.appointment_id as "appointmentId"
+    from appointment_offers o
+    join slots s on s.id = o.slot_id
+    join doctors d on d.id = s.doctor_id
+    join specializations sp on sp.id = d.specialization_id
+    ${where}
+    order by o.created_at desc, o.id desc
+  `;
+}
+
+async function findById(id) {
+  const rows = await query(offerSelect("where o.id = $1"), [id]);
+  return rows[0] || null;
+}
+
+// Trạng thái nội bộ để service kiểm chủ sở hữu (BR-14), pending và hạn (BR-06, FR-018): isExpired so expires_at với
+// now() của CSDL, cùng mốc với điều kiện expires_at > now() của markAccepted, markDeclined.
+const OFFER_STATE_SQL = `
+  select id, patient_id as "patientId", slot_id as "slotId", waiting_list_entry_id as "entryId", status,
+    expires_at <= now() as "isExpired"
+  from appointment_offers
+  where id = $1`;
+
+// R-13 bước 2, F-W4: đọc chưa khóa để trả lỗi sớm (AI đề xuất tách khỏi findById để đối tượng Đề xuất không mang
+// patient_id).
+async function findStateById(client, id) {
+  const result = await client.query(OFFER_STATE_SQL, [id]);
+  return result.rows[0] || null;
+}
+
+// R-13 bước 4: đọc lại dưới khóa dòng đề xuất, sau khi đã khóa slot (và bệnh nhân khi chấp nhận).
+async function findForUpdate(client, id) {
+  const result = await client.query(`${OFFER_STATE_SQL} for update`, [id]);
+  return result.rows[0] || null;
+}
+
+// BR-07, I1: một câu ghi status, appointment_id và closed_at vì CHECK appointment_id, closed_at của ENT-02 không hoãn
+// được; chỉ đổi khi còn pending và còn hạn (Nguyên tắc V). Trả số dòng đã đổi.
+async function markAccepted(client, { offerId, appointmentId }) {
+  const result = await client.query(
+    `update appointment_offers
+     set status = 'accepted', appointment_id = $2, closed_at = now()
+     where id = $1 and status = 'pending' and expires_at > now()`,
+    [offerId, appointmentId],
+  );
+  return result.rowCount;
+}
+
+// BR-10 (D-18, D-34, D-35): slot đã có chủ (reason slot_taken) hoặc mục chờ bị gỡ (entry_removed). Trả số dòng.
+async function markSuperseded(client, { offerId, reason }) {
+  const result = await client.query(
+    `update appointment_offers
+     set status = 'superseded', superseded_reason = $2, closed_at = now()
+     where id = $1 and status = 'pending'`,
+    [offerId, reason],
+  );
+  return result.rowCount;
+}
+
+// BR-08 (D-08, T079): từ chối chỉ đổi đề xuất còn pending và còn hạn (Nguyên tắc V); mục chờ giữ active. Trả số dòng.
+async function markDeclined(client, offerId) {
+  const result = await client.query(
+    `update appointment_offers
+     set status = 'declined', closed_at = now()
+     where id = $1 and status = 'pending' and expires_at > now()`,
+    [offerId],
+  );
+  return result.rowCount;
+}
+
 module.exports = {
+  offerSelect,
   findTopCandidate,
   hasPendingForSlot,
   isCandidateStillValid,
   isWithinLeadTime,
   insertPending,
+  findById,
+  findStateById,
+  findForUpdate,
+  markAccepted,
+  markSuperseded,
+  markDeclined,
 };

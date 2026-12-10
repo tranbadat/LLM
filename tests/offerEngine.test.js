@@ -7,6 +7,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   CONCURRENCY_ROUNDS,
+  LOCK_TEST_TIMEOUT_MS,
   LEAD_TIME_TOLERANCE_SECONDS,
   PATIENTS,
   SPECIALIZATIONS,
@@ -542,7 +543,7 @@ test("MA-06 D-39 a superseded (entry_removed) offer does not exclude the re-adde
 
 // ---------- T035: AC-2.11 đồng thời trên one_pending_offer_per_slot ----------
 
-test("AC-2.11 BR-05 a concurrent and repeated evaluations of S keep the existing pending offer of An unchanged", async () => {
+test("AC-2.11 BR-05 a concurrent and repeated evaluations of S keep the existing pending offer of An unchanged", { timeout: LOCK_TEST_TIMEOUT_MS }, async () => {
   for (let round = 0; round < CONCURRENCY_ROUNDS; round += 1) {
     await resetDatabase();
     const slot = await slotAt(HUNG, "09:00", "09:30");
@@ -562,7 +563,7 @@ test("AC-2.11 BR-05 a concurrent and repeated evaluations of S keep the existing
   }
 });
 
-test("AC-2.11 BR-05 a two concurrent evaluations of S without a pending offer create exactly one offer", async () => {
+test("AC-2.11 BR-05 a two concurrent evaluations of S without a pending offer create exactly one offer", { timeout: LOCK_TEST_TIMEOUT_MS }, async () => {
   for (let round = 0; round < CONCURRENCY_ROUNDS; round += 1) {
     await resetDatabase();
     const slot = await slotAt(HUNG, "09:00", "09:30");
@@ -596,7 +597,7 @@ test("AC-2.11 BR-05 a one_pending_offer_per_slot remains the last line of defens
 
 // ---------- T036: AC-2.14 đồng thời, hai slot khác giờ cùng trống (one_pending_offer_per_entry) ----------
 
-test("AC-2.14 BR-05 b two non-overlapping slots freed concurrently give the top entry one offer and the other slot to the next", async () => {
+test("AC-2.14 BR-05 b two non-overlapping slots freed concurrently give the top entry one offer and the other slot to the next", { timeout: LOCK_TEST_TIMEOUT_MS }, async () => {
   for (let round = 0; round < CONCURRENCY_ROUNDS; round += 1) {
     await resetDatabase();
     const slots = [await slotAt(HUNG, "09:00", "09:30"), await slotAt(TUAN, "11:00", "11:30")];
@@ -615,7 +616,7 @@ test("AC-2.14 BR-05 b two non-overlapping slots freed concurrently give the top 
 
 // ---------- T037: AC-2.7 đồng thời, hai slot trùng giờ cùng trống (khóa dòng bệnh nhân, R-05) ----------
 
-test("AC-2.7 BR-15 two overlapping slots freed concurrently give An exactly one offer and the other slot to its next", async () => {
+test("AC-2.7 BR-15 two overlapping slots freed concurrently give An exactly one offer and the other slot to its next", { timeout: LOCK_TEST_TIMEOUT_MS }, async () => {
   for (let round = 0; round < CONCURRENCY_ROUNDS; round += 1) {
     await resetDatabase();
     const slotS = await slotAt(HUNG, "09:00", "09:30");
@@ -710,7 +711,7 @@ test("R-05 D-47 a rejected candidate's patient lock is released while the chosen
   await assertSinglePending(slot.id, huy);
 });
 
-test("R-05 D-47 two evaluations that reject each other's next candidate first do not deadlock", async (t) => {
+test("R-05 D-47 two evaluations that reject each other's next candidate first do not deadlock", { timeout: LOCK_TEST_TIMEOUT_MS }, async (t) => {
   const offerRepository = require("../src/repositories/offerRepository");
   const slotX = await slotAt(HUNG, "09:00", "09:30");
   const slotY = await slotAt(MAI, "11:00", "11:30");

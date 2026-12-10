@@ -81,15 +81,20 @@ async function updateSlot({ id, startTime, endTime, status }) {
   }
 
   const previousStatus = await updateSlotStatusLocked({ slotId, startTime, endTime, status: normalizedStatus });
-  // F3 (checkpoint CT-03): đọc phản hồi ngay sau commit, trước khi Engine chạy, để phản hồi của HT-API-11 phản ánh
-  // đúng thao tác vừa commit.
-  const details = await slotRepository.findDetailedById(slotId);
   // BR-01 (FR-005, R-04): chỉ lần chuyển booked -> available thật sự mới gọi Engine; gửi available cho slot vốn
   // available hay chặn giờ thì không (BR-13). Lỗi Engine chỉ được ghi log, không đổi phản hồi (FR-024, D-32).
-  if (previousStatus === BOOKED && normalizedStatus === AVAILABLE) {
-    await offerEngine.handleSlotFreedAfterCommit({ slotId, reason: offerEngine.TRIGGER_REASON.SLOT_REOPENED });
+  const isReopened = previousStatus === BOOKED && normalizedStatus === AVAILABLE;
+  try {
+    // F3 (checkpoint CT-03): đọc phản hồi ngay sau commit, trước khi Engine chạy, để phản hồi của HT-API-11 phản ánh
+    // đúng thao tác vừa commit.
+    return await slotRepository.findDetailedById(slotId);
+  } finally {
+    // F2 (checkpoint T082): Engine vẫn chạy khi đọc phản hồi lỗi; handleSlotFreedAfterCommit không ném nên không che
+    // lỗi đọc.
+    if (isReopened) {
+      await offerEngine.handleSlotFreedAfterCommit({ slotId, reason: offerEngine.TRIGGER_REASON.SLOT_REOPENED });
+    }
   }
-  return details;
 }
 
 module.exports = { listManageableSlots, createSlot, updateSlot };

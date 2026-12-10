@@ -123,7 +123,8 @@ hai khóa slot trước nên tuần tự hóa, bên đến sau nhận 409.
 
 **Xử lý** (BR-08, D-08, D-34): kiểm tra quyền sở hữu, kiểm `pending` và hạn trước (quá hạn thì 409 `Đề xuất đã
 hết hạn` dù slot đã có chủ); một giao dịch: khóa slot, đọc lại đề xuất `for update` (không còn `pending` thì 409
-`Đề xuất không còn hiệu lực`). Nếu slot không còn `available` (đã bị đặt trực tiếp hoặc bị chặn) và đề xuất còn
+`Đề xuất không còn hiệu lực`; còn `pending` nhưng đã quá hạn trong khoảng giữa bước kiểm sớm và lúc mở giao dịch thì
+409 `Đề xuất đã hết hạn`, đề xuất giữ `pending`; AI đề xuất, Human duyệt ở T082). Nếu slot không còn `available` (đã bị đặt trực tiếp hoặc bị chặn) và đề xuất còn
 `pending`, còn hạn: đề xuất chuyển `superseded` (`supersededReason = slot_taken`),
 commit, trả 409 `Khung giờ không còn khả dụng`, KHÔNG xét người kế tiếp (D-34). Ngược lại: cập nhật có điều
 kiện sang `declined`, mục chờ giữ `active`, commit; sau đó service gọi Offer Engine xét người kế tiếp cho
