@@ -195,5 +195,11 @@ async function declineOffer({ patientId, offerId }) {
   }
 }
 
+// API-04 (US-02, US-04; BR-11, BR-14; FR-014, FR-021; D-07, D-14, D-35): danh sách đề xuất của chính bệnh nhân đang gọi;
+// patientId do route lấy từ req.user (D-22). Không có trạng thái đã đọc; danh sách rỗng trả [].
+function listMyOffers({ patientId }) {
+  return offerRepository.listByPatient(patientId);
+}
+
 // MESSAGES dùng chung với offers.routes.js cho lỗi 404 khi không giải mã được mã đề xuất (F1, checkpoint T082).
-module.exports = { acceptOffer, declineOffer, MESSAGES };
+module.exports = { acceptOffer, declineOffer, listMyOffers, MESSAGES };

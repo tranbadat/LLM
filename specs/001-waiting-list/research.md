@@ -8,9 +8,9 @@
 
 | Loại | Nội dung trong tài liệu này |
 | --- | --- |
-| **Human quyết định** | D-24 (chọn phương án B và các ràng buộc thiết kế đi kèm); D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37, D-38 đến D-46 (ghi ở Clarifications của spec, sáu phiên; D-35 đến D-37 từ rà soát độc lập Activity 2; D-38 đến D-46 ở phiên 2026-12-09); D-34 biến bước sweeper chuyển `superseded` (R-07) thành quyết định của Human; D-32, D-33 do Human quyết định trong rà soát bảo mật và độ tin cậy của Activity 2; D-38, D-39 chốt điều kiện (e) của truy vấn ứng viên (R-05); D-41 chốt chu kỳ quét (R-07, R-08); D-42 chốt cách xử lý lỗi của lượt quét (R-07); D-44, D-45 chốt cách kiểm thử MA-03 đến MA-08 và cách đo SC (R-10); D-46 chốt bước 5b của giao dịch chấp nhận (R-13) |
+| **Human quyết định** | D-24 (chọn phương án B và các ràng buộc thiết kế đi kèm); D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37, D-38 đến D-51 (ghi ở Clarifications của spec, bảy phiên; D-35 đến D-37 từ rà soát độc lập Activity 2; D-38 đến D-46 ở phiên 2026-12-09; D-47, D-48 chốt ở checkpoint T042 và ghi vào phiên 2026-12-09; D-49 đến D-51 ở phiên 2026-12-10); D-34 biến bước sweeper chuyển `superseded` (R-07) thành quyết định của Human; D-32, D-33 do Human quyết định trong rà soát bảo mật và độ tin cậy của Activity 2; D-38, D-39 chốt điều kiện (e) của truy vấn ứng viên (R-05); D-41 chốt chu kỳ quét (R-07, R-08); D-42 chốt cách xử lý lỗi của lượt quét (R-07); D-44, D-45 chốt cách kiểm thử MA-03 đến MA-08 và cách đo SC (R-10); D-46 chốt bước 5b của giao dịch chấp nhận (R-13); D-47 chốt savepoint cho từng ứng viên của Engine (R-05), D-48 chốt biến cấu hình rỗng là giá trị sai (R-08); D-49, D-50 (phiên 2026-12-10) chốt giá trị `lock_timeout` và thời điểm lượt quét đầu tiên (R-07); D-51 (phiên 2026-12-10, checkpoint sau Phase 11) chốt việc lượt quét khóa slot trước bằng `for update skip locked` (R-05, R-07) |
 | **AI đề xuất** | Tiêu chí, trọng số và điểm của ma trận trade-off; các quyết định kỹ thuật R-02 đến R-13, trừ những phần Human đã chốt nêu ở dòng trên; điều kiện chuyển sang phương án C. Chờ Human checkpoint ở bước tổng hợp kiến trúc và rà soát yêu cầu |
-| **Cần xác nhận** | Không còn câu hỏi nghiệp vụ: OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33); tác động thiết kế ghi ở cuối tài liệu. Ở mức hiện thực còn CX-01 (giá trị `lock_timeout`, R-07), CX-04 (cách đo coverage, R-10), CX-05 (thời điểm lượt quét đầu tiên, R-07), cùng CX-02, CX-03; danh sách đủ kèm lý do và người trả lời ở `tasks.md` |
+| **Cần xác nhận** | Không còn câu hỏi nghiệp vụ: OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33); tác động thiết kế ghi ở cuối tài liệu. Ở mức hiện thực còn CX-02 (nhãn tiếng Việt trên giao diện) và CX-04 (cách đo coverage, R-10); CX-01 (giá trị `lock_timeout`) và CX-05 (thời điểm lượt quét đầu tiên) đã chốt ngày 2026-12-10 (Human D-49, D-50; R-07), CX-03 đã giải quyết ngày 2026-12-09; danh sách đủ kèm lý do và người trả lời ở `tasks.md` |
 
 Technical Context của `plan.md` không còn mục cần làm rõ: ngăn xếp công nghệ đã cố định bởi
 constitution; mọi điểm kỹ thuật chưa rõ được giải quyết dưới đây.
@@ -217,8 +217,9 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   chỉ lấy một dãy con theo đúng thứ tự: Engine slot -> bệnh nhân -> mục chờ (nhờ savepoint của D-47, tại mỗi thời
   điểm Engine giữ tối đa một khóa bệnh nhân); chấp nhận slot -> bệnh nhân ->
   đề xuất -> mục chờ; từ chối slot -> đề xuất; gỡ mục chờ slot của đề xuất -> bệnh nhân -> đề xuất -> mục chờ
-  (R-13); lượt quét chỉ khóa dòng đề xuất trong từng câu lệnh ngắn (R-07). Luồng hủy cũ khóa lịch hẹn rồi slot
-  nhưng gọi Engine sau khi đã commit, nên không lồng khóa.
+  (R-13); lượt quét slot -> đề xuất: mỗi bước khóa trước các slot liên quan bằng `for update skip locked` theo thứ tự
+  mã slot rồi mới đổi dòng đề xuất (Human D-51, R-07). Luồng hủy cũ khóa lịch hẹn rồi slot nhưng gọi Engine sau khi
+  đã commit, nên không lồng khóa.
 - **Rationale**: Nguyên tắc V (khóa dòng, câu lệnh có điều kiện, chỉ mục duy nhất làm lớp phòng thủ cuối);
   BR-05 được bảo đảm ở cơ sở dữ liệu bằng hai chỉ mục `one_pending_offer_per_slot` và
   `one_pending_offer_per_entry` (D-16, D-25).
@@ -256,22 +257,46 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
      'offer_expired' })` (T041, bọc `handleSlotFreed` trong khối bắt lỗi và ghi log; Engine chạy `evaluateSlot`)
      để xét người kế tiếp (BR-09, BR-16); Engine tự dừng nếu
      slot không còn `available`, nên không tạo đề xuất mới (D-34).
-  Ranh giới giao dịch: bước 1 và bước 2 là hai giao dịch ngắn riêng (`begin`, `set local lock_timeout`, một câu
-  lệnh, `commit`); bước 3 chỉ chạy sau khi cả hai đã commit, đúng ràng buộc 1 của D-24. `lock_timeout` là thiết
-  lập phòng thủ để lượt quét không treo sau một giao dịch chấp nhận; lượt sau thử lại. Giá trị `lock_timeout` chưa
-  có nguồn quyết định: **Cần xác nhận** (CX-01 của `tasks.md`). Bước 1 ghi
+  Khóa slot trước (**Human quyết định D-51**, 2026-12-10, checkpoint sau Phase 11; AI đề xuất cho finding F1 của rà soát
+  độc lập): trong bước 1 và bước 2, câu đầu tiên khóa các dòng slot liên quan bằng `select ... for update skip locked`
+  theo thứ tự mã slot (bước 1: slot không còn `available` có đề xuất `pending`; bước 2: slot còn `available` có đề xuất
+  `pending` đã quá hạn). Khi khóa, PostgreSQL xét lại điều kiện trạng thái slot trên phiên bản mới nhất của dòng, và
+  slot đã khóa thì không luồng nào đổi được trạng thái cho tới khi lượt quét commit. Câu thứ hai mới đổi dòng đề xuất
+  của đúng các slot đã khóa, vẫn là câu cập nhật có điều kiện (Nguyên tắc V). Thứ tự này theo thứ tự khóa toàn cục
+  slot -> đề xuất (R-05). Slot đang bị giao dịch khác giữ (hủy lịch, mở lại, đặt lịch, chấp nhận, từ chối, Engine) bị bỏ
+  qua ở lượt này và được lượt sau xử lý. Hệ quả: thao tác hủy lịch hoặc mở lại slot gặp đúng slot mà lượt quét vừa khóa
+  thì chờ lượt quét commit, nên Engine thấy `superseded` đã commit và xét người kế tiếp (trước D-51, Engine thấy đề
+  xuất cũ còn `pending` nên dừng, rồi lượt quét mới commit `superseded`: slot `available` mà không còn đề xuất nào);
+  một lần đặt lịch commit giữa bước 2 không còn làm đề xuất thành `expired` thay cho `superseded` (FR-032); một slot đang
+  bị khóa không chặn lượt quét xử lý các slot khác.
+  Ranh giới giao dịch: bước 1 và bước 2 là hai giao dịch ngắn riêng (`begin`, đặt `lock_timeout` chỉ cho giao dịch
+  bằng `set_config('lock_timeout', ..., true)`, tương đương `set local`; một hàm repository gồm câu khóa slot và câu đổi
+  đề xuất; `commit`); bước 3 chỉ chạy sau khi cả hai đã commit, đúng ràng buộc 1 của D-24. Giá trị `lock_timeout` là
+  2 giây cho mỗi giao dịch, hằng số có tên `SWEEP_LOCK_TIMEOUT_MS = 2000` (**Human quyết định D-49**, 2026-12-10, CX-01
+  của `tasks.md`). `lock_timeout` của PostgreSQL giới hạn từng lần chờ một khóa, không giới hạn cả giao dịch hay cả
+  lượt quét: với D-51, lượt quét không chờ khóa slot mà bỏ qua, nên giá trị này chỉ còn chặn lần chờ khóa dòng đề
+  xuất. Bước nào chờ một khóa quá 2 giây thì lỗi `55P03`, giao dịch bị rollback, lượt quét ghi log mức error và lượt
+  sau thử lại; cờ đang chạy (bên dưới) bảo đảm các lượt quét của cùng tiến trình không chồng nhau. Lời gọi Engine ở
+  bước 3 chạy ngoài hai giao dịch nên không chịu `lock_timeout` (câu chữ đoạn này sửa ở checkpoint sau Phase 11,
+  finding F2; bản trước ghi sai rằng hai giao dịch chờ khóa tối đa 4 giây cho mỗi lượt quét). Bước 1 ghi
   `superseded_reason = 'slot_taken'` (D-35).
   Chu kỳ mặc định 30 giây, cấu hình `OFFER_SWEEP_INTERVAL_SECONDS` trong khoảng 5 đến 60 (AI đề xuất, Human duyệt D-41); chu kỳ
   mặc định giữ độ trễ trong 60 giây (D-12), chu kỳ đặt sát 60 có thể vượt (hạn chế đã chấp nhận ở D-41). Một cờ "đang chạy" trong tiến trình bỏ qua lượt mới khi lượt trước
   chưa xong; cờ này chỉ là trạng thái điều phối, không phải dữ liệu nghiệp vụ (D-24 vẫn giữ). Mỗi lượt tự bắt lỗi,
   ghi log mức error rồi lượt sau vẫn chạy; không có giám sát ngoài log và `GET /health` giữ nguyên hợp đồng (Human
-  D-42). Lượt quét đầu tiên chạy ngay khi `startSweeper()` được gọi hay sau một chu kỳ: **Cần xác nhận** (CX-05).
+  D-42). `startSweeper()` chạy lượt quét đầu tiên ngay khi được gọi (trong `start()`, sau migrate và seed), rồi lặp mỗi
+  `OFFER_SWEEP_INTERVAL_SECONDS` giây, nên đề xuất quá hạn trong lúc ứng dụng dừng (MA-03) được xử lý ngay khi khởi
+  động (**Human quyết định D-50**, 2026-12-10, CX-05).
 - **Rationale**: đúng D-09, D-12, D-34; câu lệnh có điều kiện và chỉ mục duy nhất làm nhiều lượt quét hoặc
   nhiều bản sao vẫn an toàn. Thao tác từ chối cũng khóa slot và chuyển `superseded` khi slot không còn
   `available` (D-34), giống thao tác chấp nhận (R-13).
 - **Alternatives considered**: `pg_cron` (cần extension, đổi hạ tầng); một `setTimeout` cho mỗi đề xuất
   (trạng thái trong bộ nhớ, mất khi khởi động lại, trái D-24); hết hạn "lười" khi đọc (không chuyển người kế
-  tiếp nếu không ai đọc, là phương án A).
+  tiếp nếu không ai đọc, là phương án A). Cho D-51 (AI đề xuất): một câu duy nhất với CTE khóa slot
+  (`with ... as materialized (select ... for update skip locked) update ...`): CTE được tính theo nhu cầu của câu
+  ngoài nên không bảo đảm mọi khóa slot có trước khi đổi dòng đề xuất đầu tiên, còn hai câu trong cùng giao dịch ngắn
+  rõ hơn và không phụ thuộc kế hoạch thực thi; khóa slot không kèm `skip locked`: một slot đang bị giữ chặn cả bước
+  tới `lock_timeout` rồi làm hỏng bước (chặn đầu hàng); `nowait`: một slot bị giữ làm hỏng ngay cả bước.
 
 ## R-08 Cấu hình
 
@@ -384,7 +409,10 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   `pending` của mục (Engine khóa bệnh nhân trước khi chèn nên từ đây không phát sinh đề xuất mới); đề xuất thuộc slot
   chưa khóa (lần đầu không có đề xuất, hoặc đề xuất đọc lần đầu đã kết thúc và Engine vừa tạo đề xuất khác cho mục)
   thì `rollback` và chạy lại thủ tục một lần; lần chạy lại vẫn lệch thì `rollback`, ghi log mức error, trả 500
-  `Lỗi máy chủ` (FR-025), hợp đồng API-03 không đổi (`/speckit-analyze` U1, Human duyệt 2026-12-09); cuối cùng cập nhật có
+  `Lỗi máy chủ` (FR-025), hợp đồng API-03 không đổi (`/speckit-analyze` U1, Human duyệt 2026-12-09). Ghi chú hiện thực
+  (CT-07, T117): service chỉ `rollback` rồi ném lỗi có `code = 'STALE_PENDING_OFFER'`; router đổi lỗi đó thành 500
+  `Lỗi máy chủ` qua `toSafeError` (lỗi gốc giữ ở `cause`), và dòng log mức error do bộ xử lý lỗi chung của ứng dụng
+  (`server.js`, `console.error` cho mọi mã từ 500) ghi, không phải service; cuối cùng cập nhật có
   điều kiện mục chờ `active` sang `removed` (bản trước đổi mục chờ trước rồi mới đổi đề xuất, ngược thứ tự của
   chấp nhận nên có thể bế tắc); sau `commit`, `waitingListService`
   gọi `offerEngine.handleSlotFreedAfterCommit({ slotId, reason: 'entry_removed' })` (T041, bọc `handleSlotFreed`
@@ -401,7 +429,8 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
 ## Quyết định của Human cho các câu hỏi mở (vòng clarify 2 và 4)
 
 Mọi thiết kế tạm trước đây đã được thay bằng quyết định của Human; không còn câu hỏi nghiệp vụ mở. Cột cuối là
-phần thiết kế đã cập nhật. Các điểm thiết kế mức hiện thực còn **Cần xác nhận** (CX-01 đến CX-05) ghi ở `tasks.md`.
+phần thiết kế đã cập nhật. Các điểm thiết kế mức hiện thực CX-01 đến CX-05 ghi ở `tasks.md`; còn **Cần xác nhận** CX-02,
+CX-04 (CX-03 giải quyết ngày 2026-12-09; CX-01, CX-05 chốt ngày 2026-12-10 bằng Human D-49, D-50).
 
 | OQ | Quyết định | Thiết kế đã cập nhật |
 | --- | --- | --- |

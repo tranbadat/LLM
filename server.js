@@ -9,6 +9,7 @@ const appointmentRoutes = require("./src/routes/appointments.routes");
 const waitingListRoutes = require("./src/routes/waitingList.routes");
 const offerRoutes = require("./src/routes/offers.routes");
 const { getOfferConfig } = require("./src/engine/offerConfig");
+const offerSweeper = require("./src/engine/offerSweeper");
 
 const PORT = Number(process.env.PORT || 4300);
 
@@ -59,6 +60,9 @@ async function start() {
   app.listen(PORT, () => {
     console.log(`MedBook đang chạy tại http://localhost:${PORT}`);
   });
+  // T094 (R-07; D-42, D-50): chỉ start() khởi động sweeper, sau migrate và seed; lượt quét đầu tiên chạy ngay. Test
+  // require server.js không qua start() nên không có hẹn giờ của sweeper.
+  offerSweeper.startSweeper();
 }
 
 if (require.main === module) {

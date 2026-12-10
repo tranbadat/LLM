@@ -1,4 +1,5 @@
 const { query } = require("../db/pool");
+const { REMAINING_SECONDS_SQL } = require("./offerRemainingSeconds");
 
 // Hạng ưu tiên BR-04 (D-03): urgent = 1, high = 2, normal = 3; tính trong truy vấn, không lưu cột.
 const PRIORITY_RANK = `case w.priority when 'urgent' then 1 when 'high' then 2 when 'normal' then 3 end`;
@@ -7,7 +8,28 @@ const PRIORITY_RANK = `case w.priority when 'urgent' then 1 when 'high' then 2 w
 // Chỉ áp dụng cho danh sách chờ (API-02); các endpoint hiện có giữ nguyên thứ tự (Nguyên tắc I).
 const VIETNAMESE_COLLATION = `"vi-x-icu"`;
 
-// pendingOffer luôn null trong CT-01 (D3-03): bảng appointment_offers (ENT-02) thuộc task Offer Engine.
+// T104 (AC-5.1; BR-14; FR-022; D-13, D-36; gỡ ranh giới D3-03 của CT-01): đề xuất pending hiện tại của mục, tối đa một
+// nhờ chỉ mục one_pending_offer_per_entry (BR-05, D-25); không trả lịch sử đề xuất (D-13). expiresAt theo ISO 8601 UTC
+// có phần nghìn giây như đối tượng Đề xuất (contracts/README.md); remainingSeconds dùng chung định nghĩa với offerSelect.
+const ISO_UTC_FORMAT = `'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`;
+const PENDING_OFFER_JOIN = `
+    left join lateral (
+      select json_build_object(
+        'id', o.id,
+        'slotId', o.slot_id,
+        'doctorName', od.name,
+        'date', to_char(os.date, 'YYYY-MM-DD'),
+        'startTime', to_char(os.start_time, 'HH24:MI'),
+        'endTime', to_char(os.end_time, 'HH24:MI'),
+        'expiresAt', to_char(o.expires_at at time zone 'UTC', ${ISO_UTC_FORMAT}),
+        'remainingSeconds', ${REMAINING_SECONDS_SQL}
+      ) as offer
+      from appointment_offers o
+      join slots os on os.id = o.slot_id
+      join doctors od on od.id = os.doctor_id
+      where o.waiting_list_entry_id = w.id and o.status = 'pending'
+    ) pending_offer on true`;
+
 function entrySelect(where = "") {
   return `
     select
@@ -22,11 +44,12 @@ function entrySelect(where = "") {
       w.priority,
       w.status,
       w.created_at as "createdAt",
-      null as "pendingOffer"
+      pending_offer.offer as "pendingOffer"
     from waiting_list_entries w
     join patients p on p.id = w.patient_id
     join specializations sp on sp.id = w.specialization_id
     left join doctors d on d.id = w.doctor_id
+    ${PENDING_OFFER_JOIN}
     ${where}
     order by sp.name collate ${VIETNAMESE_COLLATION}, ${PRIORITY_RANK}, w.created_at, w.id
   `;
@@ -91,6 +114,26 @@ async function markFulfilled(client, entryId) {
   return result.rowCount;
 }
 
+// T116 (API-03; F-W6): bệnh nhân và trạng thái của mục chờ, đọc bằng kết nối của người gọi; null nếu không tồn tại.
+async function findStatusById(client, entryId) {
+  const result = await client.query(
+    `select id, patient_id as "patientId", status from waiting_list_entries where id = $1`,
+    [entryId],
+  );
+  return result.rows[0] || null;
+}
+
+// T116 (BR-02, FR-023; Nguyên tắc V): mục chờ active -> removed, ghi closed_at theo CHECK của ENT-01; câu lệnh có điều
+// kiện, trả số dòng đã đổi để service phân biệt không tồn tại (404) và không còn active (409).
+async function markRemoved(client, entryId) {
+  const result = await client.query(
+    `update waiting_list_entries set status = 'removed', closed_at = now()
+     where id = $1 and status = 'active'`,
+    [entryId],
+  );
+  return result.rowCount;
+}
+
 module.exports = {
   PRIORITY_RANK,
   entrySelect,
@@ -101,4 +144,6 @@ module.exports = {
   lockPatientForUpdate,
   lockEntryForUpdate,
   markFulfilled,
+  findStatusById,
+  markRemoved,
 };

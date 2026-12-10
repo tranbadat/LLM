@@ -32,9 +32,9 @@ dependency.
 
 | Loại | Nội dung |
 | --- | --- |
-| **Human quyết định** | D-24: phương án B và các ràng buộc thiết kế đi kèm; D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37, D-38 đến D-46 (Clarifications của spec, sáu phiên; D-38 đến D-46 chốt các điểm còn mở trước `/speckit-tasks`, phiên 2026-12-09; D-32, D-33 từ rà soát bảo mật và độ tin cậy Activity 2); danh mục BR-01 đến BR-16. D-34 quyết định việc sweeper và thao tác chấp nhận, từ chối chuyển đề xuất sang `superseded` khi slot đã bị giữ |
+| **Human quyết định** | D-24: phương án B và các ràng buộc thiết kế đi kèm; D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37, D-38 đến D-51 (Clarifications của spec, bảy phiên; D-38 đến D-46 chốt các điểm còn mở trước `/speckit-tasks`, phiên 2026-12-09; D-47, D-48 chốt ở checkpoint T042 và ghi vào phiên 2026-12-09; D-49 đến D-51 ở phiên 2026-12-10; D-32, D-33 từ rà soát bảo mật và độ tin cậy Activity 2); danh mục BR-01 đến BR-16. D-34 quyết định việc sweeper và thao tác chấp nhận, từ chối chuyển đề xuất sang `superseded` khi slot đã bị giữ; D-49, D-50 (phiên 2026-12-10) chốt `lock_timeout` và thời điểm lượt quét đầu tiên của CMP-02; D-51 (phiên 2026-12-10, checkpoint sau Phase 11) chốt việc CMP-02 khóa slot trước bằng `for update skip locked` |
 | **AI đề xuất** (chờ Human checkpoint) | Ma trận trade-off; thứ tự kiểm tra trong giao dịch chấp nhận và cách gỡ mục chờ thực hiện D-26, D-27, D-29 (R-13); vị trí `src/engine/` (R-02); chờ Engine đồng bộ sau commit (R-03); đưa nhánh mở lại slot vào giao dịch (R-04); thuật toán khóa khi chọn ứng viên (R-05); cách tính múi giờ (R-06); thứ tự các bước quét (R-07); thời điểm đọc cấu hình (R-08); helper lỗi an toàn (R-09); đường dẫn, mã lỗi của endpoint mới (`contracts/`); tên cột, chỉ mục (`data-model.md`); đặt hàm khóa dòng bệnh nhân ở CMP-04 (T039). Chu kỳ quét 30 giây, khoảng 5 đến 60 và biến `OFFER_SWEEP_INTERVAL_SECONDS` từng là AI đề xuất, nay Human đã chốt ở D-41 |
-| **Cần xác nhận** | Không còn câu hỏi nghiệp vụ: OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33). Năm điểm thiết kế mức hiện thực CX-01 đến CX-05 (`lock_timeout` của lượt quét, nhãn tiếng Việt trên giao diện, thời điểm soạn ADR-008, cách đo coverage, thời điểm lượt quét đầu tiên) còn **Cần xác nhận**, ghi ở `tasks.md` kèm lý do và người trả lời |
+| **Cần xác nhận** | Không còn câu hỏi nghiệp vụ: OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33). Năm điểm thiết kế mức hiện thực CX-01 đến CX-05 (`lock_timeout` của lượt quét, nhãn tiếng Việt trên giao diện, thời điểm soạn ADR-008, cách đo coverage, thời điểm lượt quét đầu tiên) ghi ở `tasks.md` kèm lý do và người trả lời: CX-03 đã giải quyết (2026-12-09), CX-01 và CX-05 đã chốt (Human D-49, D-50, phiên 2026-12-10), còn CX-02, CX-04 **Cần xác nhận** |
 
 ## Technical Context
 
@@ -74,13 +74,13 @@ nghìn mục chờ và đề xuất trong một tiến trình; 6 user story, 32 
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-Đối chiếu với `.specify/memory/constitution.md` v1.0.2 (sửa đổi 2026-12-09: làm rõ Nguyên tắc I ở v1.0.1, Nguyên tắc III cho tầng con `src/engine/` ở v1.0.2).
+Đối chiếu với `.specify/memory/constitution.md` v1.0.3 (sửa đổi 2026-12-10: Nguyên tắc III ghi rõ phụ thuộc được phép của sweeper ở v1.0.3; sửa đổi 2026-12-09: làm rõ Nguyên tắc I ở v1.0.1, Nguyên tắc III cho tầng con `src/engine/` ở v1.0.2).
 
 | Nguyên tắc | Cách kế hoạch tuân thủ | Trước thiết kế | Sau thiết kế |
 | --- | --- | :---: | :---: |
 | I. Không phá hợp đồng đang chạy | Chỉ thêm API-01 đến API-06; `cancel` và `PUT /api/slots/:id` giữ nguyên request, response, mã lỗi, thông báo; lỗi Engine bị bắt sau commit, không đổi kết quả (R-03); `tests/api.test.js` không sửa; bộ xử lý lỗi chung không sửa (R-09). Bản sửa DF-01, DF-04 của Day 3 (header `X-Demo-User-Id` ngoài khoảng integer trả 401 theo HT-BR-02 thay vì 500 ở 13 endpoint dùng `demoAuth`; D3-27, D3-29) thuộc điều khoản sửa lỗi 500 của Nguyên tắc I v1.0.1: ghi ở `contracts/README.md`, có test hồi quy RT-01 đến RT-04 | PASS | PASS |
 | II. Không thêm dependency runtime | `package.json` giữ `express`, `pg`; sweeper dùng `setInterval` có sẵn; không có broker (phương án C bị loại) | PASS | PASS |
-| III. Phân lớp, không nhảy tầng | Route mới chỉ nhận, trả HTTP; `waitingListService`, `offerService` chứa luật và giao dịch; repository mới chỉ chứa SQL; Engine ở `src/engine/` là thành phần lá, chỉ phụ thuộc repository, không `require` service hay route; service gọi Engine một chiều nên không có service gọi service và không có vòng phụ thuộc (R-02, D-24) | PASS | PASS |
+| III. Phân lớp, không nhảy tầng | Route mới chỉ nhận, trả HTTP; `waitingListService`, `offerService` chứa luật và giao dịch; repository mới chỉ chứa SQL; Engine ở `src/engine/` là thành phần lá, chỉ phụ thuộc repository, không `require` service hay route; sweeper chỉ gọi Engine, repository, `db/pool` và cấu hình của tầng con (constitution v1.0.3); service gọi Engine một chiều nên không có service gọi service và không có vòng phụ thuộc (R-02, D-24) | PASS | PASS |
 | IV. SQL thuần, tham số hóa | Mọi truy vấn mới dùng `$1, $2, ...`; múi giờ, thời hạn truyền bằng tham số; không ORM | PASS | PASS |
 | V. Đổi trạng thái đồng thời an toàn | Chấp nhận: giao dịch khóa slot, cập nhật có điều kiện; mở lại slot: đưa vào giao dịch có khóa (R-04, lấp HT-GAP-10 cho nhánh này); từ chối, hết hạn, gỡ: câu lệnh có điều kiện; chỉ mục duy nhất từng phần cho BR-02, BR-05 (slot và mục chờ) cùng chỉ mục hiện có `one_active_appointment_per_slot` | PASS | PASS |
 | VI. Mọi quy tắc có mã, nguồn, chủ | BR-01 đến BR-16 có mã, nguồn D-xx và đúng một thành phần chịu trách nhiệm, thành phần khác chỉ là điểm thực thi ghi ở cột riêng (`/speckit-analyze` C2) (bảng "Quy tắc và thành phần chịu trách nhiệm" bên dưới); điểm chưa quyết ghi OQ-xx | PASS | PASS |
@@ -127,7 +127,8 @@ src/
   engine/offerEngine.js                     MỚI: handleSlotFreed, handleSlotFreedAfterCommit, evaluateSlot, TRIGGER_REASON
   engine/offerSweeper.js                    MỚI: sweepOnce, startSweeper, stopSweeper
   repositories/waitingListRepository.js     MỚI (CT-01): SQL mục chờ; thêm khóa dòng bệnh nhân và mục chờ (T039), fulfilled, removed, pendingOffer
-  repositories/offerRepository.js           MỚI: SQL đề xuất, truy vấn ứng viên
+  repositories/offerRepository.js           MỚI: SQL đề xuất, truy vấn ứng viên; hai bước của lượt quét khóa slot trước (D-51)
+  repositories/offerRemainingSeconds.js     MỚI (T104, AI đề xuất, Human duyệt ở checkpoint sau Phase 11): biểu thức remainingSeconds dùng chung cho offerSelect và pendingOffer của API-02
   repositories/doctorRepository.js          SỬA (CT-01): findSpecializationById, findDoctorById
   repositories/slotRepository.js            SỬA: thêm hàm nhận client cho nhánh mở lại (không đổi hàm cũ)
   repositories/appointmentRepository.js     SỬA: thêm hàm đếm lịch hoạt động nhận client, hasActiveOverlap dùng slotOverlap.js (không đổi hàm cũ)
@@ -156,6 +157,7 @@ tests/
   waitlist.qa.test.js, qa/                  MỚI (QA): bộ kiểm thử QA của CT-01
   auth.unit.test.js, auth.regression.test.js  MỚI (DF-01): RT-01 đến RT-04
   helpers/offerFixtures.js                  MỚI: helper dùng chung, không phải file *.test.js (T006)
+  helpers/sweepFixtures.js                  MỚI (checkpoint sau Phase 11, AI đề xuất): helper dùng chung của hai file test lượt quét
   offerConfig.unit.test.js                  MỚI: cấu hình (T007)
   offerConfig.startup.test.js               MỚI: khởi động với cấu hình sai (T008)
   offers.schema.test.js                     MỚI: lược đồ ENT-02 (T009)
@@ -165,7 +167,8 @@ tests/
   offerAccept.test.js                       MỚI: API-05 (T054 đến T063, T142)
   offerDecline.test.js                      MỚI: API-06 (T069 đến T078)
   offerSweeper.unit.test.js                 MỚI: hẹn giờ của sweeper (T083)
-  offerSweeper.test.js                      MỚI: lượt quét (T084 đến T091)
+  offerSweeper.test.js                      MỚI: lượt quét (T084 đến T091; cổng AC-4.7 sửa theo F7 ở checkpoint sau Phase 11)
+  offerSweeperLocking.test.js               MỚI (checkpoint sau Phase 11, AI đề xuất tách file): khóa của lượt quét (D-51, F1, F3)
   myOffers.test.js                          MỚI: API-04 (T095 đến T098)
   waitlistMonitor.test.js                   MỚI: pendingOffer của API-02 (T101 đến T103)
   waitlistRemove.test.js                    MỚI: API-03 (T105 đến T114)
@@ -181,7 +184,7 @@ sweeper, là thành phần lá dưới tầng service (research R-02).
 | ID | Thành phần | File | Trách nhiệm | Phụ thuộc |
 | --- | --- | --- | --- | --- |
 | CMP-01 | Offer Engine | `src/engine/offerEngine.js` | `handleSlotFreed({ slotId, reason })` với `reason` thuộc `appointment_cancelled`, `slot_reopened`, `offer_declined`, `offer_expired`, `entry_removed` (D-29), lý do khác bị bỏ qua và ghi `console.warn` kèm `slotId`, lý do (BR-13); xuất hằng đóng băng `TRIGGER_REASON` để service và Sweeper dùng chung tên lý do (F5, AI đề xuất, Human duyệt ở checkpoint giữa đợt CT-03); `handleSlotFreedAfterCommit` bọc `handleSlotFreed`, chỉ ghi log lỗi, dùng ở mọi điểm gọi sau commit (T041, D-32); `evaluateSlot(slotId)` chọn ứng viên và tạo đề xuất trong một giao dịch (R-05): khóa slot, vòng lặp ứng viên (khóa bệnh nhân, khóa mục chờ, kiểm lại; không đạt thì xét người kế tiếp; chèn với `on conflict do nothing` trên chỉ mục mỗi mục chờ). Mọi lời gọi từ ngoài đi qua `handleSlotFreed`. Không trạng thái trong bộ nhớ | repository, `db/pool`, CMP-03 |
-| CMP-02 | Sweeper | `src/engine/offerSweeper.js` | `sweepOnce()`: trước tiên `superseded` (lý do `slot_taken`) cho đề xuất có slot không còn trống (Human D-34, không xét người kế tiếp), sau đó `expired` hàng loạt có điều kiện; hai bước là hai giao dịch ngắn riêng có `lock_timeout` (giá trị: CX-01 của `tasks.md`); chỉ sau khi cả hai commit mới gọi `offerEngine.handleSlotFreedAfterCommit` (T041, bọc `handleSlotFreed`) lý do `offer_expired` cho slot vừa hết hạn; `startSweeper()`, `stopSweeper()` (R-07); mỗi lượt tự bắt lỗi, ghi log mức error và không dừng các lượt sau, `GET /health` không đổi (Human D-42) | CMP-01, `offerRepository` |
+| CMP-02 | Sweeper | `src/engine/offerSweeper.js` | `sweepOnce()`: trước tiên `superseded` (lý do `slot_taken`) cho đề xuất có slot không còn trống (Human D-34, không xét người kế tiếp), sau đó `expired` hàng loạt có điều kiện; hai bước là hai giao dịch ngắn riêng, mỗi bước khóa trước các slot liên quan bằng `for update skip locked` theo thứ tự mã slot, xét trạng thái slot dưới khóa rồi mới đổi dòng đề xuất, slot đang bị giữ thì để lượt sau (Human D-51); mỗi giao dịch đặt `lock_timeout` 2 giây, giới hạn từng lần chờ khóa (hằng số `SWEEP_LOCK_TIMEOUT_MS = 2000`, Human D-49); chỉ sau khi cả hai commit mới gọi `offerEngine.handleSlotFreedAfterCommit` (T041, bọc `handleSlotFreed`) lý do `offer_expired` cho slot vừa hết hạn; `startSweeper()` chạy lượt đầu tiên ngay khi được gọi rồi lặp theo chu kỳ (Human D-50), `stopSweeper()` (R-07); mỗi lượt tự bắt lỗi, ghi log mức error và không dừng các lượt sau, `GET /health` không đổi (Human D-42) | CMP-01, CMP-05 (`offerRepository`), `db/pool` (`getClient` cho các giao dịch ngắn của R-07), CMP-03 (chu kỳ quét, T093); không gọi service hay route (constitution v1.0.3, Nguyên tắc III) |
 | CMP-03 | Cấu hình đề xuất | `src/engine/offerConfig.js` | TTL: số nguyên 1 đến 29, mặc định 15, sai thì ném lỗi để `start()` dừng khởi động (D-01, D-33); chu kỳ quét 5 đến 60 giây, mặc định 30 (Human D-41, cùng cách kiểm tra như D-33); lead time 30 phút (D-10); múi giờ (D-21) | `process.env` |
 | CMP-04 | Repository mục chờ | `src/repositories/waitingListRepository.js` | Thêm, liệt kê kèm đề xuất `pending` và tên, số điện thoại bệnh nhân (D-36), khóa dòng bệnh nhân (`patients ... for update`, dùng chung cho Engine, chấp nhận và gỡ mục chờ theo R-05 bước 5, R-13; AI đề xuất đặt ở đây vì chưa có repository riêng cho `patients` và CT-01 đã đọc `patients` ở file này, T039), khóa dòng mục chờ, gỡ có điều kiện, chuyển `fulfilled` có điều kiện (nhận `client`, trả số dòng) | `db/pool` |
 | CMP-05 | Repository đề xuất | `src/repositories/offerRepository.js` | Truy vấn ứng viên (BR-03, BR-04, BR-05 b; điều kiện (e) xét theo `patient_id` và chỉ tính đề xuất `declined`, `expired`, Human D-38, D-39), chèn đề xuất, cập nhật trạng thái có điều kiện, liệt kê theo bệnh nhân, hết hạn hàng loạt | `db/pool`; CMP-04 chỉ để dùng chung hằng `PRIORITY_RANK` (thứ tự BR-04 giống API-02; AI đề xuất ở T038, Human duyệt ở T042); `src/repositories/slotOverlap.js` cho điều kiện trùng giờ D-31 (checkpoint T082, F6) |
@@ -261,8 +264,11 @@ với `reason: 'offer_declined'` cho slot đó; lỗi Engine không đổi kết
 trước khi Engine chạy; đọc phản hồi lỗi thì Engine vẫn được gọi rồi mới trả 500 (F2 của checkpoint T082).
 
 **F-W5 Lượt quét** (BR-09, BR-10): bước `superseded` rồi bước `expired`, mỗi bước là một giao dịch ngắn riêng đã
-commit trước khi gọi `offerEngine.handleSlotFreedAfterCommit` (T041, bọc `handleSlotFreed`) lý do `offer_expired`;
-xem research R-07.
+commit trước khi gọi `offerEngine.handleSlotFreedAfterCommit` (T041, bọc `handleSlotFreed`) lý do `offer_expired`.
+Trong mỗi bước: `begin` -> `lock_timeout` cục bộ của giao dịch -> khóa các slot liên quan `for update skip locked` theo
+thứ tự mã slot (bước `superseded`: slot không còn `available` có đề xuất `pending`; bước `expired`: slot còn `available`
+có đề xuất `pending` quá hạn) -> cập nhật có điều kiện các đề xuất của đúng các slot đã khóa -> `commit` (Human D-51).
+Slot đang bị giao dịch khác giữ được bỏ qua và để lượt sau; xem research R-07.
 
 **F-W6 Gỡ mục chờ** (BR-02; D-29, D-35): đọc đề xuất `pending` của mục (nếu có) -> `begin` -> khóa slot của đề
 xuất -> khóa dòng bệnh nhân -> đọc lại đề xuất `for update`, còn `pending` thì sang `superseded`
@@ -292,7 +298,8 @@ sequenceDiagram
 ```
 
 **Thứ tự khóa toàn cục**: slot -> bệnh nhân -> đề xuất -> mục chờ; mỗi luồng mới chỉ lấy một dãy con theo đúng
-thứ tự này (R-05, R-13). Engine luôn chạy sau khi giao dịch của service gọi nó đã kết thúc nên không lồng khóa với
+thứ tự này (R-05, R-13); lượt quét lấy slot -> đề xuất, khóa slot bằng `skip locked` nên không chờ khóa slot (D-51,
+R-07). Engine luôn chạy sau khi giao dịch của service gọi nó đã kết thúc nên không lồng khóa với
 F-2.
 
 ## Rủi ro chính và cách giảm
@@ -300,7 +307,8 @@ F-2.
 | Rủi ro | Mức | Cách giảm |
 | --- | :---: | --- |
 | Chấp nhận và đặt trực tiếp cùng lúc | High | Khóa dòng slot ở cả hai luồng, chỉ mục `one_active_appointment_per_slot`; test đồng thời AC-3.4 |
-| Hai lượt quét chạy chồng hoặc nhiều bản sao | Medium | Câu lệnh có điều kiện trả về dòng đã đổi; `one_pending_offer_per_slot`; cờ đang chạy; test AC-4.7 |
+| Hai lượt quét chạy chồng hoặc nhiều bản sao | Medium | Khóa slot trước bằng `for update skip locked` (D-51): lượt đến sau bỏ qua slot đang bị lượt kia giữ; câu lệnh có điều kiện trả về dòng đã đổi; `one_pending_offer_per_slot`; cờ đang chạy; test AC-4.7 |
+| Lượt quét đổi đề xuất đúng lúc hủy lịch hoặc mở lại cùng slot, Engine thấy đề xuất cũ còn `pending` nên slot trống mà không có đề xuất (finding F1, checkpoint sau Phase 11) | Medium | Lượt quét khóa slot trước khi đổi đề xuất (D-51), nên hủy và mở lại chờ lượt quét commit rồi Engine mới xét; test "D-51 ..." trong `tests/offerSweeper.test.js` |
 | Chấp nhận đúng lúc hết hạn | Medium | Điều kiện `expires_at > now()` trong cập nhật; sweeper dùng `expires_at <= now()`; test AC-4.6 |
 | Hai Engine chọn cùng bệnh nhân cho hai slot trùng giờ | Medium | Khóa dòng bệnh nhân và kiểm tra lại (R-05); `one_pending_offer_per_entry` cho cùng mục chờ |
 | Lỗi Engine sau commit làm bỏ lỡ một lần kích hoạt | Medium (Human chấp nhận, D-32) | Ghi log mức error kèm mã slot và lý do kích hoạt; thao tác gốc vẫn thành công; slot giữ `available` nên không mất dữ liệu, không đặt trùng; nhân viên xử lý thủ công. Không có khôi phục tự động; transactional outbox là cải tiến Should Have cho phiên bản sau |
@@ -338,5 +346,10 @@ lý do loại ở research R-02.
   Check: PASS.
 - Đã chạy `/speckit-checklist` (`checklists/offer-engine.md`, 34/34 mục đạt ngày 2026-12-09), `/speckit-tasks`
   (`tasks.md`) và `/speckit-analyze` (2026-12-09); finding CRITICAL, HIGH đã xử lý ở tài liệu (bước 15); finding
-  MEDIUM, LOW và B-02 đến B-14 đã xử lý ở T004 (2026-12-09). Còn CX-01 đến CX-05 **Cần xác nhận** ở mức hiện thực
-  (`tasks.md`); CX-03 đã giải quyết bằng `doc/adr/008-offer-engine-in-process.md` và constitution v1.0.2. Lệnh kế tiếp: `/speckit-implement` đợt 1 (CT-02).
+  MEDIUM, LOW và B-02 đến B-14 đã xử lý ở T004 (2026-12-09). CX-01 đến CX-05 ở mức hiện thực ghi ở `tasks.md`: CX-03
+  đã giải quyết bằng `doc/adr/008-offer-engine-in-process.md` và constitution v1.0.2; CX-01, CX-05 đã chốt ngày
+  2026-12-10 (Human D-49, D-50); còn CX-02, CX-04 **Cần xác nhận**.
+- `/speckit-implement`: đợt 1 (CT-02), đợt 2 (CT-03, CT-04) và phần backend của đợt 3 (CT-05 đến CT-08, T083 đến T118)
+  đã hiện thực; checkpoint sau Phase 11 (2026-12-10) chốt D-51, sửa F1 đến F4, F7, F8 (F5, F6 được chấp nhận, không sửa) và
+  nâng constitution lên v1.0.3 (`tasks.md`, ghi chú sau Phase 11). Việc kế
+  tiếp: Phase 12 (giao diện, CT-09), bắt đầu bằng Human checkpoint T119 (bố cục thẻ đề xuất, CX-02).

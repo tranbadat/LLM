@@ -10,6 +10,15 @@ const router = express.Router();
 // CMP-09 (contracts/offers.md): chỉ bệnh nhân; quyền sở hữu kiểm ở service với patientId lấy từ req.user (BR-14, D-22).
 // Mã đề xuất truyền thô, service kiểm (HT-GAP-11); chỉ đọc đúng trường đã khai báo, không ghép ...req.body (HT-GAP-07).
 
+// API-04: không có query; patientId lấy từ req.user, không nhận từ client (BR-14).
+router.get("/my-offers", demoAuth, requireRole("patient"), async (req, res, next) => {
+  try {
+    res.json({ data: await offerService.listMyOffers({ patientId: req.user.patientId }) });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // API-05
 router.post("/offers/:id/accept", demoAuth, requireRole("patient"), async (req, res, next) => {
   try {

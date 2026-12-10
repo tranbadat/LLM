@@ -5,7 +5,7 @@ tính năng nằm trên nhánh git `feature/waitlist` và các nhánh con tách 
 
 **Created**: 2026-11-25
 
-**Status**: Đã làm rõ (D-01 đến D-48) và đã qua `/speckit-analyze` (2026-12-09); CT-01 đã hiện thực ở workshop
+**Status**: Đã làm rõ (D-01 đến D-51) và đã qua `/speckit-analyze` (2026-12-09); CT-01 đã hiện thực ở workshop
 Day 3, phần còn lại theo `tasks.md`
 
 **Input**: User description: "Quản lý linh hoạt danh sách chờ (waiting list) cho MedBook. Hiện hệ thống không có cơ chế nào khi một khung giờ khám trống đột ngột; nhân viên phải gọi/nhắn từng bệnh nhân. Tính năng mới: khi một slot trở nên khả dụng (do hủy lịch hoặc nhân viên mở lại slot), hệ thống tự xác định bệnh nhân phù hợp nhất trong danh sách chờ theo mức ưu tiên y tế, thời gian chờ và sự phù hợp chuyên khoa/bác sĩ; gửi đề xuất cho bệnh nhân; bệnh nhân phản hồi trong X phút; nếu từ chối hoặc không phản hồi thì chuyển sang bệnh nhân kế tiếp; xử lý xung đột lịch; thông báo đầy đủ cho các bên (bệnh nhân, nhân viên). Vai trò: bệnh nhân (patient), nhân viên (staff). Cần ít nhất 3 user story chính + acceptance criteria Given-When-Then (happy path và edge case: danh sách chờ trống, tất cả từ chối, hết hạn, xung đột lịch, hai người cùng nhận). Giữ nguyên mọi hành vi hiện có của MedBook; tuân thủ constitution."
@@ -230,8 +230,42 @@ D-48 do Human chọn ở checkpoint T042 của CT-02, là quyết định mức 
 
 Còn một điểm thiết kế chưa chốt, không phải quy tắc nghiệp vụ: bố cục thẻ đề xuất trên giao diện bệnh nhân
 (`design-context/README.md:137`). Điểm này hoãn tới trước các task giao diện; `tasks.md` đặt một Human checkpoint
-trước khi code giao diện (T119). Các điểm thiết kế mức hiện thực khác còn **Cần xác nhận** (CX-01 đến CX-05, không
-phải quy tắc nghiệp vụ) ghi ở `tasks.md`, mục "Phân tách nguồn quyết định".
+trước khi code giao diện (T119). Các điểm thiết kế mức hiện thực khác (CX-01 đến CX-05, không phải quy tắc nghiệp vụ)
+ghi ở `tasks.md`, mục "Phân tách nguồn quyết định": CX-03 đã giải quyết ngày 2026-12-09, CX-01 và CX-05 đã chốt ở
+phiên 2026-12-10 (D-49, D-50); CX-02, CX-04 còn **Cần xác nhận**.
+
+### Session 2026-12-10
+
+Human chốt hai điểm thiết kế mức hiện thực của lượt quét (CX-01, CX-05 của `tasks.md`; B-08, B-09) trước khi hiện thực
+CT-05 (đợt 3, bước 21). D-49, D-50 là quyết định mức hiện thực, không đổi quy tắc nghiệp vụ. Ở checkpoint sau Phase 11
+(cùng ngày, sau phần backend của đợt 3), Human chọn thêm D-51 từ đề xuất của AI cho finding F1 của rà soát độc lập;
+D-51 cũng là quyết định mức hiện thực, không đổi quy tắc nghiệp vụ. Câu chữ lý do của D-49 được sửa ở cùng checkpoint
+(finding F2), giá trị và quyết định của D-49 giữ nguyên.
+
+- Q: Mỗi giao dịch ngắn của lượt quét (bước `superseded` và bước `expired`) đặt `lock_timeout` bao nhiêu? (CX-01,
+  B-08) -> A: 2 giây cho mỗi giao dịch, khai báo bằng hằng số có tên `SWEEP_LOCK_TIMEOUT_MS = 2000`. Lý do: một giao
+  dịch chấp nhận thường chỉ giữ khóa vài chục mili giây. `lock_timeout` của PostgreSQL giới hạn từng lần chờ một khóa,
+  không giới hạn cả giao dịch hay cả lượt quét; từ D-51 lượt quét bỏ qua slot đang bị khóa thay vì chờ, nên giá trị
+  này chỉ còn chặn lần chờ khóa dòng đề xuất. Bước nào chờ một khóa quá 2 giây thì lỗi `55P03`, lượt quét ghi log mức
+  error và lượt sau thử lại; cờ đang chạy bảo đảm các lượt quét của cùng tiến trình không chồng nhau. Lời gọi Engine
+  sau commit chạy ngoài hai giao dịch này nên không chịu `lock_timeout` (D-49; câu chữ lý do sửa ở checkpoint sau
+  Phase 11, finding F2).
+- Q: Lượt quét đầu tiên chạy ngay khi `startSweeper()` được gọi hay sau một chu kỳ? (CX-05, B-09, MA-03) -> A: chạy
+  ngay khi `startSweeper()` được gọi (sau migrate và seed), rồi lặp mỗi `OFFER_SWEEP_INTERVAL_SECONDS` giây; đề xuất
+  quá hạn trong lúc ứng dụng dừng (MA-03) được xử lý ngay khi khởi động (D-50).
+- Q: Bước `superseded` của lượt quét chỉ khóa dòng đề xuất và đọc trạng thái slot mà không khóa slot. Nếu Linh hủy lịch
+  (hoặc nhân viên mở lại S) đúng lúc bước này đã đổi đề xuất của An nhưng chưa commit, Offer Engine vẫn thấy đề xuất
+  `pending` và dừng, rồi lượt quét mới commit `superseded`, nên S trở về `available` mà không có đề xuất nào và không
+  còn gì kích hoạt lại S; bước `expired` có cùng nguyên nhân, nên một lần đặt lịch commit giữa chừng cho ra `expired`
+  thay vì `superseded` như FR-032 (checkpoint sau Phase 11, rà soát độc lập finding F1) -> A: cả hai bước của lượt quét
+  khóa trước các dòng slot liên quan bằng `select ... for update skip locked` theo thứ tự mã slot, đúng thứ tự khóa
+  toàn cục slot -> bệnh nhân -> đề xuất -> mục chờ; điều kiện trạng thái slot được xét dưới khóa slot; chỉ sau đó mới
+  đổi dòng đề xuất trong cùng giao dịch ngắn. Slot đang bị giao dịch khác giữ thì bị bỏ qua ở lượt này và được một lượt
+  sau xử lý. Nhờ vậy thao tác hủy lịch và mở lại slot chờ lượt quét commit, Engine thấy trạng thái `superseded` đã
+  commit, và lượt quét không còn bị một slot đang khóa chặn các slot khác. Giữ nguyên: Engine chỉ được gọi với
+  `offer_expired` sau khi cả hai giao dịch đã commit và chỉ cho slot vừa hết hạn; `lock_timeout` 2 giây của D-49 (nay
+  chỉ còn chặn lần chờ khóa dòng đề xuất); cờ đang chạy (D-51; AI đề xuất -> Human quyết định ở checkpoint sau Phase 11;
+  `research.md` R-05, R-07).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -597,7 +631,8 @@ chứng bệnh nhân không còn được xét.
   `bai-nop/day2/design-context/ImpactAnalysis.md:136`, hạn chế Human đã chấp nhận); nếu giờ bắt đầu mới đã qua lúc
   bệnh nhân chấp nhận thì bị từ chối 409 `Khung giờ không còn khả dụng`, đề xuất giữ `pending` (FR-033, D-46).
 - **Khởi động lại ứng dụng khi đang có đề xuất `pending`**: trạng thái đề xuất không mất; đề xuất quá hạn
-  trong thời gian ứng dụng dừng được chuyển `expired` ở lượt quét đầu tiên sau khi chạy lại.
+  trong thời gian ứng dụng dừng được chuyển `expired` ở lượt quét đầu tiên sau khi chạy lại; lượt này chạy ngay khi
+  ứng dụng khởi động, sau migrate và seed (D-50).
 - **Offer Engine gặp lỗi sau khi hủy hoặc mở lại đã commit**: thao tác vẫn thành công, slot giữ
   `available`, lỗi ghi log mức error kèm mã slot và lý do kích hoạt, không tự khôi phục; nhân viên xử lý thủ
   công (AC-2.12, FR-024, D-32).
@@ -863,8 +898,9 @@ câu hỏi đều đã có quyết định của Human; không còn câu hỏi n
 đến D-46 cho các điểm còn mở của thiết kế WB-2 (MB-01 đến MB-03, MR-01, MR-02, RSK-21, MA-03 đến MA-08), ngưỡng SC
 (CHK033) và chặn chấp nhận slot đã bắt đầu (finding I2 của `/speckit-analyze`); bố cục thẻ đề xuất hoãn tới trước
 các task giao diện (T119). Năm điểm thiết kế mức hiện thực CX-01 đến CX-05 (giá trị `lock_timeout`, nhãn tiếng Việt
-trên giao diện, thời điểm soạn ADR-008, cách đo coverage, thời điểm lượt quét đầu tiên) vẫn **Cần xác nhận**; chúng
-không phải quy tắc nghiệp vụ nên ghi ở `tasks.md` (mục "Phân tách nguồn quyết định"), kèm lý do và người trả lời.
+trên giao diện, thời điểm soạn ADR-008, cách đo coverage, thời điểm lượt quét đầu tiên) không phải quy tắc nghiệp vụ
+nên ghi ở `tasks.md` (mục "Phân tách nguồn quyết định"), kèm lý do và người trả lời. CX-03 đã giải quyết ngày
+2026-12-09; CX-01 và CX-05 đã chốt ở phiên 2026-12-10 (D-49, D-50); CX-02, CX-04 vẫn **Cần xác nhận**.
 
 | Mã | Thiếu gì | Vì sao quan trọng | Trạng thái | Kết quả (quyết định của Human) |
 | --- | --- | --- | --- | --- |

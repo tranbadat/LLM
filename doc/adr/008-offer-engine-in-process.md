@@ -45,8 +45,11 @@ src/engine/
 
 `src/engine/` là tầng con dưới tầng service. Service được gọi Engine một chiều, sau `commit`. Engine chỉ gọi
 repository, `db/pool`, `errors` và cấu hình của chính nó, không bao giờ gọi service hay route. Sweeper thuộc cùng
-tầng con và chỉ gọi Engine, repository. Vì Engine không phải service, service gọi Engine không phạm quy tắc "service
-không gọi service" của Nguyên tắc III (constitution v1.0.2 ghi rõ điểm này).
+tầng con, được gọi Engine, repository, `db/pool` (`getClient` cho các giao dịch ngắn có `lock_timeout`, research
+R-07) và cấu hình của tầng con (`offerConfig.js`, chu kỳ quét), không bao giờ gọi service hay route. Vì Engine không
+phải service, service gọi Engine không phạm quy tắc "service không gọi service" của Nguyên tắc III (constitution
+v1.0.2 ghi rõ điểm này; v1.0.3 ngày 2026-12-10 ghi rõ phụ thuộc được phép của sweeper, finding F4 ở checkpoint sau
+Phase 11 của `specs/001-waiting-list/tasks.md`).
 
 ## Hệ quả
 

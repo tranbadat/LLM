@@ -59,6 +59,21 @@ const OFFER_FIELDS = Object.freeze([
   "remainingSeconds",
   "appointmentId",
 ]);
+// Trường của đối tượng Mục chờ (contracts/waiting-list.md), dùng chung cho API-02, API-03 (CT-07, CT-08).
+const ENTRY_FIELDS = Object.freeze([
+  "id",
+  "patientId",
+  "patientName",
+  "patientPhone",
+  "specializationId",
+  "specialization",
+  "doctorId",
+  "doctorName",
+  "priority",
+  "status",
+  "createdAt",
+  "pendingOffer",
+]);
 const TRIGGER_REASONS = Object.freeze([
   "appointment_cancelled",
   "slot_reopened",
@@ -426,7 +441,8 @@ async function countLockWaiters() {
   return result.rows[0].count;
 }
 
-// Chờ tới khi `change` đã xong hoặc có backend của CSDL này đang chờ khóa; quá hạn thì ném lỗi thay vì treo.
+// Chờ tới khi `change` đã xong hoặc có backend của CSDL này đang chờ khóa; quá hạn thì ném lỗi thay vì treo. Trả true
+// nếu `change` đã xong, false nếu dừng vì có backend chờ khóa (test D-51 dùng để biết thao tác có phải chờ hay không).
 async function waitUntilSettledOrBlocked(change) {
   let isSettled = false;
   change.then(
@@ -438,11 +454,13 @@ async function waitUntilSettledOrBlocked(change) {
     if (Date.now() > deadline) throw new Error("Câu đổi đề xuất chưa xong và không backend nào chờ khóa");
     await new Promise((resolve) => setTimeout(resolve, LOCK_POLL_INTERVAL_MS));
   }
+  return isSettled;
 }
 
 // R-13 bước 4 (Nguyên tắc V; CT-04, AI đề xuất): ngay sau khi giao dịch chấp nhận hoặc từ chối đọc lại đề xuất
-// (offerRepository.findForUpdate), chạy trên kết nối khác một câu đổi trạng thái có điều kiện không khóa slot, như bước
-// hết hạn của lượt quét (R-07), rồi chỉ cho giao dịch đi tiếp khi câu đó đã xong hoặc đang chờ khóa. Có khóa dòng đề
+// (offerRepository.findForUpdate), chạy trên kết nối khác một câu đổi trạng thái có điều kiện không khóa slot (dạng bước
+// hết hạn của lượt quét trước D-51; từ D-51 lượt quét khóa slot trước, xem tests/offerSweeperLocking.test.js), rồi chỉ
+// cho giao dịch đi tiếp khi câu đó đã xong hoặc đang chờ khóa. Có khóa dòng đề
 // xuất thì câu đó chờ tới khi giao dịch kết thúc rồi đổi 0 dòng. Trả hàm gọi sau khi nhận phản hồi: hàm này báo lỗi
 // ngay nếu service không gọi findForUpdate (thay vì treo), ngược lại trả promise số dòng câu đó đã đổi (null nếu bước
 // đọc lại hoặc câu đổi trạng thái lỗi).
@@ -547,6 +565,7 @@ module.exports = {
   DOCTORS,
   HUNG_DETAILS,
   OFFER_FIELDS,
+  ENTRY_FIELDS,
   TRIGGER_REASONS,
   pool,
   startApp,
@@ -575,6 +594,8 @@ module.exports = {
   listOffers,
   listOffersByPatient,
   createBarrier,
+  createSignal,
+  waitUntilSettledOrBlocked,
   raceForSlotLock,
   changeOfferAfterLockedReread,
   runConcurrently,

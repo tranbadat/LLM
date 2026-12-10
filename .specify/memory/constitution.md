@@ -1,4 +1,26 @@
 <!--
+Sync Impact Report (1.0.3, 2026-12-10)
+- Version change: 1.0.2 -> 1.0.3 (PATCH: làm rõ phụ thuộc được phép của sweeper trong Nguyên tắc III; không thêm,
+  bỏ hay định nghĩa lại nguyên tắc nào).
+- Nguyên tắc sửa: III. Kiến trúc phân lớp, không nhảy tầng: gạch đầu dòng về tầng con `src/engine/` đổi vế
+  "sweeper chỉ gọi Engine và repository" thành "sweeper được gọi Engine, repository, `db/pool` và cấu hình của
+  chính tầng con `src/engine/`, KHÔNG gọi service hay route".
+- Lý do và nguồn: finding F4 của rà soát độc lập đợt 3 (tính năng 001-waiting-list, checkpoint sau Phase 11):
+  câu chữ v1.0.2 không khớp thiết kế đã duyệt. Sweeper mở giao dịch ngắn riêng bằng `getClient` của `db/pool`
+  (research R-07, Human D-49, D-51) và đọc chu kỳ quét từ `src/engine/offerConfig.js` (Human D-41, task T093).
+  Quy tắc cốt lõi giữ nguyên: tầng con không gọi ngược lên service hay route, không có vòng phụ thuộc.
+- Human phê duyệt: nhóm (Trần Bá Đạt), 2026-12-10, ở checkpoint sau Phase 11 của
+  `specs/001-waiting-list/tasks.md`.
+- Template phụ thuộc: plan-template.md, spec-template.md, tasks-template.md, checklist-template.md: OK, không
+  cần sửa.
+- Tài liệu phụ thuộc đã cập nhật: doc/adr/008-offer-engine-in-process.md (mục Tầng con `src/engine/`),
+  specs/001-waiting-list/plan.md (Constitution Check, dòng III; cột phụ thuộc của CMP-02), tasks.md (dòng Input,
+  ghi chú checkpoint sau Phase 11), src/engine/offerSweeper.js (chú thích đầu file).
+- Tài liệu đã rà, không cần sửa: specs/001-waiting-list/research.md R-02 (chỉ nói về Engine, không nêu phụ thuộc
+  của sweeper), doc/adr/README.md, bai-nop/day2/design-context/ArchitectureDecision.md mục 9 (bài nộp Day 2, ghi
+  lịch sử quyết định D-24, giữ nguyên).
+- TODO hoãn lại: không có.
+
 Sync Impact Report (1.0.2, 2026-12-09)
 - Version change: 1.0.1 -> 1.0.2 (PATCH: làm rõ Nguyên tắc III cho tầng con `src/engine/`; không thêm, bỏ hay định
   nghĩa lại nguyên tắc nào).
@@ -101,8 +123,9 @@ trận tương thích cần bảo trì. Nguồn: `01-pham-vi-va-boi-canh.md` §5
 - Service KHÔNG được gọi service khác; chỉ gọi xuống repository, để tránh vòng phụ thuộc.
 - Tầng con `src/engine/` (Offer Engine và sweeper, Human D-24) nằm dưới tầng service: service được gọi Engine một
   chiều, sau `commit`; Engine chỉ gọi repository, `db/pool`, `errors` và cấu hình của chính nó, KHÔNG gọi service
-  hay route; sweeper chỉ gọi Engine và repository. Engine không phải service nên service gọi Engine không phạm
-  quy tắc trên. Chi tiết: `doc/adr/008-offer-engine-in-process.md`.
+  hay route; sweeper được gọi Engine, repository, `db/pool` và cấu hình của chính tầng con `src/engine/`, KHÔNG
+  gọi service hay route. Engine không phải service nên service gọi Engine không phạm quy tắc trên. Chi tiết:
+  `doc/adr/008-offer-engine-in-process.md`.
 
 **Lý do**: bốn endpoint chỉ đọc hiện gọi thẳng repository từ route là một sai lệch đã biết, không
 phải mẫu để nhân rộng. Nguồn: `HT-GAP-20`, `06-thanh-phan-va-luong.md` §4.
@@ -209,4 +232,4 @@ Nguồn: `09-truy-vet.md` §1, `HT-GAP-18`.
 - **Tuân thủ**: mọi rà soát yêu cầu, thiết kế, task và code PHẢI kiểm tra sự tuân thủ tám nguyên tắc;
   phát hiện vi phạm chưa được giải thích là finding mức CRITICAL.
 
-**Version**: 1.0.2 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-09
+**Version**: 1.0.3 | **Ratified**: 2026-11-25 | **Last Amended**: 2026-12-10
