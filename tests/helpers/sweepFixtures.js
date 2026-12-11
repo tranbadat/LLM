@@ -12,6 +12,7 @@ const {
   freeSlot,
   listOffers,
   createBarrier,
+  pool,
 } = require("./offerFixtures");
 const offerEngine = require("../../src/engine/offerEngine");
 
@@ -106,6 +107,17 @@ function settleWithin(promise, ms) {
   return Promise.race([settled, timeout]).finally(() => clearTimeout(timer));
 }
 
+// Hạn phản hồi còn đúng `ms` mili giây tính từ đồng hồ thật của CSDL (giữ CHECK expires_at > created_at). Chuyển nguyên
+// từ tests/offerSweeper.test.js (T088) để T135 dùng chung (CT-10; AI đề xuất, chờ Human duyệt).
+async function setExpiresIn(offerId, ms) {
+  const result = await pool.query(
+    `update appointment_offers set expires_at = clock_timestamp() + make_interval(secs => $2::double precision)
+     where id = $1 and status = 'pending'`,
+    [offerId, ms / 1000],
+  );
+  assert.equal(result.rowCount, 1, "setExpiresIn phải đổi đúng một dòng");
+}
+
 module.exports = {
   REOPENED,
   EXPIRED_REASON,
@@ -119,4 +131,5 @@ module.exports = {
   engineArgs,
   gateFirstCall,
   settleWithin,
+  setExpiresIn,
 };

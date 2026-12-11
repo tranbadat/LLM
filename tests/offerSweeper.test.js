@@ -47,6 +47,7 @@ const {
   engineArgs,
   gateFirstCall,
   settleWithin,
+  setExpiresIn,
 } = require("./helpers/sweepFixtures");
 const { migrateAndSeed } = require("../server");
 const offerRepository = require("../src/repositories/offerRepository");
@@ -95,16 +96,6 @@ async function activeAppointmentsOf(patientId, slotId) {
     [patientId, slotId],
   );
   return result.rows;
-}
-
-// Hạn phản hồi còn đúng `ms` mili giây tính từ đồng hồ thật của CSDL (giữ CHECK expires_at > created_at).
-async function setExpiresIn(offerId, ms) {
-  const result = await pool.query(
-    `update appointment_offers set expires_at = clock_timestamp() + make_interval(secs => $2::double precision)
-     where id = $1 and status = 'pending'`,
-    [offerId, ms / 1000],
-  );
-  assert.equal(result.rowCount, 1, "setExpiresIn phải đổi đúng một dòng");
 }
 
 async function waitUntilOverdue(offerId) {

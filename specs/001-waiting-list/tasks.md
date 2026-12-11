@@ -231,7 +231,7 @@ chuyên khoa (kể cả đồng thời), kiểm tra dữ liệu và việc bện
 
 ### Human checkpoint đợt 1 (bước 18 -> bước 20)
 
-- [X] T042 CT-02 - Human checkpoint đợt 1: rà diff `src/db/migrate.js`, `src/db/seed.js`, `src/engine/offerConfig.js`, `src/engine/offerEngine.js`, `src/repositories/offerRepository.js`, `src/repositories/waitingListRepository.js`, `server.js`; `npm test` trên CSDL kiểm thử riêng: 69 test nền và T007 đến T037 xanh, `tests/api.test.js` không đổi; `npm run lint` sạch; `package.json` chỉ có `express`, `pg`; `grep -rn "services/" src/engine/` rỗng; Human xác nhận các mục AI đề xuất của đợt 1 (T029, T038 đến T041) trước khi sang T043; duyệt câu chữ constitution v1.0.2 (Nguyên tắc III, tầng con `src/engine/`) và `doc/adr/008-offer-engine-in-process.md`. Kết quả (Human, 2026-12-09): review độc lập không có CRITICAL, HIGH; Human duyệt mọi mục AI đề xuất của đợt 1 (tên 4 CHECK `appointment_offers_*_check`, `isWithinLeadTime` trả true nghĩa là dưới lead time, hàm khóa đặt ở `waitingListRepository`, giữ `for update` trên dòng bệnh nhân như T039, hằng số kiểm thử và sai số 10 giây, câu chữ constitution v1.0.2 và ADR-008); chốt D-47 (savepoint cho từng ứng viên, finding M1) và D-48 (biến rỗng là giá trị sai); sửa trong đợt: M2 (test tất định nhánh loại ứng viên), L1 (lỗi rollback không che lỗi gốc), L4 (ghim đúng biên 30 phút), L5 (`urgent` thắng `high`), L6 (test không phụ thuộc `OFFER_*` của shell), L7 (test khởi động chỉ kiểm lỗi cấu hình). Bằng chứng TDD: đỏ trước khi sửa (bế tắc `40P01`, khóa của ứng viên bị loại không được nhả, lỗi rollback che lỗi gốc, thời hạn 1200 giây khi shell đặt `OFFER_TTL_MINUTES=20`); test bổ sung xanh từ đầu được chứng minh bằng 5 đột biến (đổi `<` thành `<=`, đảo hạng `urgent`/`high`, bỏ xét người kế tiếp, bỏ bước kiểm lại, bỏ khóa dòng bệnh nhân), mỗi đột biến làm đúng test tương ứng đỏ; `npm test` 124/124 hai lần trên CSDL kiểm thử riêng, `npm run lint` sạch. L3 (`offerRepository` dùng `PRIORITY_RANK` của `waitingListRepository`) đã sửa bằng cách ghi phụ thuộc này vào `plan.md` CMP-05 (Nguyên tắc VII). Ghi nhận, chưa sửa: L2 (giữ `for update`), L8 (tính 29 từ lead time), L9 (`now()` là đầu giao dịch), L10 (giá trị trả về của hàm khóa chưa dùng).
+- [X] T042 CT-02 - Human checkpoint đợt 1: rà diff `src/db/migrate.js`, `src/db/seed.js`, `src/engine/offerConfig.js`, `src/engine/offerEngine.js`, `src/repositories/offerRepository.js`, `src/repositories/waitingListRepository.js`, `server.js`; `npm test` trên CSDL kiểm thử riêng: 69 test nền và T007 đến T037 xanh, `tests/api.test.js` không đổi; `npm run lint` sạch; `package.json` chỉ có `express`, `pg`; `grep -rn "services/" src/engine/` rỗng; Human xác nhận các mục AI đề xuất của đợt 1 (T029, T038 đến T041) trước khi sang T043; duyệt câu chữ constitution v1.0.2 (Nguyên tắc III, tầng con `src/engine/`) và `doc/adr/008-offer-engine-in-process.md`. Kết quả (Human, 2026-12-09): review độc lập không có CRITICAL, HIGH; Human duyệt mọi mục AI đề xuất của đợt 1 (tên 4 CHECK `appointment_offers_*_check`, `isWithinLeadTime` trả true nghĩa là dưới lead time, hàm khóa đặt ở `waitingListRepository`, giữ `for update` trên dòng bệnh nhân như T039, hằng số kiểm thử và sai số 10 giây, câu chữ constitution v1.0.2 và ADR-008); chốt D-47 (savepoint cho từng ứng viên, finding M1) và D-48 (biến rỗng là giá trị sai); sửa trong đợt: M2 (test tất định nhánh loại ứng viên: test đồng thời T036, T037 không buộc hai giao dịch chạy chồng lên nhau nên nhánh "loại ứng viên, xét người kế tiếp" có thể không được chạy tới mà test vẫn xanh; thêm test tất định dùng `findTopCandidate` giả lập cùng một barrier để cả hai lượt xét chọn xong ứng viên rồi mới khóa; nguyên nhân ghi bổ sung ngày 2026-12-11 theo bảng checkpoint T042 ngày 2026-12-09), L1 (lỗi rollback không che lỗi gốc), L4 (ghim đúng biên 30 phút), L5 (`urgent` thắng `high`), L6 (test không phụ thuộc `OFFER_*` của shell), L7 (test khởi động chỉ kiểm lỗi cấu hình). Bằng chứng TDD: đỏ trước khi sửa (bế tắc `40P01`, khóa của ứng viên bị loại không được nhả, lỗi rollback che lỗi gốc, thời hạn 1200 giây khi shell đặt `OFFER_TTL_MINUTES=20`); test bổ sung xanh từ đầu được chứng minh bằng 5 đột biến (đổi `<` thành `<=`, đảo hạng `urgent`/`high`, bỏ xét người kế tiếp, bỏ bước kiểm lại, bỏ khóa dòng bệnh nhân), mỗi đột biến làm đúng test tương ứng đỏ; `npm test` 124/124 hai lần trên CSDL kiểm thử riêng, `npm run lint` sạch. L3 (`offerRepository` dùng `PRIORITY_RANK` của `waitingListRepository`) đã sửa bằng cách ghi phụ thuộc này vào `plan.md` CMP-05 (Nguyên tắc VII). Ghi nhận, chưa sửa: L2 (giữ `for update`), L8 (tính 29 từ lead time), L9 (`now()` là đầu giao dịch), L10 (giá trị trả về của hàm khóa chưa dùng).
 
 ---
 
@@ -806,13 +806,13 @@ ngắn trong code hiện tại (các câu lệnh của một giao dịch chạy 
 **Purpose**: chuỗi đầu cuối qua HTTP, đồng thời xuyên thành phần, hồi quy, đối chiếu ma trận phủ AC. Test của từng
 CT đã viết trong CT đó; phase này chỉ thêm phần xuyên story.
 
-- [ ] T132 CT-10 - Test chuỗi đầu cuối `quickstart.md` K-2 -> K-3 trong `tests/offerFlows.test.js`: Linh hủy lịch ở S -> An thấy đề xuất ở `GET /api/my-offers` -> An chấp nhận `in_person` -> nhân viên thấy lịch `booked` và xác nhận được -> mục An `fulfilled` (AC-2.1, AC-3.1, AC-5.2; SC-001, SC-002)
-- [ ] T133 CT-10 - Test chuỗi `quickstart.md` K-5 trong `tests/offerFlows.test.js`: Huy, Nhi `normal`, Huy vào trước -> Huy nhận (AC-2.4); Huy từ chối -> Nhi nhận (AC-4.1); Nhi để hết hạn (`sweepOnce()`) -> không còn `pending`, S `available`, cả hai mục `active` (AC-4.4; BR-12)
-- [ ] T134 CT-10 - Tự động hóa `quickstart.md` K-4, K-4b, K-5b, K-6, K-7, K-7b qua HTTP trong `tests/offerFlows.test.js` (AC-3.2, AC-3.3, AC-3.12, AC-4.9, AC-4.10, AC-3.6, AC-4.3, AC-2.8, AC-6.3)
-- [ ] T135 CT-10 - Test đồng thời xuyên thành phần trong `tests/offerFlows.test.js` (SC-004; AC-2.11, AC-3.4, AC-3.5, AC-4.6, AC-4.7, MA-07): trên cùng slot, trộn các thao tác hủy, mở lại, đặt trực tiếp, chặn giờ, chấp nhận, từ chối, `sweepOnce()`, gỡ mục chờ theo thứ tự giả ngẫu nhiên có hạt giống cố định, lặp `MIXED_CONCURRENCY_ROUNDS` vòng; sau mỗi vòng `assertInvariants()` trả 0 dòng (I-W1 đến I-W7, I-H1), không có 500, không bế tắc
-- [ ] T136 CT-10 - Hồi quy SC-006: `npm test` trên CSDL kiểm thử riêng xanh toàn bộ; `git diff 7667113 -- tests/api.test.js` rỗng; 16 endpoint HT-API-01 đến HT-API-16 không đổi hợp đồng (Nguyên tắc I v1.0.1; FR-024); bản sửa 500 -> 401 của D3-27, D3-29 đã có RT-01 đến RT-04
-- [ ] T137 CT-10 - Kiểm ma trận phủ AC (Nguyên tắc VIII): `grep -ohE "AC-[1-6]\.[0-9]+" tests/*.test.js | sort -u` đủ 53 mã; mỗi MA-03 đến MA-08 có trong tên test; thêm mã MA-04 vào tên hai test API-02 hiện có ở `tests/waitlist.test.js`, `tests/waitlist.unit.test.js` (T018); cập nhật cột Trạng thái của ma trận cuối file `specs/001-waiting-list/tasks.md`
-- [ ] T138 CT-10 - Báo cáo coverage của bước 22 cho `src/engine/`, `src/services/offerService.js`, `src/services/waitingListService.js` và repository mới; đo theo Human D-54 (CX-04 đã giải quyết ngày 2026-12-10 tại T131): chạy `node --experimental-test-coverage tests/run-serial.js` với `DATABASE_URL` trỏ tới cơ sở dữ liệu kiểm thử riêng (cờ có sẵn trong Node 20.9, không thêm dependency, không thêm script npm); đạt khi mỗi file đích có ít nhất 80% số dòng và ít nhất 80% số nhánh; file đích: mọi file trong `src/engine/`, `src/services/offerService.js`, `src/services/waitingListService.js` và các repository do tính năng 001 thêm (`src/repositories/offerRepository.js`, `offerRemainingSeconds.js`, `slotOverlap.js`, `waitingListRepository.js`). Task quy trình (finding G4): không chứng minh FR, SC hay AC nào, chỉ cung cấp số liệu cho code review ở bước 23
+- [X] T132 CT-10 - Test chuỗi đầu cuối `quickstart.md` K-2 -> K-3 trong `tests/offerFlows.test.js`: Linh hủy lịch ở S -> An thấy đề xuất ở `GET /api/my-offers` -> An chấp nhận `in_person` -> nhân viên thấy lịch `booked` và xác nhận được -> mục An `fulfilled` (AC-2.1, AC-3.1, AC-5.2; SC-001, SC-002) Bằng chứng (CT-10, 2026-12-11): `tests/offerFlows.test.js` "AC-2.1 AC-3.1 AC-5.2 SC-001 SC-002 K-2 then K-3 over HTTP: Linh cancels S, An sees exactly one pending offer on her next GET /api/my-offers, accepts in person, staff see the booked appointment and confirm it, and An's entry is fulfilled". Mọi thao tác của người dùng đi qua HTTP (slot S tạo bằng `POST /api/slots` của nhân viên); SQL chỉ dùng để kiểm kết quả và tính ngày theo giờ Việt Nam (AI đề xuất, Human duyệt ngày 2026-12-11). Test xanh ngay vì hành vi đã có từ CT-02 đến CT-08; đột biến (bản gốc sao lưu ở thư mục tạm, khôi phục byte cho byte, sha256 khớp): bỏ lời gọi Engine sau khi hủy lịch trong `src/services/appointmentService.js` làm test đỏ (`người dùng 1 phải thấy đúng một đề xuất pending cho slot 13`). Xanh 1/1
+- [X] T133 CT-10 - Test chuỗi `quickstart.md` K-5 trong `tests/offerFlows.test.js`: Huy, Nhi `normal`, Huy vào trước -> Huy nhận (AC-2.4); Huy từ chối -> Nhi nhận (AC-4.1); Nhi để hết hạn (`sweepOnce()`) -> không còn `pending`, S `available`, cả hai mục `active` (AC-4.4; BR-12) Bằng chứng (CT-10, 2026-12-11): `tests/offerFlows.test.js` "AC-2.4 AC-4.1 AC-4.4 BR-12 K-5 over HTTP: Huy and Nhi both normal, Huy joined first and gets S; Huy declines and Nhi gets S for 15 minutes; Nhi lets it expire and after a sweep S has no pending offer, stays available and both entries stay active" (hết hạn bằng `expireOffer` rồi gọi trực tiếp `sweepOnce()`). Xanh ngay; đột biến (bản gốc sao lưu ở thư mục tạm, khôi phục byte cho byte, sha256 khớp): đảo thứ tự vào trước thành `w.created_at desc` trong truy vấn ứng viên của `src/repositories/offerRepository.js` làm test đỏ (`người dùng 4 phải thấy đúng một đề xuất pending cho slot 13`); bỏ lời gọi Engine sau khi từ chối trong `src/services/offerService.js` làm test đỏ (`người dùng 5 ...`). Xanh 1/1
+- [X] T134 CT-10 - Tự động hóa `quickstart.md` K-4, K-4b, K-5b, K-6, K-7, K-7b qua HTTP trong `tests/offerFlows.test.js` (AC-3.2, AC-3.3, AC-3.12, AC-4.9, AC-4.10, AC-3.6, AC-4.3, AC-2.8, AC-6.3) Bằng chứng (CT-10, 2026-12-11): chín test trong `tests/offerFlows.test.js`: K-4 "AC-3.2 K-4 over HTTP: Linh books S directly while An holds the offer; ...", "AC-3.3 K-4 over HTTP: staff block S while An holds the offer; ..."; K-4b "AC-3.12 D-27 K-4b over HTTP: after An books another doctor at 09:15-09:45, ...", "AC-3.12 D-31 FR-031 K-4b over HTTP: a direct booking at 09:30-10:00 only touches S at the edge, so accepting S succeeds"; K-5b "AC-4.9 AC-4.10 D-34 K-5b over HTTP: after Linh books S, An's decline gets 409 ...", "AC-4.9 D-34 K-5b over HTTP, no action from An: ..."; K-6 "AC-3.6 AC-4.3 BR-09 K-6 over HTTP: ..."; K-7 "AC-2.8 BR-16 K-7 over HTTP: ..."; K-7b "AC-6.3 MA-08 D-29 D-35 K-7b over HTTP: ...". AI đề xuất, Human duyệt ngày 2026-12-11: K-7 dùng Huy làm ứng viên vì Huy không có lịch mẫu nào, nên kết quả không phụ thuộc giờ chạy; thêm mã MA-08 vào tên test K-7b (thông báo 409 `Đề xuất không còn hiệu lực` của đề xuất bị thay thế vì gỡ mục chờ, D-35). Xanh ngay; đột biến (bản gốc sao lưu ở thư mục tạm, khôi phục byte cho byte, sha256 khớp), mỗi kịch bản ít nhất một: `acceptLocked` bỏ kiểm slot còn `available` làm hai test K-4 đỏ (500 do chỉ mục `one_active_appointment_per_slot`); bỏ kiểm trùng giờ ở `assertSlotBookable` làm test D-27 đỏ; tính chạm mép là trùng (`<=` trong `src/repositories/slotOverlap.js`) làm test D-31 đỏ; `declineLocked` bỏ kiểm slot làm test K-5b từ chối đỏ; lượt quét bỏ bước `superseded` làm test K-5b không thao tác đỏ; lượt quét không gọi Engine sau bước `expired` làm test K-6 đỏ; `LEAD_TIME_MINUTES` bằng 0 làm test K-7 đỏ; gỡ mục chờ không đổi đề xuất sang `superseded` làm test K-7b đỏ. Xanh 9/9
+- [X] T135 CT-10 - Test đồng thời xuyên thành phần trong `tests/offerFlows.test.js` (SC-004; AC-2.11, AC-3.4, AC-3.5, AC-4.6, AC-4.7, MA-07): trên cùng slot, trộn các thao tác hủy, mở lại, đặt trực tiếp, chặn giờ, chấp nhận, từ chối, `sweepOnce()`, gỡ mục chờ theo thứ tự giả ngẫu nhiên có hạt giống cố định, lặp `MIXED_CONCURRENCY_ROUNDS` vòng; sau mỗi vòng `assertInvariants()` trả 0 dòng (I-W1 đến I-W7, I-H1), không có 500, không bế tắc Bằng chứng (CT-10, 2026-12-11): `tests/offerFlows.test.js` "SC-004 AC-2.11 AC-3.4 AC-3.5 AC-4.6 AC-4.7 MA-07 cancel, reopen, direct booking, block, accept, decline, sweep and removal mixed on one slot in a seeded pseudo-random order keep every invariant, give only contract outcomes, never a 500 and never deadlock" (50 vòng; 3,6 và 3,9 giây trong hai lần `npm test` của T136). Mỗi vòng: reset dữ liệu, S của bác sĩ Hùng, An `urgent`, Huy `high`, Nhi `normal`, trạng thái đầu là S có đề xuất `pending` (còn hạn, còn `EXPIRY_EDGE_MS`, hoặc đã quá hạn), S `booked` (Linh đặt) hoặc S bị chặn giờ; gửi đồng thời 3 đến 5 thao tác qua HTTP (`sweepOnce()` gọi trực tiếp); kết quả kiểm bằng `assertInvariants()`, tập kết quả được phép của từng thao tác theo hợp đồng, không có `console.error` (500, lỗi Engine, 40P01) và hạn 10 giây mỗi vòng (treo là bế tắc), không cố định bên thắng. AI đề xuất, Human duyệt ngày 2026-12-11: hạt giống 20261211 và bộ sinh đồng dư tuyến tính 32 bit; kịch bản có đề xuất được chọn gấp đôi; An làm mới danh sách đề xuất tối đa 3 lần cách 10 ms; kế hoạch được kiểm trước khi chạy là phủ đủ tình huống của từng mã trong tên test; kiểm thêm ngoài bất biến: slot có lịch hoạt động thì `booked` (R-04), số lần chấp nhận 200 bằng số đề xuất `accepted` (AC-3.5), đã có lịch từ đề xuất thì S không còn `pending` (AC-4.6), không đề xuất nào bị hai lượt quét cùng đổi (AC-4.7); chuyển `setExpiresIn` từ `tests/offerSweeper.test.js` sang `tests/helpers/sweepFixtures.js` để dùng chung. Xanh ngay; đột biến (bản gốc sao lưu ở thư mục tạm, khôi phục byte cho byte, sha256 khớp): mở lại slot dù còn lịch hoạt động (bỏ kiểm đếm trong `src/services/slotService.js`) làm test đỏ (`vòng 6 ...: R-04: S có lịch hoạt động`). Không bị T135 bắt sau ba lần chạy mỗi đột biến: đảo thứ tự khóa slot -> bệnh nhân trong `acceptLocked` và bỏ lượt đọc lại đề xuất dưới khóa; hai đột biến này bị test đích có rào chắn bắt: `tests/offerAccept.test.js` ("AC-3.5 BR-07 R-13 two concurrent accepts ...", "AC-4.6 R-13 the locked re-read keeps the offer row until commit ...") và `tests/waitlistRemove.test.js` ("MA-07 EF-14 RSK-12 IS-12 An accepting while staff remove her entry ...", 40P01). File 680 dòng, không cần tách. Xanh 1/1
+- [X] T136 CT-10 - Hồi quy SC-006: `npm test` trên CSDL kiểm thử riêng xanh toàn bộ; `git diff 7667113 -- tests/api.test.js` rỗng; 16 endpoint HT-API-01 đến HT-API-16 không đổi hợp đồng (Nguyên tắc I v1.0.1; FR-024); bản sửa 500 -> 401 của D3-27, D3-29 đã có RT-01 đến RT-04 Bằng chứng (CT-10, 2026-12-11): `npm test` 275/275 hai lần, mỗi lần trên một CSDL kiểm thử riêng mới (`medbook_ct10_run1`, `medbook_ct10_run2`; 28,1 và 28,0 giây; 0 skipped); `git diff 7667113 -- tests/api.test.js` rỗng (14 test của `tests/api.test.js` xanh); `git diff 7667113 -- src/routes server.js`: `auth.routes.js`, `doctors.routes.js`, `appointments.routes.js` không đổi; `server.js` chỉ thêm gắn `offers.routes.js`, kiểm cấu hình đề xuất và `startSweeper()` trong `start()`; `waitingList.routes.js` chỉ thêm API-03 và ánh xạ `URIError` trong router của danh sách chờ. RT-01, RT-02, RT-04 (`tests/auth.regression.test.js`) và RT-03 (`tests/auth.unit.test.js`) xanh
+- [X] T137 CT-10 - Kiểm ma trận phủ AC (Nguyên tắc VIII): `grep -ohE "AC-[1-6]\.[0-9]+" tests/*.test.js | sort -u` đủ 53 mã; mỗi MA-03 đến MA-08 có trong tên test; thêm mã MA-04 vào tên hai test API-02 hiện có ở `tests/waitlist.test.js`, `tests/waitlist.unit.test.js` (T018); cập nhật cột Trạng thái của ma trận cuối file `specs/001-waiting-list/tasks.md` Bằng chứng (CT-10, 2026-12-11): lệnh grep liệt kê đủ 53 mã, trùng khớp tập mã AC của `spec.md`; mọi mã AC và MA-03 đến MA-08 có trong tên test (MA-03 `offerSweeper.test.js`; MA-04 `offerDecline.test.js`, `offerService.unit.test.js`, `waitlist.test.js`, `waitlist.unit.test.js`, `waitlistRemove.test.js`; MA-05 `myOffers.test.js`; MA-06 `offerEngine.test.js`; MA-07, MA-08 `waitlistRemove.test.js`, `offerFlows.test.js`); hai test API-02 đổi tên thành "MA-04 API-02 filters by status (default active) and specializationId, and rejects an unknown status" và "MA-04 API-02 listEntries accepts fulfilled and removed and rejects any other status" (chỉ thêm tiền tố, xanh 18/18 mỗi file); ma trận cuối file đã cập nhật
+- [X] T138 CT-10 - Báo cáo coverage của bước 22 cho `src/engine/`, `src/services/offerService.js`, `src/services/waitingListService.js` và repository mới; đo theo Human D-54 (CX-04 đã giải quyết ngày 2026-12-10 tại T131): chạy `node --experimental-test-coverage tests/run-serial.js` với `DATABASE_URL` trỏ tới cơ sở dữ liệu kiểm thử riêng (cờ có sẵn trong Node 20.9, không thêm dependency, không thêm script npm); đạt khi mỗi file đích có ít nhất 80% số dòng và ít nhất 80% số nhánh; file đích: mọi file trong `src/engine/`, `src/services/offerService.js`, `src/services/waitingListService.js` và các repository do tính năng 001 thêm (`src/repositories/offerRepository.js`, `offerRemainingSeconds.js`, `slotOverlap.js`, `waitingListRepository.js`). Task quy trình (finding G4): không chứng minh FR, SC hay AC nào, chỉ cung cấp số liệu cho code review ở bước 23 Bằng chứng (CT-10, 2026-12-11): chạy trên CSDL kiểm thử riêng mới `medbook_ct10_cov`, 275/275 xanh; dòng/nhánh/hàm (%): `offerConfig.js` 100/100/100; `offerEngine.js` 98,66/95,56/100 (chưa phủ dòng 31, 32: ném lỗi khi `slotId` không hợp lệ); `offerSweeper.js` 96,91/87,50/100 (dòng 29 đến 31: rollback lỗi); `offerService.js` 100/100/100; `waitingListService.js` 100/97,56/100; `offerRepository.js` 100/91,89/100; `offerRemainingSeconds.js` 100/100/100; `slotOverlap.js` 100/100/100; `waitingListRepository.js` 100/83,33/100. Cả 9 file đích đạt ngưỡng 80% dòng và 80% nhánh của D-54
 
 ---
 
@@ -1040,9 +1040,9 @@ Sau T082, có thể chia: một người Phase 8 (sweeper), một người Phase
 | 10 US-05 | 4 | 4 |
 | 11 US-06 | 14 | 14 |
 | 12 Giao diện (gồm T131) | 13 | 12 |
-| 13 CT-10 | 7 | 0 |
+| 13 CT-10 | 7 | 7 |
 | 14 Polish | 3 | 0 |
-| **Tổng** | **142** | **131** |
+| **Tổng** | **142** | **138** |
 
 Theo nhãn story: US1 12, US2 38, US3 18, US4 27, US5 5, US6 15; không nhãn 27 (Setup, Foundational, bốn Human
 checkpoint T042, T082, T119, T131, CT-10, Polish).
@@ -1057,8 +1057,10 @@ test đã xanh ở `npm test` 69/69; "Đã xong" nghĩa là mọi task kiểm th
 hai lần khi xong T052, 146/146 hai lần sau Human checkpoint giữa đợt CT-03, trên CSDL kiểm thử riêng, 2026-12-09)
 và dòng có task của CT-04 cũng ở đợt 2 (`npm test` 194/194 hai lần khi xong T081, 206/206 hai lần sau Human
 checkpoint T082, trên CSDL kiểm thử riêng, 2026-12-10); dòng có task của CT-05 đến CT-08 ở đợt 3 (`npm test` 258/258
-hai lần khi xong T118, trên CSDL kiểm thử riêng, 2026-12-10);
-"Một phần" ghi task đã xanh và task còn lại; "Kế hoạch" là task chưa làm. T137 cập nhật cột này sau bước 22.
+hai lần khi xong T118, trên CSDL kiểm thử riêng, 2026-12-10); dòng có task của CT-10 ở bước 22 (`npm test` 275/275 hai
+lần khi xong T138, trên CSDL kiểm thử riêng, 2026-12-11);
+"Một phần" ghi task đã xanh và task còn lại; "Kế hoạch" là task chưa làm. T137 đã cập nhật cột này sau bước 22 (2026-12-11); "Một phần" còn lại chỉ do
+phần thử tay giao diện T141.
 
 | AC | Story | Test | CT | Trạng thái |
 | --- | --- | --- | --- | --- |
@@ -1069,52 +1071,52 @@ hai lần khi xong T118, trên CSDL kiểm thử riêng, 2026-12-10);
 | AC-1.5 | US-01 | T016 | CT-01 | Đã có |
 | AC-1.6 | US-01 | T016 | CT-01 | Đã có |
 | AC-1.7 | US-01 | T017 (thêm, xem), T109 (gỡ) | CT-01, CT-07 | Đã xong (T017: Đã có; T109 đã xong) |
-| AC-2.1 | US-02 | T024, T043, T095, T132 | CT-02, CT-03, CT-06, CT-10 | Một phần (T024, T043, T095 đã xong; T132: Kế hoạch) |
+| AC-2.1 | US-02 | T024, T043, T095, T132 | CT-02, CT-03, CT-06, CT-10 | Đã xong |
 | AC-2.2 | US-02 | T044, T045 (đt) | CT-03 | Đã xong |
 | AC-2.3 | US-02 | T043 | CT-03 | Đã xong |
-| AC-2.4 | US-02 | T025, T133 | CT-02, CT-10 | Một phần (T025 đã xong; T133: Kế hoạch) |
+| AC-2.4 | US-02 | T025, T133 | CT-02, CT-10 | Đã xong |
 | AC-2.5 | US-02 | T026 | CT-02 | Đã xong |
 | AC-2.6 | US-02 | T027 | CT-02 | Đã xong |
 | AC-2.7 | US-02 | T028, T037 (đt) | CT-02 | Đã xong |
-| AC-2.8 | US-02 | T029, T134 | CT-02, CT-10 | Một phần (T029 đã xong; T134: Kế hoạch) |
+| AC-2.8 | US-02 | T029, T134 | CT-02, CT-10 | Đã xong |
 | AC-2.9 | US-02 | T032, T046 | CT-02, CT-03 | Đã xong |
 | AC-2.10 | US-02 | T024, T043, T048 | CT-02, CT-03 | Đã xong |
-| AC-2.11 | US-02 | T035 (đt), T135 (đt) | CT-02, CT-10 | Một phần (T035 đã xong; T135: Kế hoạch) |
+| AC-2.11 | US-02 | T035 (đt), T135 (đt) | CT-02, CT-10 | Đã xong |
 | AC-2.12 | US-02 | T047 | CT-03 | Đã xong |
 | AC-2.13 | US-02 | T096 | CT-06 | Đã xong |
 | AC-2.14 | US-02 | T030, T036 (đt) | CT-02 | Đã xong |
 | AC-2.15 | US-02 | T028 | CT-02 | Đã xong |
 | AC-2.16 | US-02 | T027 | CT-02 | Đã xong |
 | AC-2.17 | US-02 | T031 | CT-02 | Đã xong |
-| AC-3.1 | US-03 | T054, T132 | CT-04, CT-10 | Một phần (T054 đã xong; T132: Kế hoạch) |
-| AC-3.2 | US-03 | T055, T134 | CT-04, CT-10 | Một phần (T055 đã xong; T134: Kế hoạch) |
-| AC-3.3 | US-03 | T055, T058 (đt), T134 | CT-04, CT-10 | Một phần (T055, T058 đã xong; T134: Kế hoạch) |
-| AC-3.4 | US-03 | T056 (đt), T135 (đt) | CT-04, CT-10 | Một phần (T056 đã xong; T135: Kế hoạch) |
-| AC-3.5 | US-03 | T057 (đt), T135 (đt) | CT-04, CT-10 | Một phần (T057 đã xong; T135: Kế hoạch) |
-| AC-3.6 | US-03 | T059, T134 | CT-04, CT-10 | Một phần (T059 đã xong; T134: Kế hoạch) |
+| AC-3.1 | US-03 | T054, T132 | CT-04, CT-10 | Đã xong |
+| AC-3.2 | US-03 | T055, T134 | CT-04, CT-10 | Đã xong |
+| AC-3.3 | US-03 | T055, T058 (đt), T134 | CT-04, CT-10 | Đã xong |
+| AC-3.4 | US-03 | T056 (đt), T135 (đt) | CT-04, CT-10 | Đã xong |
+| AC-3.5 | US-03 | T057 (đt), T135 (đt) | CT-04, CT-10 | Đã xong |
+| AC-3.6 | US-03 | T059, T134 | CT-04, CT-10 | Đã xong |
 | AC-3.7 | US-03 | T053, T060, T075 | CT-04 | Đã xong |
 | AC-3.8 | US-03 | T053, T061 | CT-04 | Đã xong |
 | AC-3.9 | US-03 | T060, T075 | CT-04 | Đã xong |
 | AC-3.10 | US-03 | T054 | CT-04 | Đã xong |
 | AC-3.11 | US-03 | T053, T062 | CT-04 | Đã xong |
-| AC-3.12 | US-03 | T063, T076, T134 | CT-04, CT-10 | Một phần (T063, T076 đã xong; T134: Kế hoạch) |
-| AC-4.1 | US-04 | T069, T070 (đt), T133 | CT-04, CT-10 | Một phần (T069, T070 đã xong; T133: Kế hoạch) |
+| AC-3.12 | US-03 | T063, T076, T134 | CT-04, CT-10 | Đã xong |
+| AC-4.1 | US-04 | T069, T070 (đt), T133 | CT-04, CT-10 | Đã xong |
 | AC-4.2 | US-04 | T071 (BR-03 e ở mức Engine: T033) | CT-04, CT-02 | Đã xong |
-| AC-4.3 | US-04 | T083, T084, T134 | CT-05, CT-10 | Một phần (T083, T084 đã xong; T134: Kế hoạch) |
-| AC-4.4 | US-04 | T085, T133 | CT-05, CT-10 | Một phần (T085 đã xong; T133: Kế hoạch) |
+| AC-4.3 | US-04 | T083, T084, T134 | CT-05, CT-10 | Đã xong |
+| AC-4.4 | US-04 | T085, T133 | CT-05, CT-10 | Đã xong |
 | AC-4.5 | US-04 | T086 | CT-05 | Đã xong |
-| AC-4.6 | US-04 | T088 (đt), T135 (đt) | CT-05, CT-10 | Một phần (T088 đã xong; T135: Kế hoạch) |
-| AC-4.7 | US-04 | T089 (đt), T135 (đt) | CT-05, CT-10 | Một phần (T089 đã xong; T135: Kế hoạch) |
+| AC-4.6 | US-04 | T088 (đt), T135 (đt) | CT-05, CT-10 | Đã xong |
+| AC-4.7 | US-04 | T089 (đt), T135 (đt) | CT-05, CT-10 | Đã xong |
 | AC-4.8 | US-04 | T072 | CT-04 | Đã xong |
-| AC-4.9 | US-04 | T073, T087, T134 | CT-04, CT-05, CT-10 | Một phần (T073, T087 đã xong; T134: Kế hoạch) |
-| AC-4.10 | US-04 | T074, T097, T134 (giao diện thủ công: T141) | CT-04, CT-06, CT-10 | Một phần (T074, T097 đã xong; T134, T141: Kế hoạch) |
+| AC-4.9 | US-04 | T073, T087, T134 | CT-04, CT-05, CT-10 | Đã xong |
+| AC-4.10 | US-04 | T074, T097, T134 (giao diện thủ công: T141) | CT-04, CT-06, CT-10 | Một phần (T074, T097, T134 đã xong; T141: Kế hoạch) |
 | AC-4.11 | US-04 | T007, T008 | CT-02 | Đã xong |
 | AC-5.1 | US-05 | T101 (giao diện thủ công: T141) | CT-08 | Một phần (T101 đã xong; T141: Kế hoạch) |
-| AC-5.2 | US-05 | T102, T132 | CT-08, CT-10 | Một phần (T102 đã xong; T132: Kế hoạch) |
+| AC-5.2 | US-05 | T102, T132 | CT-08, CT-10 | Đã xong |
 | AC-5.3 | US-05 | T103 | CT-08 | Đã xong |
 | AC-6.1 | US-06 | T105, T106 (đt) | CT-07 | Đã xong |
 | AC-6.2 | US-06 | T107 | CT-07 | Đã xong |
-| AC-6.3 | US-06 | T108, T113 (đt), T134 | CT-07, CT-10 | Một phần (T108, T113 đã xong; T134: Kế hoạch) |
+| AC-6.3 | US-06 | T108, T113 (đt), T134 | CT-07, CT-10 | Đã xong |
 
 **Điểm còn thiếu AC (D-44: không thêm AC, mỗi điểm một task kiểm thử riêng)**
 
@@ -1124,9 +1126,12 @@ hai lần khi xong T118, trên CSDL kiểm thử riêng, 2026-12-10);
 | MA-04 | Lỗi API-02 (400), API-03 (404), API-06 (404, 409 hết hạn) | `contracts/README.md:59, 64, 65, 69`; `RequirementTraceability.md:151` | T018 (API-02), T077 (API-06), T110 (API-03) | CT-01, CT-04, CT-07 | Đã xong (API-02: Đã có; API-06, API-03: Đã xong) |
 | MA-05 | Đổi giờ slot đang có đề xuất `pending` | Edge Case `spec.md:660-663`; R-26; `RequirementTraceability.md:152` | T098 | CT-06, CT-03 | Đã xong |
 | MA-06 | `superseded` không loại bệnh nhân khỏi lần xét sau của cùng slot | D-39; CHK005; `RequirementTraceability.md:153` | T034 | CT-02 | Đã xong |
-| MA-07 | Chấp nhận đồng thời với gỡ mục chờ | EF-14; RSK-12; IS-12; `RequirementTraceability.md:154` | T112 (đt), T135 (đt) | CT-07, CT-10 | Một phần (T112 đã xong; T135: Kế hoạch) |
-| MA-08 | Đề xuất `superseded` vì gỡ mục chờ hiển thị "Đề xuất không còn hiệu lực" | D-35; AC-4.10; `RequirementTraceability.md:155` | T111 (giao diện thủ công: T141) | CT-07, CT-09 | Một phần (T111 đã xong; T141: Kế hoạch) |
+| MA-07 | Chấp nhận đồng thời với gỡ mục chờ | EF-14; RSK-12; IS-12; `RequirementTraceability.md:154` | T112 (đt), T135 (đt) | CT-07, CT-10 | Đã xong |
+| MA-08 | Đề xuất `superseded` vì gỡ mục chờ hiển thị "Đề xuất không còn hiệu lực" | D-35; AC-4.10; `RequirementTraceability.md:155` | T111, T134 (giao diện thủ công: T141) | CT-07, CT-09, CT-10 | Một phần (T111, T134 đã xong; T141: Kế hoạch) |
 
 **Kết quả**: 53/53 AC có ít nhất một task kiểm thử trỏ đúng mã (7 AC của US-01 đã có test, vế gỡ của AC-1.7
 đã xong ở T109); 6/6 điểm MA-03 đến MA-08 có task kiểm thử riêng. FR-033 (D-46) không có AC riêng; test T142 và cặp biên của T082 (đã xanh ở CT-04). Luồng chạm chỉ mục duy nhất có test đồng thời: AC-1.4, AC-2.2,
 AC-2.7, AC-2.11, AC-2.14, AC-3.3, AC-3.4, AC-3.5, AC-4.1, AC-4.6, AC-4.7, AC-6.1, AC-6.3, MA-07 và phép trộn T135.
+Kiểm ở T137 (2026-12-11): `grep -ohE "AC-[1-6]\.[0-9]+" tests/*.test.js | sort -u` liệt kê đủ 53 mã; mỗi mã AC
+và MA-03 đến MA-08 có trong tên ít nhất một test; 51/53 AC ở trạng thái "Đã có" hoặc "Đã xong", 5/6 MA ở trạng thái "Đã xong"; AC-4.10, AC-5.1 và
+MA-08 còn "Một phần" chỉ vì phần thử tay giao diện T141 (Phase 14).

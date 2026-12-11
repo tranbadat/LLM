@@ -286,7 +286,7 @@ test("API-02 lists by specialization name, then priority rank, entry time and id
   assert.equal(body.data.length, created.length);
 });
 
-test("API-02 filters by status (default active) and specializationId, and rejects an unknown status", async () => {
+test("MA-04 API-02 filters by status (default active) and specializationId, and rejects an unknown status", async () => {
   await addEntry({ patientId: AN, specializationId: TIM_MACH, priority: "urgent" });
   await addEntry({ patientId: LINH, specializationId: DA_LIEU, priority: "normal" });
 

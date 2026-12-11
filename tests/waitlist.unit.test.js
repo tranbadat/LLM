@@ -258,7 +258,7 @@ test("AC-1.1 FR-022 listEntries returns active entries of every specialization b
   assert.deepEqual(repo.list.mock.calls[0].arguments[0], { status: "active", specializationId: null });
 });
 
-test("API-02 listEntries accepts fulfilled and removed and rejects any other status", async (t) => {
+test("MA-04 API-02 listEntries accepts fulfilled and removed and rejects any other status", async (t) => {
   const repo = mockRepositories(t);
 
   for (const status of ["fulfilled", "removed"]) {
