@@ -5,7 +5,7 @@ tính năng nằm trên nhánh git `feature/waitlist` và các nhánh con tách 
 
 **Created**: 2026-11-25
 
-**Status**: Đã làm rõ (D-01 đến D-51) và đã qua `/speckit-analyze` (2026-12-09); CT-01 đã hiện thực ở workshop
+**Status**: Đã làm rõ (D-01 đến D-54) và đã qua `/speckit-analyze` (2026-12-09); CT-01 đã hiện thực ở workshop
 Day 3, phần còn lại theo `tasks.md`
 
 **Input**: User description: "Quản lý linh hoạt danh sách chờ (waiting list) cho MedBook. Hiện hệ thống không có cơ chế nào khi một khung giờ khám trống đột ngột; nhân viên phải gọi/nhắn từng bệnh nhân. Tính năng mới: khi một slot trở nên khả dụng (do hủy lịch hoặc nhân viên mở lại slot), hệ thống tự xác định bệnh nhân phù hợp nhất trong danh sách chờ theo mức ưu tiên y tế, thời gian chờ và sự phù hợp chuyên khoa/bác sĩ; gửi đề xuất cho bệnh nhân; bệnh nhân phản hồi trong X phút; nếu từ chối hoặc không phản hồi thì chuyển sang bệnh nhân kế tiếp; xử lý xung đột lịch; thông báo đầy đủ cho các bên (bệnh nhân, nhân viên). Vai trò: bệnh nhân (patient), nhân viên (staff). Cần ít nhất 3 user story chính + acceptance criteria Given-When-Then (happy path và edge case: danh sách chờ trống, tất cả từ chối, hết hạn, xung đột lịch, hai người cùng nhận). Giữ nguyên mọi hành vi hiện có của MedBook; tuân thủ constitution."
@@ -228,11 +228,12 @@ D-48 do Human chọn ở checkpoint T042 của CT-02, là quyết định mức 
   nào? (checkpoint T042) -> A: là giá trị sai, ứng dụng báo lỗi và không khởi động như D-33, D-41; chỉ khi biến
   không được đặt mới dùng mặc định (D-48).
 
-Còn một điểm thiết kế chưa chốt, không phải quy tắc nghiệp vụ: bố cục thẻ đề xuất trên giao diện bệnh nhân
-(`design-context/README.md:137`). Điểm này hoãn tới trước các task giao diện; `tasks.md` đặt một Human checkpoint
-trước khi code giao diện (T119). Các điểm thiết kế mức hiện thực khác (CX-01 đến CX-05, không phải quy tắc nghiệp vụ)
-ghi ở `tasks.md`, mục "Phân tách nguồn quyết định": CX-03 đã giải quyết ngày 2026-12-09, CX-01 và CX-05 đã chốt ở
-phiên 2026-12-10 (D-49, D-50); CX-02, CX-04 còn **Cần xác nhận**.
+Còn một điểm thiết kế chưa chốt ở phiên này, không phải quy tắc nghiệp vụ: bố cục thẻ đề xuất trên giao diện bệnh
+nhân (`design-context/README.md:137`). Điểm này hoãn tới trước các task giao diện; `tasks.md` đặt một Human checkpoint
+trước khi code giao diện (T119); đã chốt ở phiên 2026-12-10 (D-52). Các điểm thiết kế mức hiện thực khác (CX-01 đến
+CX-05, không phải quy tắc nghiệp vụ) ghi ở `tasks.md`, mục "Phân tách nguồn quyết định": CX-03 đã giải quyết ngày
+2026-12-09, CX-01, CX-05, CX-02 và CX-04 đã chốt ở phiên 2026-12-10 (D-49, D-50, D-53, D-54); không còn điểm CX nào
+mở.
 
 ### Session 2026-12-10
 
@@ -240,7 +241,11 @@ Human chốt hai điểm thiết kế mức hiện thực của lượt quét (C
 CT-05 (đợt 3, bước 21). D-49, D-50 là quyết định mức hiện thực, không đổi quy tắc nghiệp vụ. Ở checkpoint sau Phase 11
 (cùng ngày, sau phần backend của đợt 3), Human chọn thêm D-51 từ đề xuất của AI cho finding F1 của rà soát độc lập;
 D-51 cũng là quyết định mức hiện thực, không đổi quy tắc nghiệp vụ. Câu chữ lý do của D-49 được sửa ở cùng checkpoint
-(finding F2), giá trị và quyết định của D-49 giữ nguyên.
+(finding F2), giá trị và quyết định của D-49 giữ nguyên. Tại Human checkpoint T119 (cùng ngày, trước các task giao diện
+của Phase 12), Human chốt bố cục thẻ đề xuất (D-52) và nhãn tiếng Việt trên giao diện (D-53, CX-02 của `tasks.md`);
+cả hai là quyết định mức hiện thực, không đổi quy tắc nghiệp vụ. Tại Human checkpoint T131 (cùng ngày, cuối đợt 3),
+Human chốt cách đo và ngưỡng coverage cho T138 (D-54, CX-04 của `tasks.md`); đây là quyết định về quy trình kiểm thử,
+không đổi quy tắc nghiệp vụ.
 
 - Q: Mỗi giao dịch ngắn của lượt quét (bước `superseded` và bước `expired`) đặt `lock_timeout` bao nhiêu? (CX-01,
   B-08) -> A: 2 giây cho mỗi giao dịch, khai báo bằng hằng số có tên `SWEEP_LOCK_TIMEOUT_MS = 2000`. Lý do: một giao
@@ -266,6 +271,32 @@ D-51 cũng là quyết định mức hiện thực, không đổi quy tắc nghi
   `offer_expired` sau khi cả hai giao dịch đã commit và chỉ cho slot vừa hết hạn; `lock_timeout` 2 giây của D-49 (nay
   chỉ còn chặn lần chờ khóa dòng đề xuất); cờ đang chạy (D-51; AI đề xuất -> Human quyết định ở checkpoint sau Phase 11;
   `research.md` R-05, R-07).
+- Q: Thẻ đề xuất trên giao diện bệnh nhân bố trí thế nào: cách chọn hình thức khám (`in_person`, `online`) trước khi
+  Chấp nhận, cách hiện đếm ngược từ `remainingSeconds`, cách hiện đề xuất `superseded` theo nguyên nhân, `expired` và
+  các đề xuất đã đóng khác? (Human checkpoint T119; `design-context/README.md:137`; SC-007; AC-3.10, AC-3.11, AC-4.10)
+  -> A: (1) mỗi thẻ `pending` còn hạn có ô chọn "Hình thức" mặc định "Khám trực tiếp" (`in_person`), lựa chọn còn lại
+  "Tư vấn online" (`online`), theo sau là nút Chấp nhận và nút Từ chối, cùng mẫu với màn hình đặt lịch hiện có; chấp
+  nhận là một thao tác (SC-007). (2) Đếm ngược dạng mm:ss
+  ("Chờ phản hồi - còn 12:34"), trình duyệt giảm mỗi giây từ `remainingSeconds`, đồng bộ lại sau mỗi lần polling 30
+  giây `GET /api/my-offers` và khi có `medbook:reload`; đếm ngược về 0 thì thẻ hiện "Đề xuất đã hết hạn" và ẩn nút phản
+  hồi, đề xuất `pending` có `remainingSeconds = 0` cũng hiện như vậy (FR-018, MA-08). Đề xuất đã đóng (`superseded`,
+  `expired`, `accepted`, `declined`) nằm trong cùng danh sách, theo thứ tự của API (mới nhất trước), làm mờ, không có
+  nút; `superseded` hiện theo `supersededReason` (`slot_taken` "Khung giờ không còn khả dụng", `entry_removed` "Đề xuất
+  không còn hiệu lực"), `expired` hiện "Đề xuất đã hết hạn" (D-35) (D-52; `research.md` R-11).
+- Q: Nhãn tiếng Việt của mức ưu tiên (`urgent`, `high`, `normal`) và trạng thái mục chờ (`active`, `fulfilled`,
+  `removed`) trên giao diện là gì; nhãn trạng thái đề xuất do AI đề xuất ở `contracts/offers.md` có được giữ không?
+  (CX-02 của `tasks.md`, Human checkpoint T119) -> A: bộ A: `urgent` "Khẩn cấp", `high` "Ưu tiên cao", `normal` "Bình
+  thường"; `active` "Đang chờ", `fulfilled` "Đã có lịch", `removed` "Đã gỡ". Giữ nhãn trạng thái đề xuất: `pending`
+  "Chờ phản hồi" (kèm đếm ngược), `accepted` "Đã chấp nhận", `declined` "Đã từ chối" (D-53; `research.md` R-11).
+- Q: Coverage của T138 được đo bằng cách nào khi `npm test` chạy từng file test qua `tests/run-serial.js`, và ngưỡng
+  đạt là bao nhiêu? (CX-04 của `tasks.md`, Human checkpoint T131) -> A: đo bằng lệnh
+  `node --experimental-test-coverage tests/run-serial.js` trên một cơ sở dữ liệu kiểm thử riêng (`DATABASE_URL` trỏ
+  tới cơ sở dữ liệu đó, không dùng `medbook`); cờ này có sẵn trong Node 20.9 nên không thêm dependency; lần chạy kiểm
+  ngày 2026-12-10 cho 262/262 test đạt và số liệu coverage được gom từ tiến trình con của mọi file test. Ngưỡng đạt:
+  mỗi file đích của T138 đạt ít nhất 80% số dòng và ít nhất 80% số nhánh. File đích: mọi file trong `src/engine/`,
+  `src/services/offerService.js`, `src/services/waitingListService.js` và các repository do tính năng 001 thêm
+  (`src/repositories/offerRepository.js`, `offerRemainingSeconds.js`, `slotOverlap.js`, `waitingListRepository.js`).
+  Chưa thêm script npm cho lệnh này (chưa có quyết định) (D-54; `research.md` R-10).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -897,10 +928,11 @@ Bảng ghi các điểm từng thiếu nguồn quyết định. Mã giữ nguyê
 câu hỏi đều đã có quyết định của Human; không còn câu hỏi nghiệp vụ nào Cần xác nhận. Phiên 2026-12-09 ghi thêm D-38
 đến D-46 cho các điểm còn mở của thiết kế WB-2 (MB-01 đến MB-03, MR-01, MR-02, RSK-21, MA-03 đến MA-08), ngưỡng SC
 (CHK033) và chặn chấp nhận slot đã bắt đầu (finding I2 của `/speckit-analyze`); bố cục thẻ đề xuất hoãn tới trước
-các task giao diện (T119). Năm điểm thiết kế mức hiện thực CX-01 đến CX-05 (giá trị `lock_timeout`, nhãn tiếng Việt
+các task giao diện (T119; đã chốt ở phiên 2026-12-10, D-52). Năm điểm thiết kế mức hiện thực CX-01 đến CX-05 (giá trị `lock_timeout`, nhãn tiếng Việt
 trên giao diện, thời điểm soạn ADR-008, cách đo coverage, thời điểm lượt quét đầu tiên) không phải quy tắc nghiệp vụ
 nên ghi ở `tasks.md` (mục "Phân tách nguồn quyết định"), kèm lý do và người trả lời. CX-03 đã giải quyết ngày
-2026-12-09; CX-01 và CX-05 đã chốt ở phiên 2026-12-10 (D-49, D-50); CX-02, CX-04 vẫn **Cần xác nhận**.
+2026-12-09; CX-01, CX-05, CX-02 và CX-04 đã chốt ở phiên 2026-12-10 (D-49, D-50, D-53, D-54); không còn điểm CX nào
+mở.
 
 | Mã | Thiếu gì | Vì sao quan trọng | Trạng thái | Kết quả (quyết định của Human) |
 | --- | --- | --- | --- | --- |

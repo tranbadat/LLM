@@ -41,9 +41,10 @@ Cả ba endpoint chỉ dành cho `patient` (`requireRole('patient')`); nhân vi�
   còn hiệu lực"; cả hai không hiện nút Chấp nhận, Từ chối (Human D-18, D-34). Đề xuất `expired`
   hiển thị "Đề xuất đã hết hạn". Chỉ đề xuất `pending` còn hạn mới có thao tác phản hồi. Đề xuất còn
   `pending` nhưng đã quá `expiresAt` (`remainingSeconds` bằng 0, lượt quét chưa chạy) hiển thị như `expired`
-  (FR-018). Nhãn của các trạng thái còn lại (AI đề xuất, chốt cùng bố cục thẻ đề xuất trước các task giao
-  diện): `pending` còn hạn là "Chờ phản hồi" kèm đếm ngược, `accepted` là "Đã chấp nhận", `declined` là
-  "Đã từ chối".
+  (FR-018). Nhãn của các trạng thái còn lại (AI đề xuất, Human xác nhận ngày 2026-12-10 tại checkpoint T119, D-53):
+  `pending` còn hạn là "Chờ phản hồi" kèm đếm ngược, `accepted` là "Đã chấp nhận", `declined` là "Đã từ chối".
+  Bố cục thẻ đề xuất (ô chọn "Hình thức" mặc định `in_person`, đếm ngược mm:ss, đề xuất đã đóng làm mờ trong cùng
+  danh sách) theo Human D-52 (`research.md` R-11); API không đổi.
 - Đề xuất có slot đã bị đặt trực tiếp chuyển `superseded` chậm nhất ở lượt quét kế tiếp (tối đa 60 giây với
   chu kỳ quét mặc định, D-41) hoặc ngay khi bệnh nhân chấp nhận hay từ chối (D-34); trong khoảng trễ đó danh sách có thể vẫn trả
   `pending`.

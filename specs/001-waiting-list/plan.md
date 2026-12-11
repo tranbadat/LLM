@@ -32,9 +32,9 @@ dependency.
 
 | Loại | Nội dung |
 | --- | --- |
-| **Human quyết định** | D-24: phương án B và các ràng buộc thiết kế đi kèm; D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37, D-38 đến D-51 (Clarifications của spec, bảy phiên; D-38 đến D-46 chốt các điểm còn mở trước `/speckit-tasks`, phiên 2026-12-09; D-47, D-48 chốt ở checkpoint T042 và ghi vào phiên 2026-12-09; D-49 đến D-51 ở phiên 2026-12-10; D-32, D-33 từ rà soát bảo mật và độ tin cậy Activity 2); danh mục BR-01 đến BR-16. D-34 quyết định việc sweeper và thao tác chấp nhận, từ chối chuyển đề xuất sang `superseded` khi slot đã bị giữ; D-49, D-50 (phiên 2026-12-10) chốt `lock_timeout` và thời điểm lượt quét đầu tiên của CMP-02; D-51 (phiên 2026-12-10, checkpoint sau Phase 11) chốt việc CMP-02 khóa slot trước bằng `for update skip locked` |
+| **Human quyết định** | D-24: phương án B và các ràng buộc thiết kế đi kèm; D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37, D-38 đến D-54 (Clarifications của spec, bảy phiên; D-38 đến D-46 chốt các điểm còn mở trước `/speckit-tasks`, phiên 2026-12-09; D-47, D-48 chốt ở checkpoint T042 và ghi vào phiên 2026-12-09; D-49 đến D-54 ở phiên 2026-12-10; D-32, D-33 từ rà soát bảo mật và độ tin cậy Activity 2); danh mục BR-01 đến BR-16. D-34 quyết định việc sweeper và thao tác chấp nhận, từ chối chuyển đề xuất sang `superseded` khi slot đã bị giữ; D-49, D-50 (phiên 2026-12-10) chốt `lock_timeout` và thời điểm lượt quét đầu tiên của CMP-02; D-51 (phiên 2026-12-10, checkpoint sau Phase 11) chốt việc CMP-02 khóa slot trước bằng `for update skip locked`; D-52, D-53 (phiên 2026-12-10, Human checkpoint T119) chốt bố cục thẻ đề xuất và nhãn tiếng Việt trên giao diện (CMP-11, `research.md` R-11); D-54 (phiên 2026-12-10, Human checkpoint T131) chốt cách đo và ngưỡng coverage của T138 (`research.md` R-10) |
 | **AI đề xuất** (chờ Human checkpoint) | Ma trận trade-off; thứ tự kiểm tra trong giao dịch chấp nhận và cách gỡ mục chờ thực hiện D-26, D-27, D-29 (R-13); vị trí `src/engine/` (R-02); chờ Engine đồng bộ sau commit (R-03); đưa nhánh mở lại slot vào giao dịch (R-04); thuật toán khóa khi chọn ứng viên (R-05); cách tính múi giờ (R-06); thứ tự các bước quét (R-07); thời điểm đọc cấu hình (R-08); helper lỗi an toàn (R-09); đường dẫn, mã lỗi của endpoint mới (`contracts/`); tên cột, chỉ mục (`data-model.md`); đặt hàm khóa dòng bệnh nhân ở CMP-04 (T039). Chu kỳ quét 30 giây, khoảng 5 đến 60 và biến `OFFER_SWEEP_INTERVAL_SECONDS` từng là AI đề xuất, nay Human đã chốt ở D-41 |
-| **Cần xác nhận** | Không còn câu hỏi nghiệp vụ: OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33). Năm điểm thiết kế mức hiện thực CX-01 đến CX-05 (`lock_timeout` của lượt quét, nhãn tiếng Việt trên giao diện, thời điểm soạn ADR-008, cách đo coverage, thời điểm lượt quét đầu tiên) ghi ở `tasks.md` kèm lý do và người trả lời: CX-03 đã giải quyết (2026-12-09), CX-01 và CX-05 đã chốt (Human D-49, D-50, phiên 2026-12-10), còn CX-02, CX-04 **Cần xác nhận** |
+| **Cần xác nhận** | Không còn câu hỏi nghiệp vụ: OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33). Năm điểm thiết kế mức hiện thực CX-01 đến CX-05 (`lock_timeout` của lượt quét, nhãn tiếng Việt trên giao diện, thời điểm soạn ADR-008, cách đo coverage, thời điểm lượt quét đầu tiên) ghi ở `tasks.md` kèm lý do và người trả lời: CX-03 đã giải quyết (2026-12-09), CX-01, CX-05, CX-02 và CX-04 đã chốt (Human D-49, D-50, D-53, D-54, phiên 2026-12-10); không còn điểm CX nào mở |
 
 ## Technical Context
 
@@ -121,6 +121,7 @@ server.js                                   SỬA: gắn 2 router mới (API-01,
 package.json                                SỬA (CT-01): script test chạy tests/run-serial.js; không thêm dependency
 .env.example                                SỬA: thêm OFFER_TTL_MINUTES, OFFER_SWEEP_INTERVAL_SECONDS
 src/
+  db/pool.js                                SỬA (phát hiện P-1, Human quyết định tại checkpoint T131, 2026-12-11): pool.on("error") ghi log khi CSDL cắt kết nối rảnh, tiến trình không sập
   db/migrate.js                             SỬA: thêm 2 bảng, chỉ mục (if not exists); ENT-01 đã có (CT-01)
   db/seed.js                                SỬA: resetData() truncate thêm 2 bảng mới; ENT-01 đã có (CT-01)
   engine/offerConfig.js                     MỚI: đọc và kiểm tra cấu hình, hằng số lead time, múi giờ
@@ -144,10 +145,11 @@ src/
   utils/validate.js                         SỬA (CT-01, DF-01): toPositiveInt, isPostgresInt
 public/
   index.html                                SỬA: khu Danh sách chờ (staff), khu Đề xuất (patient)
-  js/main.js                                SỬA: mục NAV theo vai, nạp khu mới, bắt đầu và dừng polling (R-11; T129, AI đề xuất)
+  js/main.js                                SỬA: mục NAV theo vai, nạp khu mới riêng ngoài Promise.all hiện có, bắt đầu và dừng polling, xóa hai khu khi đăng xuất (R-11; T129, AI đề xuất, Human duyệt ở T131; sửa M1, L1 ở T131)
   js/views/staff.js                         SỬA: biểu mẫu thêm mục chờ, bảng mục chờ, nút gỡ
   js/views/patient.js                       SỬA: thẻ đề xuất, đếm ngược, Chấp nhận, Từ chối, polling
-  js/state.js                               SỬA: nhãn tiếng Việt cho trạng thái mục chờ, đề xuất, mức ưu tiên
+  js/state.js                               SỬA: nhãn tiếng Việt cho trạng thái mục chờ, đề xuất, mức ưu tiên (D-53)
+  js/ui.js                                  SỬA (Phase 12, AI đề xuất, Human duyệt ở T131 ngày 2026-12-10): hàm chip dùng chung
   styles.css                                SỬA: kiểu cho thẻ đề xuất
 tests/
   api.test.js                               KHÔNG SỬA (14 test)
@@ -169,6 +171,7 @@ tests/
   offerSweeper.unit.test.js                 MỚI: hẹn giờ của sweeper (T083)
   offerSweeper.test.js                      MỚI: lượt quét (T084 đến T091; cổng AC-4.7 sửa theo F7 ở checkpoint sau Phase 11)
   offerSweeperLocking.test.js               MỚI (checkpoint sau Phase 11, AI đề xuất tách file): khóa của lượt quét (D-51, F1, F3)
+  dbPool.test.js                            MỚI (P-1, checkpoint T131): CSDL cắt kết nối rảnh của pool thì server không sập, /health vẫn trả 200
   myOffers.test.js                          MỚI: API-04 (T095 đến T098)
   waitlistMonitor.test.js                   MỚI: pendingOffer của API-02 (T101 đến T103)
   waitlistRemove.test.js                    MỚI: API-03 (T105 đến T114)
@@ -192,12 +195,13 @@ sweeper, là thành phần lá dưới tầng service (research R-02).
 | CMP-07 | Service đề xuất | `src/services/offerService.js` | `listMyOffers` (kèm `supersededReason`, D-35), `acceptOffer` (giao dịch BR-07, BR-10: khóa slot, bệnh nhân, đọc lại đề xuất `for update`, kiểm số dòng), `declineOffer` (BR-08: kiểm trước, khóa slot, đọc lại đề xuất, sau commit gọi CMP-01); kiểm quyền sở hữu với `patientId` do route truyền vào (BR-14) | CMP-05, CMP-04, `slotRepository`, `appointmentRepository`, CMP-01 |
 | CMP-08 | Route danh sách chờ | `src/routes/waitingList.routes.js` | API-01 đến API-03, `requireRole('staff')` | CMP-06 |
 | CMP-09 | Route đề xuất | `src/routes/offers.routes.js` | API-04 đến API-06, `requireRole('patient')` | CMP-07 |
-| CMP-10 | Giao diện nhân viên | `public/js/views/staff.js` | Biểu mẫu thêm, bảng mục chờ kèm tên và số điện thoại bệnh nhân (D-36), đề xuất `pending`, nút gỡ | API-01 đến API-03 |
-| CMP-11 | Giao diện bệnh nhân | `public/js/views/patient.js` | Thẻ đề xuất, đếm ngược theo `remainingSeconds`, Chấp nhận, Từ chối, polling 30 giây; đề xuất `superseded` hiển thị thông báo theo nguyên nhân (D-35) | API-04 đến API-06 |
+| CMP-10 | Giao diện nhân viên | `public/js/views/staff.js` | Biểu mẫu thêm, bảng mục chờ kèm tên và số điện thoại bệnh nhân (D-36), đề xuất `pending`, nút gỡ; nhãn mức ưu tiên và trạng thái mục chờ theo Human D-53 (R-11) | API-01 đến API-03 |
+| CMP-11 | Giao diện bệnh nhân | `public/js/views/patient.js` | Thẻ đề xuất, đếm ngược theo `remainingSeconds`, Chấp nhận, Từ chối, polling 30 giây; đề xuất `superseded` hiển thị thông báo theo nguyên nhân (D-35); bố cục thẻ (ô chọn "Hình thức" có mặc định, đếm ngược mm:ss mỗi giây, đề xuất đã đóng làm mờ trong cùng danh sách) theo Human D-52, nhãn trạng thái đề xuất theo Human D-53 (R-11) | API-04 đến API-06 |
 
 Thành phần hiện có bị sửa: HT-CMP-01 `server.js`, HT-CMP-03 `migrate.js`, HT-CMP-04 `seed.js`, HT-CMP-13
 `slotService.js`, HT-CMP-14 `appointmentService.js`, HT-CMP-17 `slotRepository.js`, HT-CMP-18
-`appointmentRepository.js`, HT-CMP-19, 21, 25, 26 (giao diện). Hàm cũ của repository giữ nguyên chữ ký.
+`appointmentRepository.js`, HT-CMP-19, 20, 21, 23, 25, 26 (giao diện: `index.html` và `styles.css`, `js/main.js`,
+`js/state.js`, `js/ui.js`, `js/views/patient.js`, `js/views/staff.js`). Hàm cũ của repository giữ nguyên chữ ký.
 Điều kiện trùng giờ của D-31 (FR-031: cùng ngày, khoảng nửa mở `[start_time, end_time)`, chạm mép không trùng) chỉ định
 nghĩa một lần ở `src/repositories/slotOverlap.js`: hàm thuần dựng mảnh SQL từ hai alias bảng `slots` do code truyền vào,
 không nhận dữ liệu người dùng; CMP-05 (truy vấn ứng viên BR-03 d, f) và `appointmentRepository.hasActiveOverlap`
@@ -348,8 +352,12 @@ lý do loại ở research R-02.
   (`tasks.md`) và `/speckit-analyze` (2026-12-09); finding CRITICAL, HIGH đã xử lý ở tài liệu (bước 15); finding
   MEDIUM, LOW và B-02 đến B-14 đã xử lý ở T004 (2026-12-09). CX-01 đến CX-05 ở mức hiện thực ghi ở `tasks.md`: CX-03
   đã giải quyết bằng `doc/adr/008-offer-engine-in-process.md` và constitution v1.0.2; CX-01, CX-05 đã chốt ngày
-  2026-12-10 (Human D-49, D-50); còn CX-02, CX-04 **Cần xác nhận**.
+  2026-12-10 (Human D-49, D-50); CX-02 đã chốt ngày 2026-12-10 (Human D-53, T119); CX-04 đã chốt ngày 2026-12-10
+  (Human D-54, T131); không còn điểm CX nào mở.
 - `/speckit-implement`: đợt 1 (CT-02), đợt 2 (CT-03, CT-04) và phần backend của đợt 3 (CT-05 đến CT-08, T083 đến T118)
   đã hiện thực; checkpoint sau Phase 11 (2026-12-10) chốt D-51, sửa F1 đến F4, F7, F8 (F5, F6 được chấp nhận, không sửa) và
-  nâng constitution lên v1.0.3 (`tasks.md`, ghi chú sau Phase 11). Việc kế
-  tiếp: Phase 12 (giao diện, CT-09), bắt đầu bằng Human checkpoint T119 (bố cục thẻ đề xuất, CX-02).
+  nâng constitution lên v1.0.3 (`tasks.md`, ghi chú sau Phase 11). Phase 12 (giao diện, CT-09): Human checkpoint
+  T119 chốt D-52, D-53 (2026-12-10); T120 đến T130 đã hiện thực. Human checkpoint T131 (2026-12-10): rà soát Phase 12
+  (4 MEDIUM, 14 LOW, không có CRITICAL, HIGH), sửa giao diện theo quyết định của Human, chốt D-54 (`tasks.md`, ghi chú
+  Human checkpoint T131); sửa P-1 (`pool.on("error")`, 2026-12-11); Human xác nhận thử tay K-8 đạt và đóng T131
+  (2026-12-11). Việc kế tiếp: bước 22 (Phase 13).

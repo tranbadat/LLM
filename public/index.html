@@ -154,6 +154,18 @@
             <div><dt>Khung giờ trống</dt><dd id="patientSlotMetric">0</dd></div>
           </dl>
 
+          <!-- Đề xuất từ danh sách chờ (T122; bố cục theo Human D-52, research R-11) -->
+          <section id="offerPanel" class="panel">
+            <header class="panel-head">
+              <div>
+                <h2>Đề xuất</h2>
+                <p>Khung giờ trống được giữ cho bạn trong thời hạn phản hồi. Tự cập nhật mỗi 30 giây.</p>
+              </div>
+              <button id="refreshMyOffers" class="btn btn--quiet" type="button">Tải lại</button>
+            </header>
+            <div id="myOffers" class="offers-wrap"></div>
+          </section>
+
           <div class="cols">
             <section class="panel">
               <header class="panel-head">
@@ -257,6 +269,44 @@
               <div id="manageSlots" class="rail-wrap"></div>
             </section>
           </div>
+
+          <!-- Danh sách chờ (T121; nhãn theo Human D-53, research R-11) -->
+          <section id="waitlistPanel" class="panel">
+            <header class="panel-head">
+              <div>
+                <h2>Danh sách chờ</h2>
+                <p>Thêm bệnh nhân chờ khung giờ trống và theo dõi đề xuất đang chờ phản hồi.</p>
+              </div>
+              <div class="controls controls--tight">
+                <select id="waitlistStatusFilter" class="waitlist-filter" aria-label="Trạng thái mục chờ"></select>
+                <button id="refreshWaitlist" class="btn btn--quiet" type="button">Tải lại</button>
+              </div>
+            </header>
+
+            <form id="waitlistForm" class="newslot">
+              <div class="waitlist-fields">
+                <label class="field">
+                  <span class="field-label">Bệnh nhân</span>
+                  <select id="waitlistPatient"></select>
+                </label>
+                <label class="field">
+                  <span class="field-label">Chuyên khoa</span>
+                  <select id="waitlistSpecialization"></select>
+                </label>
+                <label class="field">
+                  <span class="field-label">Bác sĩ</span>
+                  <select id="waitlistDoctor"></select>
+                </label>
+                <label class="field">
+                  <span class="field-label">Mức ưu tiên</span>
+                  <select id="waitlistPriority"></select>
+                </label>
+              </div>
+              <button type="submit" class="btn btn--primary btn--block">Thêm vào danh sách chờ</button>
+            </form>
+
+            <div id="waitlistTable" class="waitlist-wrap"></div>
+          </section>
         </section>
       </main>
     </div>

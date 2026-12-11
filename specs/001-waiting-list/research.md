@@ -8,9 +8,9 @@
 
 | Loại | Nội dung trong tài liệu này |
 | --- | --- |
-| **Human quyết định** | D-24 (chọn phương án B và các ràng buộc thiết kế đi kèm); D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37, D-38 đến D-51 (ghi ở Clarifications của spec, bảy phiên; D-35 đến D-37 từ rà soát độc lập Activity 2; D-38 đến D-46 ở phiên 2026-12-09; D-47, D-48 chốt ở checkpoint T042 và ghi vào phiên 2026-12-09; D-49 đến D-51 ở phiên 2026-12-10); D-34 biến bước sweeper chuyển `superseded` (R-07) thành quyết định của Human; D-32, D-33 do Human quyết định trong rà soát bảo mật và độ tin cậy của Activity 2; D-38, D-39 chốt điều kiện (e) của truy vấn ứng viên (R-05); D-41 chốt chu kỳ quét (R-07, R-08); D-42 chốt cách xử lý lỗi của lượt quét (R-07); D-44, D-45 chốt cách kiểm thử MA-03 đến MA-08 và cách đo SC (R-10); D-46 chốt bước 5b của giao dịch chấp nhận (R-13); D-47 chốt savepoint cho từng ứng viên của Engine (R-05), D-48 chốt biến cấu hình rỗng là giá trị sai (R-08); D-49, D-50 (phiên 2026-12-10) chốt giá trị `lock_timeout` và thời điểm lượt quét đầu tiên (R-07); D-51 (phiên 2026-12-10, checkpoint sau Phase 11) chốt việc lượt quét khóa slot trước bằng `for update skip locked` (R-05, R-07) |
+| **Human quyết định** | D-24 (chọn phương án B và các ràng buộc thiết kế đi kèm); D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37, D-38 đến D-54 (ghi ở Clarifications của spec, bảy phiên; D-35 đến D-37 từ rà soát độc lập Activity 2; D-38 đến D-46 ở phiên 2026-12-09; D-47, D-48 chốt ở checkpoint T042 và ghi vào phiên 2026-12-09; D-49 đến D-54 ở phiên 2026-12-10); D-34 biến bước sweeper chuyển `superseded` (R-07) thành quyết định của Human; D-32, D-33 do Human quyết định trong rà soát bảo mật và độ tin cậy của Activity 2; D-38, D-39 chốt điều kiện (e) của truy vấn ứng viên (R-05); D-41 chốt chu kỳ quét (R-07, R-08); D-42 chốt cách xử lý lỗi của lượt quét (R-07); D-44, D-45 chốt cách kiểm thử MA-03 đến MA-08 và cách đo SC (R-10); D-46 chốt bước 5b của giao dịch chấp nhận (R-13); D-47 chốt savepoint cho từng ứng viên của Engine (R-05), D-48 chốt biến cấu hình rỗng là giá trị sai (R-08); D-49, D-50 (phiên 2026-12-10) chốt giá trị `lock_timeout` và thời điểm lượt quét đầu tiên (R-07); D-51 (phiên 2026-12-10, checkpoint sau Phase 11) chốt việc lượt quét khóa slot trước bằng `for update skip locked` (R-05, R-07); D-52, D-53 (phiên 2026-12-10, Human checkpoint T119) chốt bố cục thẻ đề xuất và nhãn tiếng Việt trên giao diện (R-11); D-54 (phiên 2026-12-10, Human checkpoint T131) chốt cách đo và ngưỡng coverage của T138 (R-10) |
 | **AI đề xuất** | Tiêu chí, trọng số và điểm của ma trận trade-off; các quyết định kỹ thuật R-02 đến R-13, trừ những phần Human đã chốt nêu ở dòng trên; điều kiện chuyển sang phương án C. Chờ Human checkpoint ở bước tổng hợp kiến trúc và rà soát yêu cầu |
-| **Cần xác nhận** | Không còn câu hỏi nghiệp vụ: OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33); tác động thiết kế ghi ở cuối tài liệu. Ở mức hiện thực còn CX-02 (nhãn tiếng Việt trên giao diện) và CX-04 (cách đo coverage, R-10); CX-01 (giá trị `lock_timeout`) và CX-05 (thời điểm lượt quét đầu tiên) đã chốt ngày 2026-12-10 (Human D-49, D-50; R-07), CX-03 đã giải quyết ngày 2026-12-09; danh sách đủ kèm lý do và người trả lời ở `tasks.md` |
+| **Cần xác nhận** | Không còn câu hỏi nghiệp vụ: OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33); tác động thiết kế ghi ở cuối tài liệu. Ở mức hiện thực không còn điểm mở: CX-01 (giá trị `lock_timeout`) và CX-05 (thời điểm lượt quét đầu tiên) đã chốt ngày 2026-12-10 (Human D-49, D-50; R-07), CX-02 (nhãn tiếng Việt trên giao diện) đã chốt ngày 2026-12-10 (Human D-53; R-11), CX-04 (cách đo và ngưỡng coverage) đã chốt ngày 2026-12-10 (Human D-54; R-10), CX-03 đã giải quyết ngày 2026-12-09; danh sách đủ kèm lý do và người trả lời ở `tasks.md` |
 
 Technical Context của `plan.md` không còn mục cần làm rõ: ngăn xếp công nghệ đã cố định bởi
 constitution; mọi điểm kỹ thuật chưa rõ được giải quyết dưới đây.
@@ -284,7 +284,10 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   mặc định giữ độ trễ trong 60 giây (D-12), chu kỳ đặt sát 60 có thể vượt (hạn chế đã chấp nhận ở D-41). Một cờ "đang chạy" trong tiến trình bỏ qua lượt mới khi lượt trước
   chưa xong; cờ này chỉ là trạng thái điều phối, không phải dữ liệu nghiệp vụ (D-24 vẫn giữ). Mỗi lượt tự bắt lỗi,
   ghi log mức error rồi lượt sau vẫn chạy; không có giám sát ngoài log và `GET /health` giữ nguyên hợp đồng (Human
-  D-42). `startSweeper()` chạy lượt quét đầu tiên ngay khi được gọi (trong `start()`, sau migrate và seed), rồi lặp mỗi
+  D-42). Kết nối đang rảnh trong pool bị PostgreSQL cắt (khởi động lại hoặc tắt CSDL, mã `57P01`) được
+  `pool.on("error")` của `src/db/pool.js` ghi log mức error; pool tự bỏ kết nối hỏng và mở kết nối mới ở lần truy vấn
+  sau, nên tiến trình không sập và lượt quét sau vẫn chạy (phát hiện P-1 khi thử tay K-8; Human quyết định sửa tại
+  checkpoint T131, 2026-12-11). `startSweeper()` chạy lượt quét đầu tiên ngay khi được gọi (trong `start()`, sau migrate và seed), rồi lặp mỗi
   `OFFER_SWEEP_INTERVAL_SECONDS` giây, nên đề xuất quá hạn trong lúc ứng dụng dừng (MA-03) được xử lý ngay khi khởi
   động (**Human quyết định D-50**, 2026-12-10, CX-05).
 - **Rationale**: đúng D-09, D-12, D-34; câu lệnh có điều kiện và chỉ mục duy nhất làm nhiều lượt quét hoặc
@@ -350,7 +353,16 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
 - **Rủi ro đã biết**: `node --test` chạy các file song song trên cùng một cơ sở dữ liệu và có thể bế tắc
   (bước 19 của hướng dẫn); `npm test` xóa sạch dữ liệu (HT-GAP-14). Đã xử lý ở CT-01 bằng `tests/run-serial.js`
   chạy tuần tự từng file (Human D3-11), không làm yếu test; `DATABASE_URL` của `npm test` luôn trỏ tới cơ sở dữ liệu
-  kiểm thử riêng. Cách đo coverage khi chạy qua `tests/run-serial.js` và ngưỡng: **Cần xác nhận** (CX-04).
+  kiểm thử riêng.
+- **Đo coverage** (**Human quyết định D-54**, 2026-12-10, Human checkpoint T131; CX-04 của `tasks.md`): chạy
+  `node --experimental-test-coverage tests/run-serial.js` với `DATABASE_URL` trỏ tới một cơ sở dữ liệu kiểm thử riêng.
+  Cờ này có sẵn trong Node 20.9, không thêm dependency; `run()` của `node:test` chạy mỗi file test trong một tiến trình
+  con và số liệu coverage được gom từ mọi tiến trình con (lần chạy kiểm ngày 2026-12-10: 262/262 test đạt). Ngưỡng đạt
+  của T138: mỗi file đích đạt ít nhất 80% số dòng và ít nhất 80% số nhánh. File đích: mọi file trong `src/engine/`,
+  `src/services/offerService.js`, `src/services/waitingListService.js` và các repository do tính năng 001 thêm
+  (`offerRepository.js`, `offerRemainingSeconds.js`, `slotOverlap.js`, `waitingListRepository.js`). Chưa thêm script npm
+  cho lệnh này (chưa có quyết định). T138 là task quy trình: số liệu phục vụ code review ở bước 23, không chứng minh
+  FR, SC hay AC nào.
 
 ## R-11 Giao diện
 
@@ -359,11 +371,41 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   `GET /api/specializations`, bác sĩ qua `GET /api/doctors`; bảng mục chờ kèm đề xuất `pending`, nút gỡ).
   Bệnh nhân: thẻ đề xuất trong `public/js/views/patient.js` có đếm ngược từ `remainingSeconds`, nút Chấp
   nhận và Từ chối; làm mới bằng polling `GET /api/my-offers` mỗi 30 giây khi đang đăng nhập vai bệnh nhân và
-  khi có sự kiện `medbook:reload`. Mọi giá trị đi qua `escapeHtml`.
+  khi có sự kiện `medbook:reload`. Mọi giá trị đi qua `escapeHtml`. Tại Human checkpoint T131 (2026-12-10), Human
+  quyết định thêm: hai khu mới nạp riêng, ngoài các lời gọi hiện có của `loadAll`; lỗi nạp hiện ngay trong khu, không
+  đổi trạng thái đồng bộ hay toast của luồng hiện có (Nguyên tắc I); thêm, gỡ mục chờ và từ chối đề xuất thành công
+  phát `medbook:reload` như chấp nhận (UI-02 của `bai-nop/day2/design-context/ApiEventCatalogue.md`); chi tiết ở ghi
+  chú Human checkpoint T131 của `tasks.md`.
+  Bố cục thẻ đề xuất (**Human quyết định D-52**, 2026-12-10, Human checkpoint T119; nguồn câu hỏi
+  `bai-nop/day2/design-context/README.md:137`):
+  1. Hình thức khám: mỗi thẻ `pending` còn hạn có ô chọn "Hình thức" mặc định "Khám trực tiếp" (`in_person`), lựa
+     chọn còn lại "Tư vấn online" (`online`), theo sau là nút Chấp nhận và nút Từ chối; cùng mẫu với ô chọn hình thức
+     của màn hình đặt lịch hiện có (`<select id="appointmentType">`). Chấp nhận là một thao tác (SC-007).
+  2. Đếm ngược và danh sách: đếm ngược dạng mm:ss ("Chờ phản hồi - còn 12:34"), trình duyệt giảm mỗi giây từ
+     `remainingSeconds`, đồng bộ lại sau mỗi lần polling 30 giây `GET /api/my-offers` và khi có `medbook:reload`. Đếm
+     ngược về 0 thì thẻ hiện "Đề xuất đã hết hạn" và ẩn nút phản hồi (FR-018, MA-08); đề xuất `pending` có
+     `remainingSeconds = 0` hiện giống vậy. Đề xuất đã đóng (`superseded`, `expired`, `accepted`, `declined`) nằm trong
+     CÙNG danh sách, theo thứ tự của API (mới nhất trước), làm mờ, không có nút. `superseded` hiện theo
+     `supersededReason`: `slot_taken` "Khung giờ không còn khả dụng", `entry_removed` "Đề xuất không còn hiệu lực";
+     `expired` hiện "Đề xuất đã hết hạn" (D-35, `contracts/offers.md`).
+  Nhãn tiếng Việt trên giao diện (**Human quyết định D-53**, 2026-12-10, CX-02 của `tasks.md`, bộ A): mức ưu tiên
+  `urgent` "Khẩn cấp", `high` "Ưu tiên cao", `normal` "Bình thường"; trạng thái mục chờ `active` "Đang chờ",
+  `fulfilled` "Đã có lịch", `removed` "Đã gỡ". Human xác nhận nhãn trạng thái đề xuất do AI đề xuất ở
+  `contracts/offers.md`: `pending` "Chờ phản hồi" (kèm đếm ngược), `accepted` "Đã chấp nhận", `declined` "Đã từ
+  chối". Mọi nhãn đặt tập trung ở `labels` của `public/js/state.js` (ADR-007, T120).
 - **Rationale**: không cần endpoint mới để liệt kê bệnh nhân (YAGNI); tái dùng điểm kết nối hiện có
-  (`06-thanh-phan-va-luong.md` §3).
+  (`06-thanh-phan-va-luong.md` §3). Cho D-52: ô chọn có giá trị mặc định giữ thao tác chấp nhận ở một lần bấm (SC-007)
+  mà vẫn gửi `type` tường minh như D-26 yêu cầu (API-05 vẫn bắt buộc `type`; AC-3.11 được kiểm ở tầng API, T053,
+  T062), và lặp lại mẫu bệnh nhân đã gặp ở màn hình đặt lịch; đếm ngược mỗi giây chạy trên trình duyệt nên không thêm
+  tải cho máy chủ (polling vẫn 30 giây, D-07), còn việc đồng bộ lại theo
+  `remainingSeconds` của máy chủ giới hạn độ lệch trong một chu kỳ polling; giữ đề xuất đã đóng trong cùng danh sách
+  đúng BR-11 (mới nhất trước) và D-35 (đề xuất `superseded` vẫn được hiển thị, AC-4.10).
 - **Alternatives considered**: thêm `GET /api/patients` cho nhân viên: tách khỏi dữ liệu đăng nhập demo
-  nhưng thêm endpoint; giữ làm phương án nếu Human muốn.
+  nhưng thêm endpoint; giữ làm phương án nếu Human muốn. Các phương án Human không chọn ở T119 (2026-12-10): hai nút
+  chấp nhận riêng cho từng hình thức khám; ô chọn không có giá trị mặc định và nút Chấp nhận bị vô hiệu tới khi
+  bệnh nhân chọn; một khu lịch sử riêng, thu gọn, cho đề xuất đã đóng; đếm ngược chỉ theo phút và chỉ cập nhật theo
+  chu kỳ polling; bộ nhãn B ("Rất gấp", "Gấp", "Thường" cho mức ưu tiên; "Đang chờ", "Đã nhận lịch", "Đã rút khỏi
+  danh sách" cho trạng thái mục chờ).
 
 ## R-12 Dữ liệu mẫu, migration và reset
 
@@ -429,8 +471,9 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
 ## Quyết định của Human cho các câu hỏi mở (vòng clarify 2 và 4)
 
 Mọi thiết kế tạm trước đây đã được thay bằng quyết định của Human; không còn câu hỏi nghiệp vụ mở. Cột cuối là
-phần thiết kế đã cập nhật. Các điểm thiết kế mức hiện thực CX-01 đến CX-05 ghi ở `tasks.md`; còn **Cần xác nhận** CX-02,
-CX-04 (CX-03 giải quyết ngày 2026-12-09; CX-01, CX-05 chốt ngày 2026-12-10 bằng Human D-49, D-50).
+phần thiết kế đã cập nhật. Các điểm thiết kế mức hiện thực CX-01 đến CX-05 ghi ở `tasks.md`; không còn điểm nào
+**Cần xác nhận** (CX-03 giải quyết ngày 2026-12-09; CX-01, CX-05 chốt ngày 2026-12-10 bằng Human D-49, D-50; CX-02
+chốt ngày 2026-12-10 bằng Human D-53; CX-04 chốt ngày 2026-12-10 bằng Human D-54).
 
 | OQ | Quyết định | Thiết kế đã cập nhật |
 | --- | --- | --- |

@@ -158,9 +158,16 @@ xuất `pending` mới cho cùng slot; An chấp nhận đề xuất cũ: 409 `�
 ### K-8 Giao diện (thử tay, theo mục 6 của hướng dẫn khóa học)
 
 Đăng nhập `mai.staff@medbook.local` (mật khẩu `demo123`), thêm `an@medbook.local` vào danh sách chờ mức
-`urgent`; đăng nhập `linh@medbook.local`, đặt rồi hủy một slot Tim mạch; đăng nhập `an@medbook.local`:
-thấy thẻ đề xuất có đếm ngược trong vòng một chu kỳ polling; bấm Chấp nhận; thấy lịch trong danh sách
-lịch hẹn của mình. Nhân viên thấy mục chờ và đề xuất `pending` trong khu Danh sách chờ (AC-5.1).
+`urgent` (nhãn "Khẩn cấp", D-53); đăng nhập `linh@medbook.local`, đặt rồi hủy một slot Tim mạch; đăng nhập
+`an@medbook.local`: thấy thẻ đề xuất có đếm ngược ("Chờ phản hồi - còn mm:ss", giảm mỗi giây) trong vòng một chu kỳ polling;
+giữ ô chọn "Hình thức" ở mặc định "Khám trực tiếp" hoặc đổi sang "Tư vấn online", bấm Chấp nhận (D-52); thấy lịch
+trong danh sách lịch hẹn của mình với đúng hình thức đã chọn. Nhân viên thấy mục chờ và đề xuất `pending` trong khu
+Danh sách chờ (AC-5.1).
+
+Lưu ý khi thử mở lại slot (ghi nhận khi thử tay K-8 tại T131, 2026-12-10): nút "Mở lại" chỉ thành công với slot đã
+"Chặn giờ"; slot đang có lịch hẹn bị từ chối "Không thể mở lại khung giờ đang có lịch hẹn" (HT-API-16, Nguyên tắc
+I). Slot dùng để thử phải bắt đầu sau thời điểm hiện tại ít nhất 30 phút (FR-017, `LEAD_TIME_MINUTES`); slot đã
+bắt đầu hoặc bắt đầu trong vòng 30 phút không được đề xuất, đó là hành vi đúng.
 
 Đo SC-007 (D-45): bấm giờ từ lúc An mở danh sách đề xuất tới khi thao tác Chấp nhận (hoặc Từ chối) hoàn tất bằng
 một thao tác trên thẻ; đạt khi dưới 1 phút. SC-008: nhân viên biết slot, người được đề xuất và hạn phản hồi chỉ
