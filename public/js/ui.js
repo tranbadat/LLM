@@ -80,6 +80,11 @@ export function appointmentChip(status) {
   return '<span class="chip chip--pending">Chờ xác nhận</span>';
 }
 
+/** Chip có chữ tùy ý cho danh sách chờ và thẻ đề xuất (CT-09); chữ luôn qua escapeHtml. */
+export function chip(text, modifier = "") {
+  return `<span class="chip ${modifier}">${escapeHtml(text)}</span>`;
+}
+
 function groupByDate(items) {
   const groups = [];
   items.forEach((item) => {

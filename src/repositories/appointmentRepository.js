@@ -1,4 +1,5 @@
 const { query } = require("../db/pool");
+const { sameDateOverlapSql } = require("./slotOverlap");
 
 function appointmentSelect(where = "") {
   return `
@@ -70,13 +71,37 @@ async function updateStatus(client, id, status) {
   await client.query("update appointments set status = $2 where id = $1", [id, status]);
 }
 
+// Lịch hẹn đang hoạt động (booked, confirmed) của một slot; dùng chung cho countActiveBySlot và bản nhận client.
+const COUNT_ACTIVE_BY_SLOT_SQL = `
+  select count(*)::int as count from appointments
+  where slot_id = $1 and status in ('booked', 'confirmed')`;
+
 async function countActiveBySlot(slotId) {
-  const rows = await query(
-    `select count(*)::int as count from appointments
-     where slot_id = $1 and status in ('booked', 'confirmed')`,
-    [slotId],
-  );
+  const rows = await query(COUNT_ACTIVE_BY_SLOT_SQL, [slotId]);
   return rows[0].count;
+}
+
+// T050 (R-04): đếm trong giao dịch đã khóa dòng slot, đóng khe hở đọc rồi ghi HT-GAP-10. countActiveBySlot giữ nguyên
+// chữ ký và hành vi.
+async function countActiveBySlotWithClient(client, slotId) {
+  const result = await client.query(COUNT_ACTIVE_BY_SLOT_SQL, [slotId]);
+  return result.rows[0].count;
+}
+
+// T066 (FR-027, FR-031; D-27, D-31): bệnh nhân có lịch hẹn đang hoạt động (booked, confirmed) ở slot cùng ngày giao
+// khoảng nửa mở [start_time, end_time) với slot đề xuất; chạm mép không trùng. Điều kiện trùng giờ dùng chung với truy
+// vấn ứng viên của offerRepository (BR-03 d) qua slotOverlap.js (checkpoint T082, F6).
+const ACTIVE_OVERLAP_SQL = `select exists (
+  select 1 from appointments a
+  join slots a_slot on a_slot.id = a.slot_id
+  join slots s on s.id = $2
+  where a.patient_id = $1 and a.status in ('booked', 'confirmed')
+    and ${sameDateOverlapSql("a_slot", "s")}
+) as "hasOverlap"`;
+
+async function hasActiveOverlap(client, { patientId, slotId }) {
+  const result = await client.query(ACTIVE_OVERLAP_SQL, [patientId, slotId]);
+  return result.rows[0].hasOverlap;
 }
 
 async function confirmBooked(id) {
@@ -96,5 +121,7 @@ module.exports = {
   findForUpdate,
   updateStatus,
   countActiveBySlot,
+  countActiveBySlotWithClient,
+  hasActiveOverlap,
   confirmBooked,
 };

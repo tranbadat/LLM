@@ -5,9 +5,9 @@
 **Người thực hiện**: Trần Bá Đạt - MSSV 20252129M - Cá nhân - IT5433, Day 2 (WB-2)
 
 Hướng dẫn này mô tả các kịch bản chứng minh tính năng chạy đúng từ đầu đến cuối, sau khi hiện thực xong
-(Phần B của hướng dẫn khóa học). Ở Phần A chưa có code nên các lệnh dưới đây chưa chạy được; kết quả kỳ
-vọng là căn cứ để viết test (Nguyên tắc VIII) và để thử tay. Kịch bản và giá trị cấu hình thử nghiệm là
-**AI đề xuất**.
+(Phần B của hướng dẫn khóa học). Trạng thái ngày 2026-12-15: đã hiện thực đủ CT-01 đến CT-10; K-0 đến K-7b chạy đạt ở T140, K-8 ở T131 và T141
+(Human xác nhận, `tasks.md`). Kết quả kỳ vọng là căn cứ để viết test (Nguyên tắc VIII) và để thử tay. Kịch bản và
+giá trị cấu hình thử nghiệm là **AI đề xuất**.
 
 ## 1. Điều kiện trước
 
@@ -40,12 +40,13 @@ JSON='Content-Type: application/json'
 
 ## 3. Kịch bản kiểm chứng
 
-### K-0 Cấu hình thời hạn phản hồi (D-33)
+### K-0 Cấu hình thời hạn phản hồi và chu kỳ quét (D-33, D-41)
 
 ```bash
 OFFER_TTL_MINUTES=30 npm start     # kỳ vọng: báo lỗi nêu khoảng 1 đến 29, tiến trình thoát mã 1
 OFFER_TTL_MINUTES=abc npm start    # kỳ vọng: như trên
 OFFER_TTL_MINUTES=29 npm start     # kỳ vọng: khởi động bình thường
+OFFER_SWEEP_INTERVAL_SECONDS=61 npm start   # kỳ vọng: báo lỗi nêu khoảng 5 đến 60 giây, thoát mã 1 (D-41)
 ```
 
 Không đặt biến: thời hạn 15 phút (`remainingSeconds` khoảng 900 ở K-2) (AC-4.11).
@@ -156,14 +157,25 @@ xuất `pending` mới cho cùng slot; An chấp nhận đề xuất cũ: 409 `�
 ### K-8 Giao diện (thử tay, theo mục 6 của hướng dẫn khóa học)
 
 Đăng nhập `mai.staff@medbook.local` (mật khẩu `demo123`), thêm `an@medbook.local` vào danh sách chờ mức
-`urgent`; đăng nhập `linh@medbook.local`, đặt rồi hủy một slot Tim mạch; đăng nhập `an@medbook.local`:
-thấy thẻ đề xuất có đếm ngược trong vòng một chu kỳ polling; bấm Chấp nhận; thấy lịch trong danh sách
-lịch hẹn của mình. Nhân viên thấy mục chờ và đề xuất `pending` trong khu Danh sách chờ (AC-5.1).
+`urgent` (nhãn "Khẩn cấp", D-53); đăng nhập `linh@medbook.local`, đặt rồi hủy một slot Tim mạch; đăng nhập
+`an@medbook.local`: thấy thẻ đề xuất có đếm ngược ("Chờ phản hồi - còn mm:ss", giảm mỗi giây) trong vòng một chu kỳ polling;
+giữ ô chọn "Hình thức" ở mặc định "Khám trực tiếp" hoặc đổi sang "Tư vấn online", bấm Chấp nhận (D-52); thấy lịch
+trong danh sách lịch hẹn của mình với đúng hình thức đã chọn. Nhân viên thấy mục chờ và đề xuất `pending` trong khu
+Danh sách chờ (AC-5.1).
+
+Lưu ý khi thử mở lại slot (ghi nhận khi thử tay K-8 tại T131, 2026-12-10): nút "Mở lại" chỉ thành công với slot đã
+"Chặn giờ"; slot đang có lịch hẹn bị từ chối "Không thể mở lại khung giờ đang có lịch hẹn" (HT-API-11, Nguyên tắc
+I). Slot dùng để thử phải bắt đầu sau thời điểm hiện tại ít nhất 30 phút (FR-009, `LEAD_TIME_MINUTES`); slot đã
+bắt đầu hoặc bắt đầu trong vòng 30 phút không được đề xuất, đó là hành vi đúng.
+
+Đo SC-007 (D-45): bấm giờ từ lúc An mở danh sách đề xuất tới khi thao tác Chấp nhận (hoặc Từ chối) hoàn tất bằng
+một thao tác trên thẻ; đạt khi dưới 1 phút. SC-008: nhân viên biết slot, người được đề xuất và hạn phản hồi chỉ
+bằng một lần xem khu Danh sách chờ.
 
 ## 4. Hồi quy và tuân thủ
 
 ```bash
-npm test          # 14 test cũ + test mới trong tests/waitlist.test.js đều đạt
+npm test          # chạy tuần tự mọi tests/*.test.js qua tests/run-serial.js: 14 test cũ và test mới đều đạt
 npm run lint      # sạch
 node -e "console.log(Object.keys(require('./package.json').dependencies))"   # chỉ [ 'express', 'pg' ]
 grep -rn "services/" src/engine/ || echo "Engine không phụ thuộc service"     # Nguyên tắc III
@@ -191,7 +203,7 @@ select slot_id from appointments where status in ('booked','confirmed') group by
 
 | Kịch bản | Tiêu chí chấp nhận |
 | --- | --- |
-| K-0 | AC-4.11 |
+| K-0 | AC-4.11; FR-017 (chu kỳ quét sai, D-41) |
 | K-1 | AC-1.1, AC-1.4, AC-1.5, AC-1.6, AC-1.7 |
 | K-2 | AC-2.1, AC-2.2, AC-2.9, AC-2.13 |
 | K-3 | AC-3.1, AC-3.5, AC-3.7, AC-3.8, AC-3.10, AC-3.11, AC-5.2 |
@@ -206,5 +218,5 @@ select slot_id from appointments where status in ('booked','confirmed') group by
 
 Các tiêu chí đồng thời (AC-1.4 phần đồng thời, AC-2.11, AC-3.4, AC-4.6, AC-4.7), AC-2.12 (giả lập lỗi Offer
 Engine sau commit, kiểm tra thao tác gốc vẫn thành công và có log mức error, D-32), AC-2.14 đến AC-2.17 và các
-tiêu chí còn lại chỉ kiểm chứng tin cậy được bằng test tự động trong `tests/waitlist.test.js` (Nguyên tắc
-VIII).
+tiêu chí còn lại chỉ kiểm chứng tin cậy được bằng test tự động (Nguyên tắc VIII); danh sách file test ở cây file
+của `plan.md` và ma trận phủ AC của `tasks.md`.

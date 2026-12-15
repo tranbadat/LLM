@@ -145,7 +145,7 @@ thành phần chịu trách nhiệm duy nhất (`plan.md`, Nguyên tắc VI).
 
 | BR | Quy tắc (đã chốt) | Chi tiết kỹ thuật | Lý do | Nguồn | Chủ |
 | --- | --- | --- | --- | --- | --- |
-| BR-01 | Chỉ xét tạo đề xuất khi slot về `available` do hủy một lịch hẹn đang hoạt động (`booked` hoặc `confirmed`) hoặc do nhân viên mở lại slot đang bị chặn | Sau `commit` của hủy (HT-API-16) hoặc mở lại (HT-API-11), service gọi `offerEngine.handleSlotFreed({ slotId, reason })` với `appointment_cancelled` hoặc `slot_reopened`; lỗi Engine chỉ ghi log mức error kèm `slot_id`, lý do; không đổi kết quả thao tác gốc | Quyết định khi nào hệ thống tự hành động (Q-02) | D-05; D-32 | CMP-01 |
+| BR-01 | Chỉ xét tạo đề xuất khi slot về `available` do hủy một lịch hẹn đang hoạt động (`booked` hoặc `confirmed`) hoặc do nhân viên mở lại slot đang bị chặn | Sau `commit` của hủy (HT-API-16) hoặc mở lại (HT-API-11), service gọi `offerEngine.handleSlotFreedAfterCommit({ slotId, reason })` (bọc `handleSlotFreed` trong khối bắt lỗi, T041) với `appointment_cancelled` hoặc `slot_reopened`; lỗi Engine chỉ ghi log mức error kèm `slot_id`, lý do; không đổi kết quả thao tác gốc | Quyết định khi nào hệ thống tự hành động (Q-02) | D-05; D-32 | CMP-01 |
 | BR-02 | Chỉ nhân viên thêm bệnh nhân vào danh sách chờ, gán 1 trong 3 mức `urgent` > `high` > `normal`; mỗi bệnh nhân tối đa một mục chờ `active` mỗi chuyên khoa; không sửa mức ưu tiên, bác sĩ chỉ định; nhân viên gỡ được mục chờ; tự đặt lịch không đóng mục chờ | `requireRole('staff')`; chỉ mục `one_active_entry_per_patient_specialty`; lỗi vi phạm chỉ mục đổi thành 409; không có endpoint sửa mục chờ; gỡ mục đang có đề xuất thì đề xuất `superseded` (`entry_removed`) | Mức ưu tiên y tế do nhân viên đánh giá; tránh một bệnh nhân chiếm nhiều lượt (Q-03, Q-08, Q-09) | D-02, D-19, D-20; D-28, D-29, D-30 | CMP-06 |
 | BR-03 | Mục chờ là ứng viên khi thỏa đủ: (a) `active`; (b) cùng chuyên khoa với slot; (c) đúng bác sĩ nếu có chỉ định; (d) bệnh nhân không có lịch hoạt động trùng giờ; (e) chưa từ chối hoặc để hết hạn đề xuất của chính slot đó; (f) không đang giữ đề xuất `pending` trùng giờ | Truy vấn ứng viên ở `offerRepository`; trùng giờ = cùng `date` và `a.start_time < b.end_time and b.start_time < a.end_time` (khoảng nửa mở); (e) dùng `appointment_offers_slot_patient_idx`; khóa dòng `patients` rồi kiểm lại (d), (f) trước khi chèn | Mời sai chuyên khoa, bác sĩ hoặc người đã có lịch làm lãng phí lượt; (d) là luật mới (HT-GAP-03) | D-04, D-06, D-08, D-09, D-15; D-28, D-31 | CMP-01 |
 | BR-04 | Thứ tự chọn: mức ưu tiên giảm dần, rồi thời điểm vào danh sách chờ tăng dần, rồi mã mục chờ tăng dần; không ngẫu nhiên, không FIFO thuần | `order by case priority when 'urgent' then 1 when 'high' then 2 else 3 end, created_at, id limit 1`; hạng không lưu thành cột | Kết quả xác định, giải thích và kiểm thử được (Q-04, Q-05) | D-03 | CMP-01 |
@@ -609,7 +609,9 @@ chờ Human checkpoint; ngưỡng từ D-xx là Human quyết định. Không c�
 ## 8. Open Questions
 
 Các câu dưới đây **chưa chốt** và **cố ý nằm ngoài phạm vi implement**: AI Developer không tự quyết, không viết
-code để trả lời chúng, giữ đúng thiết kế WB-2 hiện có và báo Human khi gặp. spec OQ-01 đến OQ-09 đã đóng
+code để trả lời chúng, giữ đúng thiết kế WB-2 hiện có và báo Human khi gặp. Cập nhật 2026-12-09: OQ-04 đến OQ-09 của
+bảng này đã được nhóm chốt bằng D-38 đến D-43 (`spec.md` Clarifications, phiên 2026-12-09), giữ đúng cách xử lý đã
+ghi; OQ-01 đến OQ-03 và OQ-10 vẫn mở. spec OQ-01 đến OQ-09 đã đóng
 (D-25 đến D-33). Trong 4 câu Open của `BusinessRules.md`, Q-36 và Q-37 đã đóng bởi D-33 và D-32 (L-01); còn lại
 Q-07, Q-28.
 
@@ -618,12 +620,12 @@ Q-07, Q-28.
 | OQ-01 | Tiêu chí lâm sàng phân loại `urgent`, `high`, `normal` | Q-07; R-09; RSK-20 | Hội đồng chuyên môn | Hệ thống chỉ ghi nhận mức nhân viên chọn, không suy luận; không chặn MVP |
 | OQ-02 | Mục tiêu KPI và baseline (tỉ lệ lấp slot, thời gian điều phối, tỉ lệ `expired`, `superseded`) | Q-28; R-10; RSK-23; MR-05 | Ban quản lý (PO) | `appointment_offers` lưu `created_at`, `expires_at`, `closed_at`, `status` để đo sau |
 | OQ-03 | Nhiều slot cùng trống: slot nào được đề xuất cho bệnh nhân đứng đầu (phụ thuộc thứ tự sự kiện) | Q-17 (phần chưa hỏi); R-24 | Medical Staff | Theo thứ tự sự kiện; slot bị bỏ qua chờ sự kiện kích hoạt sau (hạn chế đã biết) |
-| OQ-04 | BR-03 (e) áp theo bệnh nhân hay theo mục chờ (gỡ rồi thêm lại) | MB-01; CHK004 | Medical Staff | Thiết kế ngầm hiểu theo bệnh nhân (`appointment_offers_slot_patient_idx`); không đổi |
-| OQ-05 | Đề xuất `superseded` có loại bệnh nhân khỏi lần xét sau của cùng slot không | MB-03; CHK005; MA-06 | Medical Staff | Thiết kế ngầm hiểu không loại (BR-03 e chỉ nêu `declined`, `expired`); không đổi |
-| OQ-06 | Mục chờ chỉ định bác sĩ khi bác sĩ không còn slot | MB-02; CHK009 | Medical Staff | Chờ vô thời hạn; không thêm xử lý |
-| OQ-07 | Giám sát sweeper ngoài log, có cần `GET /health` phản ánh sweeper | MR-01; RSK-17 | Human (vận hành) | Bắt lỗi từng lượt, LOG-02; không sửa `/health` |
-| OQ-08 | Giới hạn trên của `OFFER_SWEEP_INTERVAL_SECONDS` (5 đến 60 hay 5 đến 30) | MR-02; IS-02; CFG-02; L-04 | Human (vận hành) | Giữ 5 đến 60, mặc định 30; chu kỳ 60 có thể làm trễ vượt 60 giây của D-12 |
-| OQ-09 | US-06 (Could) có nằm trong phạm vi hiện thực khi D-28, R-25 dựa vào thao tác gỡ | RSK-21 | PO | Thiết kế API-03 đã có; ngoài phạm vi CT-01 (D3-04) |
+| OQ-04 | BR-03 (e) áp theo bệnh nhân hay theo mục chờ (gỡ rồi thêm lại) | MB-01; CHK004 | Medical Staff | Thiết kế ngầm hiểu theo bệnh nhân (`appointment_offers_slot_patient_idx`); không đổi; **Đã chốt D-38 (2026-12-09): theo bệnh nhân** |
+| OQ-05 | Đề xuất `superseded` có loại bệnh nhân khỏi lần xét sau của cùng slot không | MB-03; CHK005; MA-06 | Medical Staff | Thiết kế ngầm hiểu không loại (BR-03 e chỉ nêu `declined`, `expired`); không đổi; **Đã chốt D-39 (2026-12-09): không loại** |
+| OQ-06 | Mục chờ chỉ định bác sĩ khi bác sĩ không còn slot | MB-02; CHK009 | Medical Staff | Chờ vô thời hạn; không thêm xử lý; **Đã chốt D-40 (2026-12-09): chờ vô thời hạn, hạn chế đã biết** |
+| OQ-07 | Giám sát sweeper ngoài log, có cần `GET /health` phản ánh sweeper | MR-01; RSK-17 | Human (vận hành) | Bắt lỗi từng lượt, LOG-02; không sửa `/health`; **Đã chốt D-42 (2026-12-09): không thêm giám sát trong MVP** |
+| OQ-08 | Giới hạn trên của `OFFER_SWEEP_INTERVAL_SECONDS` (5 đến 60 hay 5 đến 30) | MR-02; IS-02; CFG-02; L-04 | Human (vận hành) | Giữ 5 đến 60, mặc định 30; chu kỳ 60 có thể làm trễ vượt 60 giây của D-12; **Đã chốt D-41 (2026-12-09): 5 đến 60, mặc định 30** |
+| OQ-09 | US-06 (Could) có nằm trong phạm vi hiện thực khi D-28, R-25 dựa vào thao tác gỡ | RSK-21 | PO | Thiết kế API-03 đã có; ngoài phạm vi CT-01 (D3-04); **Đã chốt D-43 (2026-12-09): US-06 nằm trong phạm vi hiện thực (CT-07)** |
 | OQ-10 | Lưu giữ dữ liệu đề xuất, mục chờ đã đóng; nhật ký thao tác nhân viên; tải polling chấp nhận được | MR-03, MR-04, MR-06 | Ban quản lý; Human (kiến trúc) | Không có trong MVP |
 
 ## 9. Handoff Checklist (12 tiêu chí AI-Ready)

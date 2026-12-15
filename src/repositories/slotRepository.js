@@ -73,18 +73,30 @@ async function updateStatus(client, slotId, status) {
   await client.query("update slots set status = $2 where id = $1", [slotId, status]);
 }
 
+// Câu cập nhật dùng chung cho updateSlot và updateSlotWithClient: trường thiếu thì giữ giá trị cũ (HT-API-11).
+const UPDATE_SLOT_SQL = `
+  update slots
+  set
+    start_time = coalesce($2, start_time),
+    end_time = coalesce($3, end_time),
+    status = coalesce($4, status)
+  where id = $1
+  returning id`;
+
+function updateSlotParams({ id, startTime, endTime, status }) {
+  return [id, startTime || null, endTime || null, status || null];
+}
+
 async function updateSlot({ id, startTime, endTime, status }) {
-  const rows = await query(
-    `update slots
-     set
-       start_time = coalesce($2, start_time),
-       end_time = coalesce($3, end_time),
-       status = coalesce($4, status)
-     where id = $1
-     returning id`,
-    [id, startTime || null, endTime || null, status || null],
-  );
+  const rows = await query(UPDATE_SLOT_SQL, updateSlotParams({ id, startTime, endTime, status }));
   return rows[0] ? findDetailedById(rows[0].id) : null;
+}
+
+// T049 (R-04, D-37): cùng câu coalesce như updateSlot nhưng chạy trên client của giao dịch đang giữ khóa dòng slot.
+// Trả { id } của dòng đã đổi hoặc null; service đọc chi tiết slot sau commit. updateSlot giữ nguyên chữ ký.
+async function updateSlotWithClient(client, { id, startTime, endTime, status }) {
+  const result = await client.query(UPDATE_SLOT_SQL, updateSlotParams({ id, startTime, endTime, status }));
+  return result.rows[0] || null;
 }
 
 module.exports = {
@@ -97,4 +109,5 @@ module.exports = {
   findForUpdate,
   updateStatus,
   updateSlot,
+  updateSlotWithClient,
 };

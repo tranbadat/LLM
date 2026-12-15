@@ -15,55 +15,55 @@ lệnh. Các mục là **AI đề xuất**; việc đánh dấu đạt hay khôn
 
 ## Luật chọn ứng viên
 
-- [ ] CHK001 Có định nghĩa đo được cho "trùng giờ" dùng ở BR-03 d và f (khoảng đóng hay nửa mở; hai slot nối tiếp có bị coi là trùng) không? [Clarity, Spec §FR-007, OQ-09]
-- [ ] CHK002 Sáu điều kiện lọc (a) đến (f) và điều kiện "mục chờ không đang giữ đề xuất `pending`" có được nêu nhất quán giữa FR-007, FR-010, bảng Business Rules và AC-2.5 đến AC-2.7, AC-2.14 không? [Consistency, Spec §FR-007, §FR-010]
-- [ ] CHK003 Thứ tự chọn có xác định đủ tiêu chí phụ khi trùng mức ưu tiên và trùng thời điểm vào, và thời điểm vào được ghi nhận ở độ chính xác nào không? [Completeness, Spec §FR-008, AC-2.4]
-- [ ] CHK004 Điều kiện (e) "đã từ chối hoặc để hết hạn đề xuất của chính slot đó" có nói rõ áp theo bệnh nhân hay theo mục chờ (trường hợp mục chờ bị gỡ rồi thêm lại) không? [Ambiguity, Spec §FR-007]
-- [ ] CHK005 Spec có nêu rõ đề xuất bị `superseded` không loại bệnh nhân khỏi lần xét sau của cùng slot không? [Gap, Spec §FR-007, §FR-019]
-- [ ] CHK006 "Thời điểm xét" dùng để tính lead time có được xác định cho cả ba lần xét (kích hoạt đầu, sau từ chối, sau hết hạn) không? [Clarity, Spec §FR-009]
-- [ ] CHK007 Biên 30 phút của lead time (đúng 30 phút thì có tạo đề xuất) có được nêu thống nhất giữa FR-009 và AC-2.8 không? [Consistency, Spec §FR-009, AC-2.8]
-- [ ] CHK008 Phạm vi sự kiện kích hoạt có loại trừ tường minh các thay đổi slot khác (đổi giờ, chặn giờ, gửi `available` cho slot vốn đã `available`) không? [Completeness, Spec §FR-005, §FR-006, AC-2.9]
-- [ ] CHK009 Spec có xác định trường hợp mục chờ chỉ định bác sĩ không còn slot nào của bác sĩ đó, hay đây là hành vi được chấp nhận (chờ vô thời hạn)? [Gap, Spec §FR-007]
+- [x] CHK001 Có định nghĩa đo được cho "trùng giờ" dùng ở BR-03 d và f (khoảng đóng hay nửa mở; hai slot nối tiếp có bị coi là trùng) không? [Clarity, Spec §FR-007, OQ-09] Đạt: spec.md:804-807 (FR-031 khoảng nửa mở, chạm mép không trùng, dùng cho FR-007 d, f), spec.md:134-135 (D-31), spec.md:433-436 (AC-2.16 biên 08:30), data-model.md:164-168.
+- [x] CHK002 Sáu điều kiện lọc (a) đến (f) và điều kiện "mục chờ không đang giữ đề xuất `pending`" có được nêu nhất quán giữa FR-007, FR-010, bảng Business Rules và AC-2.5 đến AC-2.7, AC-2.14 không? [Consistency, Spec §FR-007, §FR-010] Đạt: spec.md:704-711 (FR-007 a-f, dẫn FR-010), spec.md:717-722 (FR-010 b), spec.md:829, 831, 841 (BR-03, BR-05, BR-15), spec.md:388-398 (AC-2.5 đến AC-2.7), spec.md:423-427 (AC-2.14); khớp research.md:192-203 (R-05 bước 4, 5).
+- [x] CHK003 Thứ tự chọn có xác định đủ tiêu chí phụ khi trùng mức ưu tiên và trùng thời điểm vào, và thời điểm vào được ghi nhận ở độ chính xác nào không? [Completeness, Spec §FR-008, AC-2.4] Đạt: spec.md:712-714 (FR-008, D-03), spec.md:384-387 (AC-2.4 trùng mức và thời điểm vào -> mã nhỏ hơn); độ chính xác: data-model.md:36 (`created_at timestamptz`, độ phân giải micro giây), data-model.md:30 (`id` là tiêu chí cuối nên thứ tự luôn tất định).
+- [x] CHK004 Điều kiện (e) "đã từ chối hoặc để hết hạn đề xuất của chính slot đó" có nói rõ áp theo bệnh nhân hay theo mục chờ (trường hợp mục chờ bị gỡ rồi thêm lại) không? [Ambiguity, Spec §FR-007] Đạt: spec.md:706-707 (FR-007 e xét theo bệnh nhân, kể cả mục chờ gỡ rồi thêm lại), spec.md:191-193 (D-38), data-model.md:79 (chỉ mục `slot_id, patient_id`).
+- [x] CHK005 Spec có nêu rõ đề xuất bị `superseded` không loại bệnh nhân khỏi lần xét sau của cùng slot không? [Gap, Spec §FR-007, §FR-019] Đạt: spec.md:707-708 (FR-007 e: đề xuất `superseded` không tính), spec.md:194-196 (D-39); kiểm thử MA-06 theo D-44 (spec.md:209-211).
+- [x] CHK006 "Thời điểm xét" dùng để tính lead time có được xác định cho cả ba lần xét (kích hoạt đầu, sau từ chối, sau hết hạn) không? [Clarity, Spec §FR-009] Đạt: spec.md:715-716 (FR-009 áp dụng lần xét đầu và khi chuyển người kế tiếp), research.md:186-190, 222-223 (R-05 bước 2, R-06: so với `now()` trong giao dịch `evaluateSlot`), plan.md:187 (mọi lý do, gồm `offer_declined`, `offer_expired`, đều qua `handleSlotFreed` -> `evaluateSlot`), research.md:246-248 (sau hết hạn, xét lúc lượt quét gọi Engine), spec.md:536-538 (AC-4.5).
+- [x] CHK007 Biên 30 phút của lead time (đúng 30 phút thì có tạo đề xuất) có được nêu thống nhất giữa FR-009 và AC-2.8 không? [Consistency, Spec §FR-009, AC-2.8] Đạt: spec.md:715-716 (FR-009 chỉ chặn khi "dưới 30 phút"), spec.md:399-401 (AC-2.8 đúng 30 phút thì tạo), spec.md:77-78 (D-10), spec.md:629-630, 867-868 (Edge Case, SC-001), research.md:189-190 (ít nhất 30 phút).
+- [x] CHK008 Phạm vi sự kiện kích hoạt có loại trừ tường minh các thay đổi slot khác (đổi giờ, chặn giờ, gửi `available` cho slot vốn đã `available`) không? [Completeness, Spec §FR-005, §FR-006, AC-2.9] Đạt: spec.md:699-703 (FR-005 chỉ khi hủy lịch hoạt động hoặc mở lại slot đang bị chặn; FR-006 loại slot mới, seed, đổi giờ), spec.md:402-404 (AC-2.9), spec.md:660-663; plan.md:239-242 (F-W2 chỉ gọi Engine khi trạng thái trước là `booked`, chặn giờ và đổi giờ không gọi), research.md:177-180 (R-04 gửi `available` cho slot vốn `available` không kích hoạt).
+- [x] CHK009 Spec có xác định trường hợp mục chờ chỉ định bác sĩ không còn slot nào của bác sĩ đó, hay đây là hành vi được chấp nhận (chờ vô thời hạn)? [Gap, Spec §FR-007] Đạt: spec.md:197-199 (D-40 chờ vô thời hạn, không cảnh báo), spec.md:650-651 (Edge Case), spec.md:921 (Ngoài phạm vi), spec.md:829 (BR-03 dẫn D-40).
 
 ## Vòng đời đề xuất
 
-- [ ] CHK010 Mỗi chuyển trạng thái của đề xuất (`pending` sang `accepted`, `declined`, `expired`, `superseded`) có tác nhân, điều kiện và hệ quả lên mục chờ, slot được nêu đầy đủ không? [Completeness, Spec §FR-015 đến §FR-020]
-- [ ] CHK011 Mỗi trạng thái cuối có nhãn hoặc thông báo hiển thị cho bệnh nhân được xác định không, ngoài thông báo của `superseded`? [Gap, Spec §FR-014]
-- [ ] CHK012 Yêu cầu từ chối phản hồi sau hạn (FR-018) có nhất quán với độ trễ tối đa 60 giây của lượt quét (FR-017), và trạng thái hiển thị trong khoảng trễ đó có được định nghĩa không? [Consistency, Spec §FR-017, §FR-018]
-- [ ] CHK013 Hạn phản hồi có mốc tính rõ ràng và có quy định cho trường hợp thời hạn cấu hình vượt lead time không? [Clarity, Spec §FR-011, OQ-05]
-- [ ] CHK014 Hình thức khám (trực tiếp hay online) của lịch hẹn tạo khi chấp nhận có được xác định không? [Gap, Spec §FR-015, OQ-01]
-- [ ] CHK015 Hệ quả lên đề xuất `pending` khi nhân viên gỡ mục chờ có được định nghĩa không? [Gap, Spec §FR-023, OQ-06]
-- [ ] CHK016 Việc mục chờ giữ `active` sau khi đề xuất bị `superseded` có được nêu trong FR hay chỉ ngầm trong AC-3.2? [Clarity, Spec §FR-019, AC-3.2]
+- [x] CHK010 Mỗi chuyển trạng thái của đề xuất (`pending` sang `accepted`, `declined`, `expired`, `superseded`) có tác nhân, điều kiện và hệ quả lên mục chờ, slot được nêu đầy đủ không? [Completeness, Spec §FR-015 đến §FR-020] Đạt: spec.md:738-752 (FR-015 đến FR-017), spec.md:758-765 (FR-019, FR-020), spec.md:797-799 (FR-029), spec.md:808-814 (FR-032); bảng tác nhân, điều kiện, hệ quả ở data-model.md:114-121, mục chờ ở data-model.md:134-138.
+- [x] CHK011 Mỗi trạng thái cuối có nhãn hoặc thông báo hiển thị cho bệnh nhân được xác định không, ngoài thông báo của `superseded`? [Gap, Spec §FR-014] Đạt: contracts/offers.md mục API-04 (nhãn `pending`, `accepted`, `declined`, `expired`, `superseded`; nhãn do AI đề xuất, Human xác nhận ngày 2026-12-10 tại checkpoint T119, D-53; bố cục thẻ theo D-52), FR-014.
+- [x] CHK012 Yêu cầu từ chối phản hồi sau hạn (FR-018) có nhất quán với độ trễ tối đa 60 giây của lượt quét (FR-017), và trạng thái hiển thị trong khoảng trễ đó có được định nghĩa không? [Consistency, Spec §FR-017, §FR-018] Đạt: FR-017, FR-018 (đề xuất quá hạn chưa quét hiển thị như hết hạn, không còn thao tác), contracts/offers.md mục API-04 và lỗi 409 `Đề xuất đã hết hạn`; D-41.
+- [x] CHK013 Hạn phản hồi có mốc tính rõ ràng và có quy định cho trường hợp thời hạn cấu hình vượt lead time không? [Clarity, Spec §FR-011, OQ-05] Đạt: spec.md:723-727 (FR-011 hạn = thời điểm tạo + TTL, số nguyên 1 đến 29), spec.md:162-164 (D-33), spec.md:562-566 (AC-4.11), spec.md:670-672, data-model.md:67, 159 (I-W7).
+- [x] CHK014 Hình thức khám (trực tiếp hay online) của lịch hẹn tạo khi chấp nhận có được xác định không? [Gap, Spec §FR-015, OQ-01] Đạt: spec.md:787-789 (FR-026), spec.md:121-123 (D-26), spec.md:491-497 (AC-3.10, AC-3.11), contracts/offers.md:67-73, 95-97.
+- [x] CHK015 Hệ quả lên đề xuất `pending` khi nhân viên gỡ mục chờ có được định nghĩa không? [Gap, Spec §FR-023, OQ-06] Đạt: spec.md:797-799 (FR-029), spec.md:129-130 (D-29), spec.md:618-622 (AC-6.3), contracts/waiting-list.md:104-109, data-model.md:121.
+- [x] CHK016 Việc mục chờ giữ `active` sau khi đề xuất bị `superseded` có được nêu trong FR hay chỉ ngầm trong AC-3.2? [Clarity, Spec §FR-019, AC-3.2] Đạt: nêu trong FR ở spec.md:814 (FR-032 "mục chờ của bệnh nhân giữ `active`"), spec.md:147-148 (D-34), data-model.md:135-136.
 
 ## Đồng thời và xung đột
 
-- [ ] CHK017 Các cặp thao tác đồng thời có thể xảy ra (chấp nhận với đặt trực tiếp, chấp nhận với chặn giờ, chấp nhận với hết hạn, chấp nhận lặp, hai lượt quét, hai lần thêm mục chờ, hai slot trùng giờ cùng trống) có được liệt kê đủ kèm kết quả mong đợi không? [Coverage, Spec §Edge Cases, AC-1.4, AC-3.4, AC-3.5, AC-4.6, AC-4.7]
-- [ ] CHK018 Kết quả "đúng một thao tác thành công" có được diễn đạt đo được (số lịch hẹn đang hoạt động, số đề xuất `pending` sau thao tác) không? [Measurability, Spec §SC-004, AC-3.4]
-- [ ] CHK019 Spec có xác định việc kiểm tra lại luật trùng giờ tại thời điểm chấp nhận không? [Gap, Spec §FR-015, OQ-03]
-- [ ] CHK020 Trade-off Fairness (người đặt trực tiếp có thể thắng người đang giữ đề xuất) có được ghi là rủi ro Human đã chấp nhận, kèm nguồn quyết định không? [Traceability, Spec §FR-019, D-18]
-- [ ] CHK021 Hành vi khi việc xét đề xuất thất bại sau khi hủy hoặc mở lại đã hoàn tất, kể cả cơ chế khôi phục, có được định nghĩa không? [Exception Flow, Spec §AC-2.12, OQ-07]
-- [ ] CHK022 Quyết định D-25 (mỗi mục chờ tối đa một đề xuất `pending`) có được phản ánh nhất quán trong FR, Edge Cases, AC, data model và contracts không? [Consistency, Spec §FR-010, AC-2.14, AC-2.15]
+- [x] CHK017 Các cặp thao tác đồng thời có thể xảy ra (chấp nhận với đặt trực tiếp, chấp nhận với chặn giờ, chấp nhận với hết hạn, chấp nhận lặp, hai lượt quét, hai lần thêm mục chờ, hai slot trùng giờ cùng trống) có được liệt kê đủ kèm kết quả mong đợi không? [Coverage, Spec §Edge Cases, AC-1.4, AC-3.4, AC-3.5, AC-4.6, AC-4.7] Đạt: chấp nhận - đặt trực tiếp spec.md:472-475 (AC-3.4); chấp nhận - chặn giờ spec.md:758-762 (FR-019), 470-471 (AC-3.3), 178-180 (D-37); chấp nhận - hết hạn spec.md:539-542 (AC-4.6); chấp nhận lặp spec.md:476-478 (AC-3.5); hai lượt quét spec.md:543-545 (AC-4.7); hai lần thêm spec.md:338-341 (AC-1.4); hai slot trùng giờ spec.md:640-641; thêm chấp nhận - gỡ mục chờ contracts/offers.md:118-119.
+- [x] CHK018 Kết quả "đúng một thao tác thành công" có được diễn đạt đo được (số lịch hẹn đang hoạt động, số đề xuất `pending` sau thao tác) không? [Measurability, Spec §SC-004, AC-3.4] Đạt: spec.md:876-878 (SC-004: 0 slot có hơn một lịch hẹn đang hoạt động, 0 slot hay mục chờ có hơn một đề xuất chờ phản hồi), spec.md:472-475 (AC-3.4 đúng một lịch hẹn đang hoạt động), truy vấn bất biến ở quickstart.md:180-196.
+- [x] CHK019 Spec có xác định việc kiểm tra lại luật trùng giờ tại thời điểm chấp nhận không? [Gap, Spec §FR-015, OQ-03] Đạt: spec.md:790-793 (FR-027), spec.md:124-126 (D-27), spec.md:498-502 (AC-3.12), contracts/offers.md:86-87, 111.
+- [x] CHK020 Trade-off Fairness (người đặt trực tiếp có thể thắng người đang giữ đề xuất) có được ghi là rủi ro Human đã chấp nhận, kèm nguồn quyết định không? [Traceability, Spec §FR-019, D-18] Đạt: spec.md:758-762 (FR-019 ghi trade-off Human đã chấp nhận, rủi ro Fairness, D-18), spec.md:93-97 (D-18), plan.md:320.
+- [x] CHK021 Hành vi khi việc xét đề xuất thất bại sau khi hủy hoặc mở lại đã hoàn tất, kể cả cơ chế khôi phục, có được định nghĩa không? [Exception Flow, Spec §AC-2.12, OQ-07] Đạt: spec.md:777-784 (FR-024), spec.md:413-418 (AC-2.12), spec.md:156-161 (D-32: log mức error, không tự khôi phục, outbox để phiên bản sau), spec.md:667-669, research.md:159-162; lỗi lượt quét theo D-42 ở spec.md:204-205.
+- [x] CHK022 Quyết định D-25 (mỗi mục chờ tối đa một đề xuất `pending`) có được phản ánh nhất quán trong FR, Edge Cases, AC, data model và contracts không? [Consistency, Spec §FR-010, AC-2.14, AC-2.15] Đạt: FR ở spec.md:717-722 (FR-010 b); Edge Cases ở spec.md:642-645; AC ở spec.md:423-432 (AC-2.14, AC-2.15), spec.md:460 (AC-3.1); data model ở data-model.md:76, 154 (`one_pending_offer_per_entry`, I-W2); contracts ở contracts/waiting-list.md:39-40.
 
 ## Thông báo
 
-- [ ] CHK023 "Thông báo đầy đủ cho các bên" có được phân rã thành yêu cầu cụ thể cho từng bên (bệnh nhân được đề xuất, bệnh nhân bị `superseded`, nhân viên) và nêu rõ bên không được thông báo (bác sĩ) không? [Completeness, Spec §FR-014, §FR-022, Ngoài phạm vi]
-- [ ] CHK024 Độ trễ chấp nhận được từ lúc tạo đề xuất tới lúc bệnh nhân thấy có được lượng hóa, dù không có SLA cứng? [Clarity, Spec §SC-002, D-12]
-- [ ] CHK025 Nội dung tối thiểu của một đề xuất hiển thị cho bệnh nhân có nhất quán giữa FR-014, AC-2.1 và contracts không? [Consistency, Spec §FR-014, AC-2.1]
-- [ ] CHK026 Spec có nêu bệnh nhân biết đề xuất của mình hết hạn hoặc bị thay thế bằng cách nào khi kênh duy nhất là polling trong ứng dụng không? [Coverage, Spec §FR-014, D-07]
-- [ ] CHK027 Có yêu cầu nào cho việc nhân viên phân biệt lịch hẹn tạo từ đề xuất với lịch đặt trực tiếp, hay việc phân biệt được ghi rõ là không cần? [Gap, Spec §AC-5.2]
+- [x] CHK023 "Thông báo đầy đủ cho các bên" có được phân rã thành yêu cầu cụ thể cho từng bên (bệnh nhân được đề xuất, bệnh nhân bị `superseded`, nhân viên) và nêu rõ bên không được thông báo (bác sĩ) không? [Completeness, Spec §FR-014, §FR-022, Ngoài phạm vi] Đạt: bệnh nhân được đề xuất ở spec.md:733-737 (FR-014); bệnh nhân bị `superseded` ở spec.md:735-736 (FR-014, D-35), 812-814 (FR-032); nhân viên ở spec.md:771-773 (FR-022), 585-588 (AC-5.1); bác sĩ không được thông báo ở spec.md:890, 914-915, 107-109 (D-23).
+- [x] CHK024 Độ trễ chấp nhận được từ lúc tạo đề xuất tới lúc bệnh nhân thấy có được lượng hóa, dù không có SLA cứng? [Clarity, Spec §SC-002, D-12] Đạt: spec.md:871-872 (SC-002: lần mở hoặc làm mới đầu tiên), spec.md:81-82 (D-12 không SLA cứng); lượng hóa bằng polling 30 giây ở plan.md:197, research.md:325-326 nên trễ tối đa một chu kỳ khi đang mở giao diện; Engine chạy đồng bộ sau commit ở research.md:163-164.
+- [x] CHK025 Nội dung tối thiểu của một đề xuất hiển thị cho bệnh nhân có nhất quán giữa FR-014, AC-2.1 và contracts không? [Consistency, Spec §FR-014, AC-2.1] Đạt: AC-2.1 đã thêm "phòng", khớp FR-014 và contracts/offers.md (API-04).
+- [x] CHK026 Spec có nêu bệnh nhân biết đề xuất của mình hết hạn hoặc bị thay thế bằng cách nào khi kênh duy nhất là polling trong ứng dụng không? [Coverage, Spec §FR-014, D-07] Đạt: spec.md:733-737 (FR-014 trạng thái và thông báo `superseded` trong danh sách), spec.md:556-561 (AC-4.10), spec.md:897-898 (bệnh nhân tự mở, làm mới danh sách), contracts/offers.md:39-45 (`superseded` theo nguyên nhân, `expired` là "Đề xuất đã hết hạn").
+- [x] CHK027 Có yêu cầu nào cho việc nhân viên phân biệt lịch hẹn tạo từ đề xuất với lịch đặt trực tiếp, hay việc phân biệt được ghi rõ là không cần? [Gap, Spec §AC-5.2] Đạt: ghi rõ không phân biệt ở spec.md:857 (lịch hẹn tạo từ đề xuất giống hệt lịch đặt trực tiếp), spec.md:589-591 (AC-5.2), contracts/offers.md:94-97 (cùng hình dạng đối tượng lịch hẹn hiện có); liên kết chỉ lưu ở data-model.md:69 (`appointment_id`).
 
 ## Quyền sở hữu dữ liệu
 
-- [ ] CHK028 Các thao tác bị cấm với từng vai trò (bệnh nhân với danh sách chờ; nhân viên với chấp nhận, từ chối và danh sách đề xuất của bệnh nhân) có được liệt kê đầy đủ không? [Completeness, Spec §FR-004, §FR-021, AC-1.7, AC-2.13, AC-3.9]
-- [ ] CHK029 Phản hồi khi bệnh nhân thao tác trên đề xuất của người khác có được quy định để không tiết lộ nội dung đề xuất, và lựa chọn giữa "không đủ quyền" và "không tìm thấy" có được nêu lý do không? [Clarity, Spec §AC-3.7]
-- [ ] CHK030 Phạm vi dữ liệu bệnh nhân mà nhân viên được xem trong danh sách chờ (tên, mức ưu tiên; có hay không số điện thoại) có được xác định không? [Gap, Spec §FR-022]
-- [ ] CHK031 Yêu cầu quyền sở hữu có nêu rõ không dựa vào vai trò hay mã người dùng do client gửi, phù hợp với xác thực demo giả mạo được không? [Consistency, Spec §FR-021, HT-GAP-12]
+- [x] CHK028 Các thao tác bị cấm với từng vai trò (bệnh nhân với danh sách chờ; nhân viên với chấp nhận, từ chối và danh sách đề xuất của bệnh nhân) có được liệt kê đầy đủ không? [Completeness, Spec §FR-004, §FR-021, AC-1.7, AC-2.13, AC-3.9] Đạt: spec.md:697-698 (FR-004), spec.md:350-352 (AC-1.7 bệnh nhân thêm, xem, gỡ), spec.md:419-422 (AC-2.13 nhân viên xem đề xuất), spec.md:489-490 (AC-3.9 nhân viên chấp nhận, từ chối), contracts/README.md:20-27, contracts/waiting-list.md:7-8, contracts/offers.md:7-8.
+- [x] CHK029 Phản hồi khi bệnh nhân thao tác trên đề xuất của người khác có được quy định để không tiết lộ nội dung đề xuất, và lựa chọn giữa "không đủ quyền" và "không tìm thấy" có được nêu lý do không? [Clarity, Spec §AC-3.7] Đạt: contracts/offers.md bảng lỗi API-05, API-06 (403 `Không đủ quyền`, không lộ nội dung, lý do theo quy ước HT-BR-09); AC-3.7, AC-3.9.
+- [x] CHK030 Phạm vi dữ liệu bệnh nhân mà nhân viên được xem trong danh sách chờ (tên, mức ưu tiên; có hay không số điện thoại) có được xác định không? [Gap, Spec §FR-022] Đạt: spec.md:175-177 (D-36 tên và số điện thoại, không dữ liệu khác), contracts/waiting-list.md:13-24, 41-43, data-model.md:174; mức ưu tiên ở spec.md:585-588 (AC-5.1).
+- [x] CHK031 Yêu cầu quyền sở hữu có nêu rõ không dựa vào vai trò hay mã người dùng do client gửi, phù hợp với xác thực demo giả mạo được không? [Consistency, Spec §FR-021, HT-GAP-12] Đạt: FR-021 và contracts/README.md (so với `req.user`, không dựa vào mã bệnh nhân trong thân yêu cầu; nêu rõ HT-GAP-12).
 
 ## Tiêu chí chấp nhận, giả định và truy vết
 
-- [ ] CHK032 Mỗi FR có ít nhất một AC hoặc SC chứng minh, và mỗi AC trỏ về ít nhất một BR không? [Traceability, Spec §Requirements]
-- [ ] CHK033 Các ngưỡng SC-001 đến SC-008 (AI đề xuất) đã được Human xác nhận và có cách đo cụ thể chưa? [Measurability, Spec §Success Criteria]
-- [ ] CHK034 Các giả định dựa trên hiện trạng (luồng đặt cho phép trùng giờ HT-GAP-03, múi giờ HT-GAP-23, đề bài lệch hệ thống HT-GAP-21) có được ghi kèm nguồn không? [Assumption, Spec §Assumptions]
+- [x] CHK032 Mỗi FR có ít nhất một AC hoặc SC chứng minh, và mỗi AC trỏ về ít nhất một BR không? [Traceability, Spec §Requirements] Đạt: 53/53 AC có mã BR (spec.md:326-622); mỗi FR có AC hoặc SC, ví dụ FR-012 -> AC-2.8, FR-020 -> AC-3.8, AC-4.8, FR-024 -> AC-2.12, SC-006, FR-025 -> AC-1.5, AC-1.6, FR-030 -> AC-6.1 (gỡ rồi thêm lại), FR-031 -> AC-2.16, FR-032 -> AC-4.9, AC-4.10.
+- [x] CHK033 Các ngưỡng SC-001 đến SC-008 (AI đề xuất) đã được Human xác nhận và có cách đo cụ thể chưa? [Measurability, Spec §Success Criteria] Đạt: D-45 (spec.md Clarifications phiên 2026-12-09) xác nhận ngưỡng và cách đo SC-001 đến SC-008; SC-003 khớp D-41.
+- [x] CHK034 Các giả định dựa trên hiện trạng (luồng đặt cho phép trùng giờ HT-GAP-03, múi giờ HT-GAP-23, đề bài lệch hệ thống HT-GAP-21) có được ghi kèm nguồn không? [Assumption, Spec §Assumptions] Đạt: HT-GAP-03 ở spec.md:27-28, 893-895; HT-GAP-23 ở spec.md:33, 673-674, 728-730 (FR-012); HT-GAP-21 ở spec.md:29-32; nguồn chung `context/boi-canh-chung/` (spec.md:22).
 
 ## Notes
 
@@ -71,10 +71,15 @@ lệnh. Các mục là **AI đề xuất**; việc đánh dấu đạt hay khôn
 - Add comments or findings inline
 - Link to relevant resources or documentation
 - Items are numbered sequentially for easy reference
-- Các mục chưa tick theo yêu cầu; việc duyệt từng mục kèm bằng chứng thuộc bước 16 của hướng dẫn.
+- Duyệt bước 16 (2026-12-09): 34/34 mục đạt, tick kèm bằng chứng. 28 mục đạt ngay; CHK011, CHK012, CHK025,
+  CHK029, CHK031 đạt sau khi sửa nhỏ spec và contracts; CHK033 đạt sau quyết định D-45 của Human.
 - Sau vòng clarify 2 (2026-11-25), các mục từng phụ thuộc câu hỏi mở đã có quyết định để đối chiếu khi
   duyệt: CHK001 (OQ-09) theo D-31, FR-031, AC-2.16; CHK014 (OQ-01) theo D-26, FR-026, AC-3.10, AC-3.11;
   CHK015 (OQ-06) theo D-29, FR-029, AC-6.3; CHK019 (OQ-03) theo D-27, FR-027, AC-3.12. Sau vòng clarify 4,
   CHK013 (OQ-05) đối chiếu với D-33, FR-011, AC-4.3, AC-4.11 và CHK021 (OQ-07) đối chiếu với D-32, FR-024,
   AC-2.12 (hai quyết định từ rà soát bảo mật và độ tin cậy của Activity 2). Không còn mục nào phụ thuộc câu
   hỏi Cần xác nhận.
+- Dẫn chiếu số dòng (2026-12-10, Human checkpoint T131, finding M3): dẫn chiếu tới `spec.md`, `plan.md`,
+  `contracts/offers.md`, `quickstart.md` được đồng bộ lại theo các file ngày 2026-12-10 (trước đó theo số dòng
+  sau T004); mỗi vị trí mới đã được đọc lại. Dẫn chiếu tới `research.md`, `data-model.md`, `contracts/README.md`,
+  `contracts/waiting-list.md` vẫn theo số dòng sau T004.

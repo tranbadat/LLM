@@ -76,7 +76,7 @@ Khuyến nghị của AI (HQA-01): **Ready with Known Risks**.
 
 **Vì sao chưa phải Ready for Next Stage:**
 
-- Bản sửa chạm mã xác thực dùng chung và được làm sau Quality Gate của Activity 1. Bản sửa cần được commit và chạy GitHub Actions trên mã commit (RC-01, RC-02).
+- Bản sửa chạm mã xác thực dùng chung và được làm sau Quality Gate của Activity 1. Bản sửa đã được commit và GitHub Actions đạt 69/69 trên mã commit (RC-01, RC-02).
 - Migration nâng cấp trên CSDL đã có dữ liệu chưa được kiểm (RK-04).
 - Chưa có ngưỡng hiệu năng (RK-08).
 - Known Issue đã chấp nhận vẫn còn:

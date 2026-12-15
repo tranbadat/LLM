@@ -11,13 +11,22 @@ import {
 import {
   loadDoctors,
   loadMyAppointments,
+  loadMyOffers,
   loadSlots,
   loadSpecializations,
+  resetOfferPanel,
+  startOfferPolling,
+  stopOfferPolling,
 } from "./views/patient.js";
 import {
+  addWaitlistEntry,
   createSlot,
   loadManageSlots,
+  loadWaitingList,
   renderSlotDoctorOptions,
+  renderWaitlistDoctorOptions,
+  renderWaitlistFormOptions,
+  resetWaitlistPanel,
   loadStaffAppointments,
 } from "./views/staff.js";
 
@@ -43,9 +52,11 @@ function toggleTheme() {
 
 /* ─────────────────────────────  Khung ứng dụng  ───────────────────────────── */
 
+// T129: thêm khu Đề xuất (bệnh nhân) và Danh sách chờ (nhân viên), theo thứ tự xuất hiện trên trang.
 const NAV = {
   patient: [
     ["patientView", "Tổng quan"],
+    ["offerPanel", "Đề xuất"],
     ["doctorList", "Tìm bác sĩ"],
     ["myAppointments", "Lịch của tôi"],
   ],
@@ -53,6 +64,7 @@ const NAV = {
     ["staffView", "Tổng quan"],
     ["staffAppointments", "Lịch hẹn"],
     ["manageSlots", "Lịch làm việc"],
+    ["waitlistPanel", "Danh sách chờ"],
   ],
 };
 
@@ -87,6 +99,11 @@ function renderUserShell() {
 
 async function loadAll() {
   el("apiStatus").textContent = "Đang đồng bộ";
+  // T131 (M1): khu Đề xuất, Danh sách chờ nạp riêng, ngoài Promise.all hiện có (giữ nguyên như HEAD 7c22e0d). Hai hàm
+  // tự bỏ qua khi không đúng vai và không bao giờ ném lỗi (lỗi hiện trong khu của chúng), nên #apiStatus, toast và
+  // kết quả của loadAll không đổi.
+  loadMyOffers();
+  loadWaitingList();
   if (state.user.role === "patient") {
     await Promise.all([loadDoctors(), loadMyAppointments()]);
   } else {
@@ -97,13 +114,27 @@ async function loadAll() {
 
 async function loadAfterLogin() {
   renderUserShell();
+  // T129 (R-11): polling và đếm ngược chỉ chạy khi bệnh nhân đăng nhập; luôn dừng bản cũ trước để không chạy trùng.
+  stopOfferPolling();
   if (state.user.role === "patient") {
     el("slotList").innerHTML = emptyState("Chọn một bác sĩ để xem khung giờ còn trống.");
+    startOfferPolling();
   }
   await loadSpecializations();
   await loadDoctors();
   renderSlotDoctorOptions();
+  renderWaitlistFormOptions();
   await loadAll();
+}
+
+/* T129: dừng hẹn giờ của khu Đề xuất trước khi về màn hình đăng nhập.
+   T131 (L1): xóa thẻ đề xuất, bảng danh sách chờ và trạng thái đang chờ của hai khu, sau khi state.user về null
+   để kết quả về muộn của phiên cũ bị bỏ. */
+function logout() {
+  stopOfferPolling();
+  showLogin();
+  resetOfferPanel();
+  resetWaitlistPanel();
 }
 
 /* Mọi handler đều đi qua đây để lỗi API hiện thành toast thay vì im lặng. */
@@ -120,7 +151,7 @@ function guard(handler) {
 function bindEvents() {
   el("quickAccount").addEventListener("change", fillLoginFromQuickAccount);
   el("loginForm").addEventListener("submit", guard((event) => login(event, loadAfterLogin)));
-  el("logoutBtn").addEventListener("click", showLogin);
+  el("logoutBtn").addEventListener("click", logout);
   el("themeToggle").addEventListener("click", toggleTheme);
 
   el("searchDoctorsBtn").addEventListener("click", guard(loadDoctors));
@@ -130,11 +161,17 @@ function bindEvents() {
   });
   el("slotDate").addEventListener("change", guard(() => loadSlots()));
   el("refreshMyAppointments").addEventListener("click", guard(loadMyAppointments));
+  el("refreshMyOffers").addEventListener("click", guard(loadMyOffers));
 
   el("staffDate").addEventListener("change", guard(loadAll));
   el("loadStaffAppointments").addEventListener("click", guard(loadStaffAppointments));
   el("refreshManageSlots").addEventListener("click", guard(loadManageSlots));
   el("slotForm").addEventListener("submit", guard(createSlot));
+
+  el("waitlistForm").addEventListener("submit", guard(addWaitlistEntry));
+  el("waitlistSpecialization").addEventListener("change", renderWaitlistDoctorOptions);
+  el("waitlistStatusFilter").addEventListener("change", guard(loadWaitingList));
+  el("refreshWaitlist").addEventListener("click", guard(loadWaitingList));
 
   window.addEventListener("medbook:reload", guard(loadAll));
 }

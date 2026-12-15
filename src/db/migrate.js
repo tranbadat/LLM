@@ -54,7 +54,7 @@ async function migrate() {
       on appointments(slot_id)
       where status in ('booked', 'confirmed');
 
-    -- ENT-01 Mục chờ (US-01, BR-02, BR-04). ENT-02 appointment_offers thuộc task Offer Engine.
+    -- ENT-01 Mục chờ (US-01, BR-02, BR-04).
     create table if not exists waiting_list_entries (
       id serial primary key,
       patient_id integer not null references patients(id),
@@ -75,6 +75,61 @@ async function migrate() {
     create index if not exists waiting_list_entries_active_spec_idx
       on waiting_list_entries(specialization_id, created_at, id)
       where status = 'active';
+
+    -- ENT-02 Đề xuất lịch hẹn (D-24): thực thể độc lập, không phải trạng thái của appointments.
+    -- patient_id sao chép từ mục chờ lúc tạo (BR-14, BR-03 e, f); expires_at = created_at + OFFER_TTL_MINUTES (BR-06).
+    create table if not exists appointment_offers (
+      id serial primary key,
+      slot_id integer not null references slots(id),
+      waiting_list_entry_id integer not null references waiting_list_entries(id),
+      patient_id integer not null references patients(id),
+      status varchar(20) not null default 'pending'
+        check (status in ('pending', 'accepted', 'declined', 'expired', 'superseded')),
+      superseded_reason varchar(20) check (superseded_reason in ('slot_taken', 'entry_removed')),
+      created_at timestamptz not null default now(),
+      expires_at timestamptz not null,
+      closed_at timestamptz,
+      appointment_id integer references appointments(id),
+      -- D-35: nguyên nhân có khi và chỉ khi superseded.
+      constraint appointment_offers_superseded_reason_status_check
+        check ((status = 'superseded') = (superseded_reason is not null)),
+      -- BR-07: lịch hẹn có khi và chỉ khi accepted.
+      constraint appointment_offers_appointment_id_check
+        check ((status = 'accepted') = (appointment_id is not null)),
+      constraint appointment_offers_closed_at_check check ((status = 'pending') = (closed_at is null)),
+      constraint appointment_offers_expires_at_check check (expires_at > created_at)
+    );
+
+    -- BR-05 a (D-16), BR-05 b (D-25): lớp phòng thủ cuối của I-W1, I-W2 (AC-2.11, AC-2.14, Nguyên tắc V).
+    create unique index if not exists one_pending_offer_per_slot
+      on appointment_offers(slot_id)
+      where status = 'pending';
+
+    create unique index if not exists one_pending_offer_per_entry
+      on appointment_offers(waiting_list_entry_id)
+      where status = 'pending';
+
+    -- BR-11 (danh sách của bệnh nhân), BR-03 f (đề xuất pending trùng giờ của bệnh nhân).
+    create index if not exists appointment_offers_patient_idx
+      on appointment_offers(patient_id, created_at desc, id desc);
+
+    -- BR-09: lượt quét hết hạn.
+    create index if not exists appointment_offers_pending_expiry_idx
+      on appointment_offers(expires_at)
+      where status = 'pending';
+
+    -- BR-03 e theo bệnh nhân (D-38, D-39).
+    create index if not exists appointment_offers_slot_patient_idx
+      on appointment_offers(slot_id, patient_id);
+
+    -- CR-01 (bước 23, Human 2026-12-15): kiểm trùng giờ của Engine (BR-03 d) và khi chấp nhận (FR-027) tìm lịch hẹn
+    -- đang hoạt động của bệnh nhân và slot cùng ngày; không có hai chỉ mục này thì mỗi lần kiểm quét cả bảng slots.
+    create index if not exists slots_date_idx
+      on slots(date);
+
+    create index if not exists appointments_active_patient_idx
+      on appointments(patient_id)
+      where status in ('booked', 'confirmed');
 
   `);
 }

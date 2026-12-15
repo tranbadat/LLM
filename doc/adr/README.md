@@ -51,6 +51,7 @@ ADR biến kiến thức nằm trong đầu một người thành tài sản chu
 | [005](./005-migration-strategy.md) | Migrate và seed tự động khi khởi động | Chấp nhận (chỉ cho demo) |
 | [006](./006-layered-architecture.md) | Kiến trúc 3 tầng Route - Service - Repository | Chấp nhận |
 | [007](./007-vanilla-frontend.md) | Frontend vanilla JS, không dùng framework | Chấp nhận |
+| [008](./008-offer-engine-in-process.md) | Offer Engine in-process, CSDL là nguồn sự thật, sweeper `setInterval` (tính năng danh sách chờ) | Chấp nhận |
 
 ## Cách thêm ADR mới
 
