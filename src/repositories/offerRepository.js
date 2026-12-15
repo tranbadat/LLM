@@ -297,7 +297,6 @@ async function findPendingByEntry(client, entryId, { forUpdate = false } = {}) {
 }
 
 module.exports = {
-  offerSelect,
   findTopCandidate,
   hasPendingForSlot,
   isCandidateStillValid,

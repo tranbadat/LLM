@@ -22,3 +22,14 @@ test("D-31 sameDateOverlapSql accepts only plain lower-case SQL identifiers as a
     assert.throws(() => sameDateOverlapSql("a_slot", alias), /alias/, `alias ${JSON.stringify(alias)}`);
   }
 });
+
+// CR-09 (bước 23, Human duyệt sửa ngày 2026-12-15): hàm dựng câu SELECT nhận mệnh đề `where` dạng SQL thô chỉ dùng
+// trong chính repository của nó; không được xuất ra để nơi khác không thể ghép dữ liệu người dùng vào câu SQL
+// (Nguyên tắc IV). Chỉ require module, không truy vấn CSDL.
+test("CR-09 Principle IV repositories do not export SELECT builders that take raw SQL where clauses", () => {
+  const offerRepository = require("../src/repositories/offerRepository");
+  const waitingListRepository = require("../src/repositories/waitingListRepository");
+
+  assert.equal(Object.hasOwn(offerRepository, "offerSelect"), false);
+  assert.equal(Object.hasOwn(waitingListRepository, "entrySelect"), false);
+});

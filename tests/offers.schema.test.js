@@ -163,3 +163,24 @@ test("R-12 resetData() empties appointment_offers", async () => {
 
   assert.equal(await countOffers(), 0);
 });
+
+// CR-01 (bước 23, Human duyệt sửa ngày 2026-12-15): kiểm trùng giờ (BR-03 d của Engine, FR-027 khi chấp nhận) lọc theo
+// lịch hẹn đang hoạt động của một bệnh nhân và slot cùng ngày; thiếu hai chỉ mục này thì mỗi lần Engine chạy quét cả
+// bảng slots trong lúc giữ khóa slot.
+test("CR-01 BR-03 d FR-027 migrate() creates the indexes used by the overlap checks", async () => {
+  await migrate();
+  await migrate();
+
+  const result = await pool.query(
+    `select indexname, indexdef from pg_indexes
+     where schemaname = 'public' and indexname in ('slots_date_idx', 'appointments_active_patient_idx')
+     order by indexname`,
+  );
+  const byName = Object.fromEntries(result.rows.map((row) => [row.indexname, row.indexdef]));
+
+  assert.match(byName.slots_date_idx ?? "", /ON public\.slots USING btree \(date\)$/);
+  assert.match(
+    byName.appointments_active_patient_idx ?? "",
+    /ON public\.appointments USING btree \(patient_id\) WHERE .*'booked'.*'confirmed'/,
+  );
+});

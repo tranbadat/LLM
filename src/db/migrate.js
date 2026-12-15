@@ -122,6 +122,15 @@ async function migrate() {
     create index if not exists appointment_offers_slot_patient_idx
       on appointment_offers(slot_id, patient_id);
 
+    -- CR-01 (bước 23, Human 2026-12-15): kiểm trùng giờ của Engine (BR-03 d) và khi chấp nhận (FR-027) tìm lịch hẹn
+    -- đang hoạt động của bệnh nhân và slot cùng ngày; không có hai chỉ mục này thì mỗi lần kiểm quét cả bảng slots.
+    create index if not exists slots_date_idx
+      on slots(date);
+
+    create index if not exists appointments_active_patient_idx
+      on appointments(patient_id)
+      where status in ('booked', 'confirmed');
+
   `);
 }
 

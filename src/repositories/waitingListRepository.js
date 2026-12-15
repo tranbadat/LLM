@@ -136,7 +136,6 @@ async function markRemoved(client, entryId) {
 
 module.exports = {
   PRIORITY_RANK,
-  entrySelect,
   findPatientById,
   findDetailedById,
   list,
