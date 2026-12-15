@@ -362,4 +362,5 @@ lý do loại ở research R-02.
   Human checkpoint T131); sửa P-1 (`pool.on("error")`, 2026-12-11); Human xác nhận thử tay K-8 đạt và đóng T131
   (2026-12-11). Phase 13 (bước 22, CT-10): T132 đến T138 đã xong, 275 test đạt, coverage đạt D-54; Human duyệt
   các AI đề xuất của bước 22 (2026-12-11; `tasks.md` T132, T134, T135; `bai-nop/day3/03-testing-package.md` mục 6).
-  Việc kế tiếp: Phase 14 (T139 đến T141).
+  Phase 14 (2026-12-15): T139 đạt (không vi phạm constitution); Human xác nhận T140 (quickstart K-0 đến K-7b) và T141
+  (K-8, SC-007, SC-008) đạt. Việc kế tiếp: bước 23 (code review).
