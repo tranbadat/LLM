@@ -69,6 +69,8 @@ async function cancelAppointment({ appointmentId, user }) {
       throw httpError(409, "Lịch hẹn đã bị hủy");
     }
 
+    // T144 (Constitution V; CR-16): khóa dòng slot trước khi đổi slots.status, theo thứ tự lịch hẹn -> slot sẵn có.
+    await slotRepository.findForUpdate(client, appointment.slot_id);
     await appointmentRepository.updateStatus(client, id, "cancelled");
     await slotRepository.updateStatus(client, appointment.slot_id, "available");
     await client.query("commit");

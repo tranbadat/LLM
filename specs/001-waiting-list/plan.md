@@ -68,7 +68,7 @@ trong giao dịch có khóa dòng; múi giờ tính toán Asia/Ho_Chi_Minh (D-21
 thông báo lỗi tiếng Việt không lộ SQL; chạy bằng một lệnh
 
 **Scale/Scope**: quy mô demo (5 bệnh nhân, 6 bác sĩ, 12 slot mẫu); thiết kế có chỉ mục để chịu được vài
-nghìn mục chờ và đề xuất trong một tiến trình; 6 user story, 32 FR, 53 tiêu chí chấp nhận
+nghìn mục chờ và đề xuất trong một tiến trình; 6 user story, 33 FR, 53 tiêu chí chấp nhận
 
 ## Constitution Check
 
@@ -122,7 +122,7 @@ package.json                                SỬA (CT-01): script test chạy te
 .env.example                                SỬA: thêm OFFER_TTL_MINUTES, OFFER_SWEEP_INTERVAL_SECONDS
 src/
   db/pool.js                                SỬA (phát hiện P-1, Human quyết định tại checkpoint T131, 2026-12-11): listener ghi log trên mọi kết nối (pool.on("connect"); phần kết nối đang mượn sửa ngày 2026-12-15), CSDL cắt kết nối thì tiến trình không sập
-  db/migrate.js                             SỬA: thêm 2 bảng, chỉ mục (if not exists); ENT-01 đã có (CT-01)
+  db/migrate.js                             SỬA: thêm 2 bảng, chỉ mục (if not exists); ENT-01 đã có (CT-01); hai chỉ mục kiểm trùng giờ (CR-01, bước 23)
   db/seed.js                                SỬA: resetData() truncate thêm 2 bảng mới; ENT-01 đã có (CT-01)
   engine/offerConfig.js                     MỚI: đọc và kiểm tra cấu hình, hằng số lead time, múi giờ
   engine/offerEngine.js                     MỚI: handleSlotFreed, handleSlotFreedAfterCommit, evaluateSlot, TRIGGER_REASON
@@ -136,11 +136,12 @@ src/
   repositories/slotOverlap.js               MỚI (checkpoint T082, F6): mảnh SQL trùng giờ nửa mở cùng ngày (D-31, FR-031), dùng chung cho offerRepository và hasActiveOverlap
   services/waitingListService.js            MỚI (CT-01 phần thêm, xem): thêm, xem, gỡ mục chờ (BR-02, BR-14)
   services/offerService.js                  MỚI: my-offers, accept, decline (BR-07, BR-08, BR-10, BR-14)
-  services/appointmentService.js            SỬA nội bộ: sau commit hủy gọi offerEngine.handleSlotFreedAfterCommit
+  services/appointmentService.js            SỬA nội bộ: sau commit hủy gọi offerEngine.handleSlotFreedAfterCommit; khóa slot trước khi đổi (T144)
   services/slotService.js                   SỬA nội bộ: nhánh mở lại, chặn giờ trong giao dịch; sau commit gọi Engine
   services/authService.js                   SỬA (DF-01): header ngoài khoảng integer trả 401
   routes/waitingList.routes.js              MỚI (CT-01 phần API-01, API-02): API-01, API-02, API-03
   routes/offers.routes.js                   MỚI: API-04, API-05, API-06
+  middleware/bodyParseErrors.js             MỚI (T143, Phase 15 Convergence): lỗi đọc body của API mới trả thông báo tiếng Việt
   utils/safeError.js                        MỚI (CT-01): đổi lỗi không lường trước thành 500 "Lỗi máy chủ"
   utils/validate.js                         SỬA (CT-01, DF-01): toPositiveInt, isPostgresInt
 public/
@@ -162,7 +163,9 @@ tests/
   helpers/sweepFixtures.js                  MỚI (checkpoint sau Phase 11, AI đề xuất): helper dùng chung của hai file test lượt quét
   offerConfig.unit.test.js                  MỚI: cấu hình (T007)
   offerConfig.startup.test.js               MỚI: khởi động với cấu hình sai (T008)
-  offers.schema.test.js                     MỚI: lược đồ ENT-02 (T009)
+  offers.schema.test.js                     MỚI: lược đồ ENT-02 (T009); chỉ mục kiểm trùng giờ (CR-01)
+  slotOverlap.unit.test.js                  MỚI (checkpoint T082, F6): mảnh SQL trùng giờ; repository không export hàm nhận SQL thô (CR-09)
+  bodyParseErrors.test.js                   MỚI (T143): lỗi đọc body của API mới, endpoint cũ giữ hành vi
   offerEngine.test.js                       MỚI: Engine, gồm test đồng thời (T024 đến T037)
   offerTriggers.test.js                     MỚI: kích hoạt sau commit (T043 đến T048)
   offerService.unit.test.js                 MỚI: unit test offerService (T053)
@@ -367,4 +370,6 @@ lý do loại ở research R-02.
   (K-8, SC-007, SC-008) đạt. Sửa nốt P-1 cho kết nối đang được mượn (Human quyết định 2026-12-15; 276 test đạt).
   Bước 23 (code review, 2026-12-15): 19 issue (0 Critical, 1 Major, 18 Minor, `bai-nop/day3/04-code-review-report.md`);
   Human duyệt sửa CR-01 (hai chỉ mục kiểm trùng giờ), CR-08, CR-09, còn lại TECH DEBT; 278 test đạt. Việc kế tiếp:
-  bước 24 (`/speckit-converge`).
+  bước 24 (`/speckit-converge`, 2026-12-15): không có gap mới so với spec; hai gap `contradicts` trái câu MUST của
+  constitution (CR-03, CR-16) thành Phase 15 Convergence T143, T144, Human quyết định sửa; đã sửa, 283 test đạt.
+  Việc kế tiếp: bước 25 (đóng gói tài liệu phát triển).

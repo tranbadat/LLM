@@ -177,7 +177,10 @@ DEBT với lý do ở cột Phân loại của mục 3).
 | CR-01 | FIX NOW | `src/db/migrate.js` thêm `slots_date_idx` và `appointments_active_patient_idx` (`create index if not exists`). Test mới `tests/offers.schema.test.js` "CR-01 BR-03 d FR-027 migrate() creates the indexes used by the overlap checks": đỏ trước khi sửa (không có chỉ mục), xanh sau khi sửa; đột biến bỏ từng chỉ mục (chạy trên CSDL mới, bản gốc khôi phục, sha khớp) đều làm test đỏ |
 | CR-08 | FIX NOW | `specs/001-waiting-list/plan.md` dòng III của Constitution Check ghi diễn giải: vị từ SQL của BR-03, BR-04, BR-05 b, BR-09, BR-10 nằm ở repository vì phải chọn theo tập dưới khóa dòng; chủ của luật là CMP-01, CMP-02, CMP-07, repository chỉ là điểm thực thi |
 | CR-09 | FIX NOW | Bỏ `offerSelect` khỏi `module.exports` của `src/repositories/offerRepository.js` và `entrySelect` khỏi `src/repositories/waitingListRepository.js`. Test mới `tests/slotOverlap.unit.test.js` "CR-09 Principle IV repositories do not export SELECT builders that take raw SQL where clauses": đỏ trước khi sửa, xanh sau khi sửa |
-| CR-02 đến CR-07, CR-10 đến CR-19 | TECH DEBT | Không sửa trong nhánh này; lý do ở cột Phân loại của mục 3 |
+| CR-02, CR-04 đến CR-07, CR-10 đến CR-15, CR-17 đến CR-19 | TECH DEBT | Không sửa trong nhánh này; lý do ở cột Phân loại của mục 3 |
+| CR-03 | TECH DEBT ở bước 23; **sửa ở bước 24** | `/speckit-converge` xếp là gap `contradicts` trái câu MUST "Thông báo lỗi" của constitution, chưa được giải thích; Human quyết định ngày 2026-12-15 thêm task T143 và sửa: `src/middleware/bodyParseErrors.js`, chỉ cho API mới; endpoint cũ giữ hành vi (Nguyên tắc I); test `tests/bodyParseErrors.test.js` |
+| CR-16 | TECH DEBT ở bước 23; **sửa ở bước 24** | `/speckit-converge` xếp là gap `contradicts` trái Nguyên tắc V; Human quyết định ngày 2026-12-15 thêm task T144 và sửa: `cancelAppointment` khóa slot bằng `findForUpdate` trước khi đổi trạng thái; test T144 trong `tests/offerTriggers.test.js` |
 
 Kiểm chứng sau khi sửa: `npm test` hai lần trên CSDL kiểm thử riêng mới: 278 test, 278 đạt, 0 lỗi, 0 bỏ qua (thêm 2
-test so với 276 trước bước 23); `npx eslint .` sạch; CSDL tạm đã xóa.
+test so với 276 trước bước 23); `npx eslint .` sạch; CSDL tạm đã xóa. Sau T143, T144 (bước 24): 283 test, 283 đạt
+hai lần.

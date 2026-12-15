@@ -8,6 +8,7 @@ const doctorRoutes = require("./src/routes/doctors.routes");
 const appointmentRoutes = require("./src/routes/appointments.routes");
 const waitingListRoutes = require("./src/routes/waitingList.routes");
 const offerRoutes = require("./src/routes/offers.routes");
+const { bodyParseErrors } = require("./src/middleware/bodyParseErrors");
 const { getOfferConfig } = require("./src/engine/offerConfig");
 const offerSweeper = require("./src/engine/offerSweeper");
 
@@ -16,6 +17,8 @@ const PORT = Number(process.env.PORT || 4300);
 const app = express();
 
 app.use(express.json());
+// T143: lỗi đọc body của API mới trả thông báo tiếng Việt; endpoint hiện có giữ hành vi cũ (Nguyên tắc I).
+app.use(bodyParseErrors);
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/health", async (req, res, next) => {

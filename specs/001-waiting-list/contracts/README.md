@@ -41,6 +41,9 @@ Offer Engine và sweeper không có endpoint (không có API kích hoạt thủ 
   HT-GAP-11); không hợp lệ thì xử lý như không tìm thấy.
 - Route không ghép `...req.body` vào tham số (tránh HT-GAP-07); chỉ đọc đúng các trường đã khai báo.
 - Lỗi không lường trước trả 500 `Lỗi máy chủ`, không lộ thông báo PostgreSQL (HT-GAP-06).
+- Body JSON hỏng, quá lớn hoặc dùng charset, encoding lạ gửi tới endpoint mới trả thông báo tiếng Việt cố định
+  (400, 413, 415), không lộ thông điệp kỹ thuật của body-parser; 16 endpoint hiện có giữ hành vi cũ (Nguyên tắc I;
+  T143, Human quyết định ngày 2026-12-15 sau `/speckit-converge`).
 - Lỗi của Offer Engine khi được gọi sau commit (sau hủy, mở lại, từ chối, gỡ mục chờ) không đổi response
   của endpoint gọi nó; chỉ được ghi log mức error kèm mã slot và lý do kích hoạt (D-32).
 - `expiresAt` của mọi đề xuất bằng `createdAt` cộng `OFFER_TTL_MINUTES`, là số nguyên 1 đến 29 phút, mặc định
@@ -69,6 +72,9 @@ Offer Engine và sweeper không có endpoint (không có API kích hoạt thủ 
 | 409 | `Đề xuất đã hết hạn` | API-05, API-06 | AC-3.6 (API-05); MA-04 (API-06, D-44) |
 | 409 | `Khung giờ không còn khả dụng` | API-05, API-06 (D-34); API-05 khi slot đã bắt đầu (D-46) | AC-3.2, AC-3.3, AC-3.4, AC-4.9; FR-033 |
 | 409 | `Đã có lịch hẹn khác trùng giờ` | API-05 | AC-3.12 |
+| 400 | `Dữ liệu gửi lên không hợp lệ` (body JSON hỏng hoặc không đọc được) | API-01, API-03, API-05, API-06 | FR-025; T143 (CR-03) |
+| 413 | `Dữ liệu gửi lên quá lớn` | API-01, API-03, API-05, API-06 | FR-025; T143 (CR-03) |
+| 415 | `Định dạng dữ liệu không được hỗ trợ` (charset hoặc encoding lạ) | API-01, API-03, API-05, API-06 | FR-025; T143 (CR-03) |
 | 500 | `Lỗi máy chủ` | mọi endpoint mới | FR-025 |
 
 Cột "Tiêu chí" ghi MA-04 cho lỗi không có AC riêng: MA-xx là điểm còn thiếu AC của

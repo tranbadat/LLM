@@ -671,3 +671,37 @@ test("FR-024 HT-API-11 reopening a blocked slot with an invalid time still gets 
   assert.deepEqual(calls, []);
   assert.deepEqual(await listOffers(slot.id), []);
 });
+
+// ---------- T144 (Phase 15 Convergence; CR-16; Human quyết định sửa ngày 2026-12-15) ----------
+
+// Câu lệnh của backend đang chờ khóa trong CSDL này (null nếu chưa có).
+async function lockWaitingQuery() {
+  const result = await pool.query(
+    `select query from pg_stat_activity
+     where datname = current_database() and wait_event_type = 'Lock' and pid <> pg_backend_pid()`,
+  );
+  return result.rows.length > 0 ? result.rows[0].query : null;
+}
+
+test("T144 Principle V cancelling locks the slot row with select ... for update before writing slots.status and keeps the HT-API-16 response", { timeout: LOCK_TEST_TIMEOUT_MS }, async () => {
+  const slot = await slotAt(HUNG, "09:00", "09:30");
+  const booked = await book(LINH, slot.id);
+  const holder = await pool.connect();
+  let cancelling = null;
+  try {
+    await holder.query("begin");
+    await holder.query("select id from slots where id = $1 for update", [slot.id]);
+    cancelling = cancelAs(booked.id, USERS.LINH);
+    await waitUntil(async () => (await lockWaitingQuery()) !== null, LOCK_TEST_TIMEOUT_MS / 2, "hủy lịch không chờ khóa slot");
+
+    assert.match(await lockWaitingQuery(), /from slots where id = \$1 for update/);
+  } finally {
+    await holder.query("rollback");
+    holder.release();
+  }
+
+  const result = await cancelling;
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body, { data: { ...booked, status: "cancelled" } });
+  assert.equal(await slotStatus(slot.id), "available");
+});
