@@ -284,10 +284,11 @@ thay đổi slot; tách `offerEngine` thành worker tiêu thụ sự kiện; swe
   mặc định giữ độ trễ trong 60 giây (D-12), chu kỳ đặt sát 60 có thể vượt (hạn chế đã chấp nhận ở D-41). Một cờ "đang chạy" trong tiến trình bỏ qua lượt mới khi lượt trước
   chưa xong; cờ này chỉ là trạng thái điều phối, không phải dữ liệu nghiệp vụ (D-24 vẫn giữ). Mỗi lượt tự bắt lỗi,
   ghi log mức error rồi lượt sau vẫn chạy; không có giám sát ngoài log và `GET /health` giữ nguyên hợp đồng (Human
-  D-42). Kết nối đang rảnh trong pool bị PostgreSQL cắt (khởi động lại hoặc tắt CSDL, mã `57P01`) được
-  `pool.on("error")` của `src/db/pool.js` ghi log mức error; pool tự bỏ kết nối hỏng và mở kết nối mới ở lần truy vấn
-  sau, nên tiến trình không sập và lượt quét sau vẫn chạy (phát hiện P-1 khi thử tay K-8; Human quyết định sửa tại
-  checkpoint T131, 2026-12-11). `startSweeper()` chạy lượt quét đầu tiên ngay khi được gọi (trong `start()`, sau migrate và seed), rồi lặp mỗi
+  D-42). Kết nối bị PostgreSQL cắt (khởi động lại hoặc tắt CSDL, mã `57P01`), dù đang rảnh trong pool hay đang được
+  mượn giữa hai câu lệnh, được listener mà `src/db/pool.js` gắn vào mọi kết nối (`pool.on("connect")`) ghi log mức
+  error; câu lệnh kế tiếp trên kết nối hỏng bị từ chối như một lỗi CSDL thường, pool tự bỏ kết nối hỏng và mở kết nối
+  mới ở lần truy vấn sau, nên tiến trình không sập và lượt quét sau vẫn chạy (phát hiện P-1 khi thử tay K-8; Human
+  quyết định sửa phần kết nối rảnh tại checkpoint T131, 2026-12-11, và phần kết nối đang mượn ngày 2026-12-15). `startSweeper()` chạy lượt quét đầu tiên ngay khi được gọi (trong `start()`, sau migrate và seed), rồi lặp mỗi
   `OFFER_SWEEP_INTERVAL_SECONDS` giây, nên đề xuất quá hạn trong lúc ứng dụng dừng (MA-03) được xử lý ngay khi khởi
   động (**Human quyết định D-50**, 2026-12-10, CX-05).
 - **Rationale**: đúng D-09, D-12, D-34; câu lệnh có điều kiện và chỉ mục duy nhất làm nhiều lượt quét hoặc

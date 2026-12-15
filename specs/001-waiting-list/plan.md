@@ -121,7 +121,7 @@ server.js                                   SỬA: gắn 2 router mới (API-01,
 package.json                                SỬA (CT-01): script test chạy tests/run-serial.js; không thêm dependency
 .env.example                                SỬA: thêm OFFER_TTL_MINUTES, OFFER_SWEEP_INTERVAL_SECONDS
 src/
-  db/pool.js                                SỬA (phát hiện P-1, Human quyết định tại checkpoint T131, 2026-12-11): pool.on("error") ghi log khi CSDL cắt kết nối rảnh, tiến trình không sập
+  db/pool.js                                SỬA (phát hiện P-1, Human quyết định tại checkpoint T131, 2026-12-11): listener ghi log trên mọi kết nối (pool.on("connect"); phần kết nối đang mượn sửa ngày 2026-12-15), CSDL cắt kết nối thì tiến trình không sập
   db/migrate.js                             SỬA: thêm 2 bảng, chỉ mục (if not exists); ENT-01 đã có (CT-01)
   db/seed.js                                SỬA: resetData() truncate thêm 2 bảng mới; ENT-01 đã có (CT-01)
   engine/offerConfig.js                     MỚI: đọc và kiểm tra cấu hình, hằng số lead time, múi giờ
@@ -171,7 +171,8 @@ tests/
   offerSweeper.unit.test.js                 MỚI: hẹn giờ của sweeper (T083)
   offerSweeper.test.js                      MỚI: lượt quét (T084 đến T091; cổng AC-4.7 sửa theo F7 ở checkpoint sau Phase 11)
   offerSweeperLocking.test.js               MỚI (checkpoint sau Phase 11, AI đề xuất tách file): khóa của lượt quét (D-51, F1, F3)
-  dbPool.test.js                            MỚI (P-1, checkpoint T131): CSDL cắt kết nối rảnh của pool thì server không sập, /health vẫn trả 200
+  dbPool.test.js                            MỚI (P-1, checkpoint T131; 2026-12-15): CSDL cắt kết nối rảnh hoặc đang mượn thì tiến trình không sập
+  helpers/checkedOutClientProbe.js          MỚI (P-1, 2026-12-15): tiến trình con mượn kết nối rồi để CSDL cắt kết nối đó
   myOffers.test.js                          MỚI: API-04 (T095 đến T098)
   waitlistMonitor.test.js                   MỚI: pendingOffer của API-02 (T101 đến T103)
   waitlistRemove.test.js                    MỚI: API-03 (T105 đến T114)
@@ -363,4 +364,5 @@ lý do loại ở research R-02.
   (2026-12-11). Phase 13 (bước 22, CT-10): T132 đến T138 đã xong, 275 test đạt, coverage đạt D-54; Human duyệt
   các AI đề xuất của bước 22 (2026-12-11; `tasks.md` T132, T134, T135; `bai-nop/day3/03-testing-package.md` mục 6).
   Phase 14 (2026-12-15): T139 đạt (không vi phạm constitution); Human xác nhận T140 (quickstart K-0 đến K-7b) và T141
-  (K-8, SC-007, SC-008) đạt. Việc kế tiếp: bước 23 (code review).
+  (K-8, SC-007, SC-008) đạt. Sửa nốt P-1 cho kết nối đang được mượn (Human quyết định 2026-12-15; 276 test đạt).
+  Việc kế tiếp: bước 23 (code review).

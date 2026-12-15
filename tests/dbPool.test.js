@@ -117,3 +117,33 @@ test(
     }
   },
 );
+
+// P-1, phần kết nối đang được mượn (rủi ro còn lại ghi ở checkpoint T131; Human quyết định sửa ngày 2026-12-15):
+// pg-pool gỡ listener "error" của kết nối khi cho mượn, nên nếu CSDL cắt kết nối giữa hai câu lệnh của một giao dịch
+// thì sự kiện "error" không có ai nhận và tiến trình sập. Chạy trong tiến trình con để lỗi đó không làm sập trình chạy test.
+const PROBE_PATH = path.join(__dirname, "helpers", "checkedOutClientProbe.js");
+
+function runProbe() {
+  const env = { ...process.env, PGAPPNAME: `${CHILD_APP_NAME}_probe` };
+  const child = spawn(process.execPath, [PROBE_PATH], { env, stdio: ["ignore", "pipe", "pipe"] });
+  const output = { stdout: "", stderr: "" };
+  child.stdout.on("data", (chunk) => {
+    output.stdout += chunk;
+  });
+  child.stderr.on("data", (chunk) => {
+    output.stderr += chunk;
+  });
+  return new Promise((resolve) => child.once("exit", (code) => resolve({ code, ...output })));
+}
+
+test(
+  "P-1 R-07 PostgreSQL cắt kết nối đang được mượn giữa hai câu lệnh (57P01) thì tiến trình không sập, ghi log, câu lệnh kế tiếp trên kết nối đó bị từ chối và pool vẫn truy vấn được",
+  { timeout: LOCK_TEST_TIMEOUT_MS },
+  async () => {
+    const { code, stdout, stderr } = await runProbe();
+
+    assert.equal(code, 0, `tiến trình sập khi CSDL cắt kết nối đang mượn: ${stderr}`);
+    assert.match(stderr, new RegExp(ADMIN_SHUTDOWN), "lỗi kết nối phải được ghi log kèm mã 57P01");
+    assert.deepEqual(JSON.parse(stdout.trim()), { nextQueryRejected: true, poolStillQueries: true });
+  },
+);
