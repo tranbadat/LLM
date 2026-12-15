@@ -5,9 +5,8 @@
 **Người thực hiện**: Trần Bá Đạt - MSSV 20252129M - Cá nhân - IT5433, Day 2 (WB-2)
 
 Hướng dẫn này mô tả các kịch bản chứng minh tính năng chạy đúng từ đầu đến cuối, sau khi hiện thực xong
-(Phần B của hướng dẫn khóa học). Trạng thái ngày 2026-12-09: CT-01 (API-01, API-02) đã hiện thực ở workshop Day 3
-nên K-1 chạy được (trừ `pendingOffer` thật, CT-08); các kịch bản còn lại chạy được sau khi hiện thực các CT tương ứng
-của `tasks.md` (T140, T141). Kết quả kỳ vọng là căn cứ để viết test (Nguyên tắc VIII) và để thử tay. Kịch bản và
+(Phần B của hướng dẫn khóa học). Trạng thái ngày 2026-12-15: đã hiện thực đủ CT-01 đến CT-10; K-0 đến K-7b chạy đạt ở T140, K-8 ở T131 và T141
+(Human xác nhận, `tasks.md`). Kết quả kỳ vọng là căn cứ để viết test (Nguyên tắc VIII) và để thử tay. Kịch bản và
 giá trị cấu hình thử nghiệm là **AI đề xuất**.
 
 ## 1. Điều kiện trước
@@ -165,8 +164,8 @@ trong danh sách lịch hẹn của mình với đúng hình thức đã chọn.
 Danh sách chờ (AC-5.1).
 
 Lưu ý khi thử mở lại slot (ghi nhận khi thử tay K-8 tại T131, 2026-12-10): nút "Mở lại" chỉ thành công với slot đã
-"Chặn giờ"; slot đang có lịch hẹn bị từ chối "Không thể mở lại khung giờ đang có lịch hẹn" (HT-API-16, Nguyên tắc
-I). Slot dùng để thử phải bắt đầu sau thời điểm hiện tại ít nhất 30 phút (FR-017, `LEAD_TIME_MINUTES`); slot đã
+"Chặn giờ"; slot đang có lịch hẹn bị từ chối "Không thể mở lại khung giờ đang có lịch hẹn" (HT-API-11, Nguyên tắc
+I). Slot dùng để thử phải bắt đầu sau thời điểm hiện tại ít nhất 30 phút (FR-009, `LEAD_TIME_MINUTES`); slot đã
 bắt đầu hoặc bắt đầu trong vòng 30 phút không được đề xuất, đó là hành vi đúng.
 
 Đo SC-007 (D-45): bấm giờ từ lúc An mở danh sách đề xuất tới khi thao tác Chấp nhận (hoặc Từ chối) hoàn tất bằng

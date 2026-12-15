@@ -33,7 +33,7 @@ dependency.
 | Loại | Nội dung |
 | --- | --- |
 | **Human quyết định** | D-24: phương án B và các ràng buộc thiết kế đi kèm; D-01 đến D-23, D-25, D-26 đến D-31, D-32 đến D-34, D-35 đến D-37, D-38 đến D-54 (Clarifications của spec, bảy phiên; D-38 đến D-46 chốt các điểm còn mở trước `/speckit-tasks`, phiên 2026-12-09; D-47, D-48 chốt ở checkpoint T042 và ghi vào phiên 2026-12-09; D-49 đến D-54 ở phiên 2026-12-10; D-32, D-33 từ rà soát bảo mật và độ tin cậy Activity 2); danh mục BR-01 đến BR-16. D-34 quyết định việc sweeper và thao tác chấp nhận, từ chối chuyển đề xuất sang `superseded` khi slot đã bị giữ; D-49, D-50 (phiên 2026-12-10) chốt `lock_timeout` và thời điểm lượt quét đầu tiên của CMP-02; D-51 (phiên 2026-12-10, checkpoint sau Phase 11) chốt việc CMP-02 khóa slot trước bằng `for update skip locked`; D-52, D-53 (phiên 2026-12-10, Human checkpoint T119) chốt bố cục thẻ đề xuất và nhãn tiếng Việt trên giao diện (CMP-11, `research.md` R-11); D-54 (phiên 2026-12-10, Human checkpoint T131) chốt cách đo và ngưỡng coverage của T138 (`research.md` R-10) |
-| **AI đề xuất** (chờ Human checkpoint) | Ma trận trade-off; thứ tự kiểm tra trong giao dịch chấp nhận và cách gỡ mục chờ thực hiện D-26, D-27, D-29 (R-13); vị trí `src/engine/` (R-02); chờ Engine đồng bộ sau commit (R-03); đưa nhánh mở lại slot vào giao dịch (R-04); thuật toán khóa khi chọn ứng viên (R-05); cách tính múi giờ (R-06); thứ tự các bước quét (R-07); thời điểm đọc cấu hình (R-08); helper lỗi an toàn (R-09); đường dẫn, mã lỗi của endpoint mới (`contracts/`); tên cột, chỉ mục (`data-model.md`); đặt hàm khóa dòng bệnh nhân ở CMP-04 (T039). Chu kỳ quét 30 giây, khoảng 5 đến 60 và biến `OFFER_SWEEP_INTERVAL_SECONDS` từng là AI đề xuất, nay Human đã chốt ở D-41 |
+| **AI đề xuất** (không có mã quyết định riêng; đã hiện thực, Human rà diff ở các checkpoint T042, T082, T119, T131 của `tasks.md`) | Ma trận trade-off; thứ tự kiểm tra trong giao dịch chấp nhận và cách gỡ mục chờ thực hiện D-26, D-27, D-29 (R-13); vị trí `src/engine/` (R-02); chờ Engine đồng bộ sau commit (R-03); đưa nhánh mở lại slot vào giao dịch (R-04); thuật toán khóa khi chọn ứng viên (R-05); cách tính múi giờ (R-06); thứ tự các bước quét (R-07); thời điểm đọc cấu hình (R-08); helper lỗi an toàn (R-09); đường dẫn, mã lỗi của endpoint mới (`contracts/`); tên cột, chỉ mục (`data-model.md`); đặt hàm khóa dòng bệnh nhân ở CMP-04 (T039). Chu kỳ quét 30 giây, khoảng 5 đến 60 và biến `OFFER_SWEEP_INTERVAL_SECONDS` từng là AI đề xuất, nay Human đã chốt ở D-41 |
 | **Cần xác nhận** | Không còn câu hỏi nghiệp vụ: OQ-01 đến OQ-09 đều đã có quyết định của Human (D-25 đến D-33). Năm điểm thiết kế mức hiện thực CX-01 đến CX-05 (`lock_timeout` của lượt quét, nhãn tiếng Việt trên giao diện, thời điểm soạn ADR-008, cách đo coverage, thời điểm lượt quét đầu tiên) ghi ở `tasks.md` kèm lý do và người trả lời: CX-03 đã giải quyết (2026-12-09), CX-01, CX-05, CX-02 và CX-04 đã chốt (Human D-49, D-50, D-53, D-54, phiên 2026-12-10); không còn điểm CX nào mở |
 
 ## Technical Context
@@ -82,14 +82,17 @@ nghìn mục chờ và đề xuất trong một tiến trình; 6 user story, 33 
 | II. Không thêm dependency runtime | `package.json` giữ `express`, `pg`; sweeper dùng `setInterval` có sẵn; không có broker (phương án C bị loại) | PASS | PASS |
 | III. Phân lớp, không nhảy tầng | Route mới chỉ nhận, trả HTTP; `waitingListService`, `offerService` chứa luật và giao dịch; repository mới chỉ chứa SQL tham số hóa. Diễn giải đã duyệt (CR-08 bước 23, Human 2026-12-15): điều kiện lọc, thứ tự chọn ứng viên (BR-03, BR-04, BR-05 b) và điều kiện của hai bước quét (BR-09, BR-10) được viết thành vị từ SQL trong `offerRepository`, `waitingListRepository` vì phải chọn và đổi theo tập dưới khóa dòng; chủ của các luật này là CMP-01, CMP-02, CMP-07 theo bảng "Quy tắc và thành phần chịu trách nhiệm", repository chỉ là điểm thực thi (cột riêng của bảng đó, dòng VI), không quyết định nhánh nghiệp vụ hay mã HTTP; Engine ở `src/engine/` là thành phần lá, chỉ phụ thuộc repository, không `require` service hay route; sweeper chỉ gọi Engine, repository, `db/pool` và cấu hình của tầng con (constitution v1.0.3); service gọi Engine một chiều nên không có service gọi service và không có vòng phụ thuộc (R-02, D-24) | PASS | PASS |
 | IV. SQL thuần, tham số hóa | Mọi truy vấn mới dùng `$1, $2, ...`; múi giờ, thời hạn truyền bằng tham số; không ORM | PASS | PASS |
-| V. Đổi trạng thái đồng thời an toàn | Chấp nhận: giao dịch khóa slot, cập nhật có điều kiện; mở lại slot: đưa vào giao dịch có khóa (R-04, lấp HT-GAP-10 cho nhánh này); từ chối, hết hạn, gỡ: câu lệnh có điều kiện; chỉ mục duy nhất từng phần cho BR-02, BR-05 (slot và mục chờ) cùng chỉ mục hiện có `one_active_appointment_per_slot` | PASS | PASS |
+| V. Đổi trạng thái đồng thời an toàn | Chấp nhận: giao dịch khóa slot, cập nhật có điều kiện; mở lại slot: đưa vào giao dịch có khóa (R-04, lấp HT-GAP-10 cho nhánh này); từ chối, hết hạn, gỡ: câu lệnh có điều kiện; chỉ mục duy nhất từng phần cho BR-02, BR-05 (slot và mục chờ) cùng chỉ mục hiện có `one_active_appointment_per_slot`; hủy lịch: khóa dòng slot bằng `select ... for update` trước khi đổi `slots.status`, theo thứ tự lịch hẹn -> slot (T144, CR-16, Phase 15) | PASS | PASS |
 | VI. Mọi quy tắc có mã, nguồn, chủ | BR-01 đến BR-16 có mã, nguồn D-xx và đúng một thành phần chịu trách nhiệm, thành phần khác chỉ là điểm thực thi ghi ở cột riêng (`/speckit-analyze` C2) (bảng "Quy tắc và thành phần chịu trách nhiệm" bên dưới); điểm chưa quyết ghi OQ-xx | PASS | PASS |
 | VII. Tài liệu trước, code sau | Phần A chỉ sinh tài liệu; quyết định D-26 đến D-31 đã được áp vào spec, research, data model, contracts trước khi có code; D-32, D-33 (Activity 2) cũng đã được áp vào tài liệu trước khi có code; D-38 đến D-46 (phiên 2026-12-09) và các finding của `/speckit-analyze` được áp vào tài liệu ở bước 15 và T004 trước CT-02 | PASS | PASS |
 | VIII. Kiểm thử từ tiêu chí | Mỗi AC có mã ổn định `AC-x.y`; mỗi file test ghi mã AC (hoặc MA, FR, D) ở đầu tên test; kiểm thử đồng thời cho mọi luồng chạm chỉ mục duy nhất: AC-1.4, AC-2.2, AC-2.7, AC-2.11, AC-2.14, AC-3.3, AC-3.4, AC-3.5, AC-4.1, AC-4.6, AC-4.7, AC-6.1, AC-6.3, MA-07 và phép trộn T135 (R-10; danh sách ở cuối ma trận phủ AC của `tasks.md`) | PASS | PASS |
 | Ràng buộc kỹ thuật bổ sung | Ngăn xếp cố định; xác thực demo giữ nguyên; quyền sở hữu đề xuất kiểm ở `offerService`; lỗi tiếng Việt, 500 thành `Lỗi máy chủ` ở route mới; không seed dữ liệu mới, `resetData` chỉ thêm bảng mới vào `truncate` | PASS | PASS |
 
 **Kết quả cổng**: PASS trước Phase 0 và PASS sau Phase 1. Sau `/speckit-analyze` ngày 2026-12-09: PASS theo
-constitution v1.0.1, kèm một ngoại lệ quy trình đã biện minh ở Complexity Tracking.
+constitution v1.0.1, kèm một ngoại lệ quy trình đã biện minh ở Complexity Tracking. Sau bước 23, 24 (2026-12-15):
+PASS theo constitution v1.0.3; hai điểm trái câu MUST tìm thấy khi converge (CR-03, CR-16) đã sửa ở Phase 15 (T143,
+T144); diễn giải Nguyên tắc III của CR-08 và việc T143, T144 hiện thực trước `/speckit-analyze` ghi ở Complexity
+Tracking. `/speckit-analyze` chạy lại ngày 2026-12-15: 0 CRITICAL.
 
 ## Project Structure
 
@@ -237,7 +240,8 @@ dùng lại hàm hoặc quy ước của chủ (`/speckit-analyze` C2, Human duy
 
 ## Luồng xử lý chính
 
-**F-W1 Hủy lịch kích hoạt đề xuất** (BR-01): luồng F-2 hiện có chạy nguyên vẹn đến `commit`, `release` ->
+**F-W1 Hủy lịch kích hoạt đề xuất** (BR-01): luồng F-2 hiện có chạy đến `commit`, `release` (từ T144, sau khi khóa lịch hẹn, giao dịch khóa thêm
+dòng slot bằng `select ... for update` trước khi đổi `slots.status`; Nguyên tắc V, CR-16) ->
 `appointmentService` gọi `offerEngine.handleSlotFreedAfterCommit({ slotId, reason: 'appointment_cancelled' })`
 (T041), hàm bọc `handleSlotFreed` trong khối bắt lỗi riêng và ghi log -> Engine mở giao dịch mới, `evaluateSlot`
 (R-05) -> response hủy trả như cũ.
@@ -334,6 +338,8 @@ F-2.
 | Vi phạm | Vì sao cần | Phương án đơn giản hơn bị loại vì |
 | --- | --- | --- |
 | Quy trình (constitution, mục "Quy trình phát triển và cổng chất lượng": thứ tự Spec-Kit, `/speckit-analyze` chạy trước `/speckit-implement`): CT-01 (T001 đến T003, T014 đến T023 của `tasks.md`) được hiện thực ở workshop Day 3 trước `/speckit-tasks` và `/speckit-analyze` | Workshop WB-3 yêu cầu hiện thực một coding task trong buổi học (D3-01) | Chờ đủ chuỗi Spec-Kit thì buổi học không có phần thực hành; bù lại, `/speckit-analyze` ngày 2026-12-09 đã đối chiếu bằng chứng của các task đó với commit `98b5acd`, `0dcef3a`, `43e81ba`, `99cdf4b` (khớp) |
+| Nguyên tắc III ("repository ... KHÔNG chứa luật nghiệp vụ"): `offerRepository`, `waitingListRepository` chứa vị từ SQL của BR-03 (a) đến (f), thứ tự BR-04, BR-05 b và điều kiện hai bước quét BR-09, BR-10 (CR-08 bước 23; `/speckit-analyze` chạy lại 2026-12-15, finding C1) | Chọn ứng viên và đổi trạng thái phải làm theo tập, dưới khóa dòng, trong cùng câu lệnh, để không có khoảng hở giữa đọc và ghi (Nguyên tắc V) | Đọc hết ứng viên rồi lọc trong service: phải đọc nhiều dòng hơn, giữ khóa lâu hơn và mở khoảng hở giữa đọc và ghi. Chủ của các luật vẫn là CMP-01, CMP-02, CMP-07; repository chỉ là điểm thực thi (dòng III của Constitution Check). Human duyệt diễn giải này ở bước 23 (2026-12-15) và chọn ghi ở đây thay vì sửa constitution (2026-12-15, sau `/speckit-analyze`) |
+| Quy trình: T143, T144 (Phase 15, do `/speckit-converge` thêm) được hiện thực trước khi chạy lại `/speckit-analyze` (finding C2) | Constitution không nói task do converge sinh ra có phải qua `/speckit-analyze` trước khi hiện thực hay không; hai task là CRITICAL, Human quyết định sửa ngay (2026-12-15) | Chạy `/speckit-analyze` trước rồi mới sửa: kéo dài thời gian tồn tại của hai điểm trái constitution; bù lại, `/speckit-analyze` chạy lại ngày 2026-12-15 ngay sau khi hiện thực: 0 CRITICAL, các finding tài liệu đã sửa |
 
 Bản sửa DF-01, DF-04 (500 -> 401 ở các endpoint dùng `demoAuth`, D3-27, D3-29) không còn là vi phạm sau khi Nguyên
 tắc I được làm rõ ở constitution v1.0.1 (`/speckit-analyze` C1).
@@ -369,7 +375,8 @@ lý do loại ở research R-02.
   Phase 14 (2026-12-15): T139 đạt (không vi phạm constitution); Human xác nhận T140 (quickstart K-0 đến K-7b) và T141
   (K-8, SC-007, SC-008) đạt. Sửa nốt P-1 cho kết nối đang được mượn (Human quyết định 2026-12-15; 276 test đạt).
   Bước 23 (code review, 2026-12-15): 19 issue (0 Critical, 1 Major, 18 Minor, `bai-nop/day3/04-code-review-report.md`);
-  Human duyệt sửa CR-01 (hai chỉ mục kiểm trùng giờ), CR-08, CR-09, còn lại TECH DEBT; 278 test đạt. Việc kế tiếp:
-  bước 24 (`/speckit-converge`, 2026-12-15): không có gap mới so với spec; hai gap `contradicts` trái câu MUST của
+  Human duyệt sửa CR-01 (hai chỉ mục kiểm trùng giờ), CR-08, CR-09, còn lại TECH DEBT; 278 test đạt.
+  Bước 24 (`/speckit-converge`, 2026-12-15): không có gap mới so với spec; hai gap `contradicts` trái câu MUST của
   constitution (CR-03, CR-16) thành Phase 15 Convergence T143, T144, Human quyết định sửa; đã sửa, 283 test đạt.
-  Việc kế tiếp: bước 25 (đóng gói tài liệu phát triển).
+  Bước 25 (2026-12-15): `/speckit-analyze` chạy lại sau Phase 15 (0 CRITICAL; HIGH C1 ghi ở Complexity Tracking; các
+  lệch tài liệu đã sửa); đóng gói ở `bai-nop/day3/01-development-package.md` và `bai-nop/day3/README.md`.

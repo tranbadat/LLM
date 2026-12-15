@@ -7,14 +7,16 @@
 **Nguồn**: đường dẫn `GET /api/my-offers` và nguyên tắc "chỉ thêm endpoint mới" là Human quyết định (D-07,
 D-24); `type` bắt buộc khi chấp nhận (D-26), kiểm tra lại trùng giờ khi chấp nhận (D-27), xử lý đề xuất khi
 gỡ mục chờ (D-29) và việc không có endpoint sửa mục chờ (D-30) cũng là Human quyết định. Các đường dẫn, thân yêu cầu, mã lỗi và thông báo còn lại là **AI đề xuất**, theo quy ước của 16
-endpoint hiện có (`context/boi-canh-chung/05-api.md` §1), chờ Human checkpoint.
+endpoint hiện có (`context/boi-canh-chung/05-api.md` §1); không có mã quyết định riêng, đã hiện thực và kiểm bằng
+test (`tasks.md`).
 
 ## 1. Phạm vi
 
 - 16 endpoint hiện có (`HT-API-01` đến `HT-API-16`) **giữ nguyên** request, response, mã lỗi và thông báo
   (Nguyên tắc I). Ngoại lệ đã được Human duyệt (D3-27, D3-29, Activity 2 của WB-3): header `X-Demo-User-Id` ngoài khoảng
   integer của PostgreSQL trả 401 `Tài khoản demo không hợp lệ` theo HT-BR-02 thay vì 500. Hai endpoint `POST /api/appointments/:id/cancel` và `PUT /api/slots/:id` chỉ đổi phần nội
-  bộ (gọi Offer Engine sau commit; nhánh mở lại chạy trong giao dịch), không đổi hợp đồng.
+  bộ (gọi Offer Engine sau commit; nhánh mở lại chạy trong giao dịch; hủy lịch khóa dòng slot bằng `select ... for update`
+  trước khi đổi `slots.status`, T144), không đổi hợp đồng.
 - Tính năng **thêm** 6 endpoint, tổng số endpoint sau tính năng là 22.
 
 | ID | Method | Đường dẫn | Ai gọi được | Mã thành công | File | Story / FR |
@@ -72,9 +74,9 @@ Offer Engine và sweeper không có endpoint (không có API kích hoạt thủ 
 | 409 | `Đề xuất đã hết hạn` | API-05, API-06 | AC-3.6 (API-05); MA-04 (API-06, D-44) |
 | 409 | `Khung giờ không còn khả dụng` | API-05, API-06 (D-34); API-05 khi slot đã bắt đầu (D-46) | AC-3.2, AC-3.3, AC-3.4, AC-4.9; FR-033 |
 | 409 | `Đã có lịch hẹn khác trùng giờ` | API-05 | AC-3.12 |
-| 400 | `Dữ liệu gửi lên không hợp lệ` (body JSON hỏng hoặc không đọc được) | API-01, API-03, API-05, API-06 | FR-025; T143 (CR-03) |
-| 413 | `Dữ liệu gửi lên quá lớn` | API-01, API-03, API-05, API-06 | FR-025; T143 (CR-03) |
-| 415 | `Định dạng dữ liệu không được hỗ trợ` (charset hoặc encoding lạ) | API-01, API-03, API-05, API-06 | FR-025; T143 (CR-03) |
+| 400 | `Dữ liệu gửi lên không hợp lệ` (body JSON hỏng hoặc không đọc được) | API-01 đến API-06 (API-02, API-04 chỉ khi request kèm body JSON) | FR-025; T143 (CR-03) |
+| 413 | `Dữ liệu gửi lên quá lớn` | API-01 đến API-06 (như trên) | FR-025; T143 (CR-03) |
+| 415 | `Định dạng dữ liệu không được hỗ trợ` (charset hoặc encoding lạ) | API-01 đến API-06 (như trên) | FR-025; T143 (CR-03) |
 | 500 | `Lỗi máy chủ` | mọi endpoint mới | FR-025 |
 
 Cột "Tiêu chí" ghi MA-04 cho lỗi không có AC riêng: MA-xx là điểm còn thiếu AC của

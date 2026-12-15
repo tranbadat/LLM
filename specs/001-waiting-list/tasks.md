@@ -5,7 +5,7 @@
 | Loại | Nội dung |
 | --- | --- |
 | **Human quyết định** | D-01 đến D-54 (Clarifications của `spec.md`, bảy phiên), trong đó D-24 chọn phương án B (`research.md` R-01). D-38 đến D-46 (phiên 2026-12-09) áp trực tiếp vào task: D-38, D-39 -> T033, T034, T071; D-40 -> T026; D-41 -> T007, T083, T093; D-42 -> T083, T091, T093; D-43 -> Phase 11; D-44 -> T018, T034, T077, T090, T098, T110, T111, T112. Quyết định WB-3: D3-01 (chỉ CT-01 ở workshop), D3-03, D3-04, D3-05, D3-06, D3-11, D3-12, D3-22, D3-27, D3-29. Thứ tự đợt và các Human checkpoint theo prompt bước 13 và hướng dẫn bước 18, 20, 21, 22; D-45 (ngưỡng và cách đo SC-001 đến SC-008) -> T083, T084, T132, T141; D-46 (chặn chấp nhận slot đã bắt đầu, FR-033) -> T067, T142; D-47 (savepoint cho từng ứng viên của Engine) và D-48 (biến cấu hình rỗng là giá trị sai) chốt ở T042; D-49 (`lock_timeout` 2 giây cho mỗi giao dịch của lượt quét, CX-01) -> T093; D-50 (lượt quét đầu tiên chạy ngay khi `startSweeper()` được gọi, CX-05) -> T090, T093, T094 (phiên 2026-12-10); D-51 (hai bước của lượt quét khóa slot trước bằng `for update skip locked` theo thứ tự mã slot, finding F1) -> T092, T093 (phiên 2026-12-10, checkpoint sau Phase 11); D-52 (bố cục thẻ đề xuất) và D-53 (nhãn tiếng Việt trên giao diện, CX-02) -> T119 đến T130 (phiên 2026-12-10, Human checkpoint T119); D-54 (cách đo và ngưỡng coverage, CX-04) -> T138 (phiên 2026-12-10, Human checkpoint T131); các quyết định sửa giao diện của Human checkpoint T131 (M1, M2, L1 đến L6, L13) -> T123 đến T129, ghi chú dưới T131 |
-| **AI đề xuất** (chờ `/speckit-analyze` và Human checkpoint) | Phân rã T001 đến T142, thứ tự, cờ [P]; chia phase theo story và cắt theo đợt; bố cục file test mới và `tests/helpers/offerFixtures.js` (`plan.md` chỉ nêu `tests/waitlist.test.js`); hàm `handleSlotFreedAfterCommit` gom khối bắt lỗi của R-03 (T041); vị trí hàm khóa dòng bệnh nhân, mục chờ (T039) và `hasActiveOverlap` (T066); tạo lịch hẹn trước `markAccepted` (T067, xem B-01); kiểm tra cấu hình ở bước đầu của `start()` (T013); kiểm biên lead time bằng 30 phút cộng trừ 10 giây (T029); cách giả lập lỗi Engine, khởi động lại và thời gian trong test (T047, T083, T090); thêm `public/js/main.js` vào phạm vi (T129); tên và giá trị các hằng số kiểm thử ở mục quy ước; cách helper đưa đề xuất về quá hạn, đổi trạng thái bằng SQL và `require` trễ Engine (T006); cột "Ai trả lời, khi nào" của bảng CX bên dưới (trừ CX-03) |
+| **AI đề xuất** (đã qua `/speckit-analyze` 2026-12-09, chạy lại 2026-12-15; Human rà ở các checkpoint T042, T082, T119, T131) | Phân rã T001 đến T142 (T143, T144 do `/speckit-converge` thêm ở Phase 15), thứ tự, cờ [P]; chia phase theo story và cắt theo đợt; bố cục file test mới và `tests/helpers/offerFixtures.js` (`plan.md` chỉ nêu `tests/waitlist.test.js`); hàm `handleSlotFreedAfterCommit` gom khối bắt lỗi của R-03 (T041); vị trí hàm khóa dòng bệnh nhân, mục chờ (T039) và `hasActiveOverlap` (T066); tạo lịch hẹn trước `markAccepted` (T067, xem B-01); kiểm tra cấu hình ở bước đầu của `start()` (T013); kiểm biên lead time bằng 30 phút cộng trừ 10 giây (T029); cách giả lập lỗi Engine, khởi động lại và thời gian trong test (T047, T083, T090); thêm `public/js/main.js` vào phạm vi (T129); tên và giá trị các hằng số kiểm thử ở mục quy ước; cách helper đưa đề xuất về quá hạn, đổi trạng thái bằng SQL và `require` trễ Engine (T006); cột "Ai trả lời, khi nào" của bảng CX bên dưới (trừ CX-03) |
 | **Cần xác nhận** | CX-01 giá trị `lock_timeout` của lượt quét (T093; đã giải quyết: Human D-49, 2026-12-10); CX-02 nhãn tiếng Việt của mức ưu tiên và trạng thái mục chờ trên giao diện (gộp vào T119; đã giải quyết: Human D-53, 2026-12-10); CX-03 thời điểm soạn ADR-008 (đã giải quyết: ADR-008 soạn ngày 2026-12-09 theo D-24); CX-04 cách đo và ngưỡng coverage khi chạy qua `tests/run-serial.js` (T138; đã giải quyết: Human D-54, 2026-12-10, Human checkpoint T131); CX-05 lượt quét đầu tiên chạy ngay khi khởi động hay sau một chu kỳ (T090, T094; đã giải quyết: Human D-50, 2026-12-10). Còn mở: không còn (CX-04 đóng ngày 2026-12-10 tại T131). Chi tiết ở bảng dưới; AI không tự quyết giá trị của CX nào |
 
 **Điểm Cần xác nhận** (Nguyên tắc VI; điểm thiết kế mức hiện thực, không phải quy tắc nghiệp vụ, nên `spec.md`,
@@ -125,6 +125,7 @@ Có task test cho từng AC, gồm test đồng thời.
 | Đợt 3 - bước 21: sweeper, API-04, `pendingOffer`, gỡ mục chờ, giao diện | CT-05, CT-06, CT-08, CT-07, CT-09 | 8, 9, 10, 11, 12 | T119 (trước giao diện), T131 |
 | Bước 22: kiểm thử bổ sung từ AC | CT-10 | 13 | - |
 | Sau bước 22 | - | 14 | - |
+| Bước 24: `/speckit-converge` | - | 15 | Human quyết định 2026-12-15 |
 
 ---
 
@@ -906,6 +907,7 @@ xử lý trong T004 trước Phase 2 (đã xử lý ngày 2026-12-09, cột Xử
 | T131 checkpoint | 8 đến 12 | 13 | Đợt 3 -> bước 22 |
 | 13 CT-10 | T131 | 14 | Bước 22 |
 | 14 Polish | 13 | Bước 23 (code review) | Sau bước 22 |
+| 15 Convergence | 14, bước 23 (CR-03, CR-16) | Bước 25 | Bước 24 |
 
 ### Phụ thuộc giữa các story
 
@@ -1032,6 +1034,7 @@ Sau T082, có thể chia: một người Phase 8 (sweeper), một người Phase
 | CT-09 | Giao diện tối thiểu | T119 đến T131, T141 |
 | CT-10 | Kiểm thử xuyên story | T132 đến T138 |
 | CT-02 đến CT-10 | Tuân thủ constitution, thử tay quickstart | T139 (CT-02 đến CT-10), T140 (CT-02 đến CT-08) |
+| Phase 15 (bước 24) | Sửa hai điểm trái constitution: lỗi body JSON của API-01 đến API-06 (CT-01, CT-04, CT-06, CT-07, CT-08), khóa slot khi hủy lịch (CT-03) | T143, T144 |
 
 ### Số lượng task
 
@@ -1048,13 +1051,15 @@ Sau T082, có thể chia: một người Phase 8 (sweeper), một người Phase
 | 9 API-04 | 6 | 6 |
 | 10 US-05 | 4 | 4 |
 | 11 US-06 | 14 | 14 |
-| 12 Giao diện (gồm T131) | 13 | 12 |
+| 12 Giao diện (gồm T131) | 13 | 13 |
 | 13 CT-10 | 7 | 7 |
-| 14 Polish | 3 | 0 |
-| **Tổng** | **142** | **138** |
+| 14 Polish | 3 | 3 |
+| 15 Convergence | 2 | 2 |
+| **Tổng** | **144** | **144** |
 
-Theo nhãn story: US1 12, US2 38, US3 18, US4 27, US5 5, US6 15; không nhãn 27 (Setup, Foundational, bốn Human
-checkpoint T042, T082, T119, T131, CT-10, Polish).
+Theo nhãn story: US1 12, US2 38, US3 18, US4 27, US5 5, US6 15; không nhãn 29 (Setup, Foundational, bốn Human
+checkpoint T042, T082, T119, T131, CT-10, Polish, và T143, T144 của Phase 15: hai task này ghi `CRITICAL` ở vị trí
+nhãn theo định dạng bắt buộc của `/speckit-converge`, `.claude/skills/speckit-converge/SKILL.md` bước 3).
 
 ---
 
@@ -1154,3 +1159,11 @@ trong `plan.md` nên theo mục Governance là CRITICAL. **Human quyết định
 
 - [X] T143 CRITICAL - Đổi lỗi phân tích body JSON (`entity.parse.failed`, `entity.too.large`, `charset.unsupported`) của API-01, API-03, API-05, API-06 sang thông báo tiếng Việt cố định, không lộ thông điệp kỹ thuật của body-parser, giữ nguyên hành vi của 16 endpoint hiện có, kèm test, theo Constitution "Ràng buộc kỹ thuật bổ sung - Thông báo lỗi" và FR-025 (contradicts; CR-03) Bằng chứng (2026-12-15): tài liệu trước (Nguyên tắc VII): `contracts/README.md` mục 2 và bảng mục 3 thêm 400 `Dữ liệu gửi lên không hợp lệ`, 413 `Dữ liệu gửi lên quá lớn`, 415 `Định dạng dữ liệu không được hỗ trợ` cho API-01, API-03, API-05, API-06. Test mới `tests/bodyParseErrors.test.js` (4 test): đỏ 3/4 trước khi sửa (API mới trả thông điệp của body-parser), test Nguyên tắc I xanh từ đầu; sửa bằng `src/middleware/bodyParseErrors.js` (đổi lỗi theo `error.type` của body-parser, chỉ cho đường dẫn `/api/waiting-list`, `/api/my-offers`, `/api/offers`), gắn ngay sau `express.json()` trong `server.js`; xanh 4/4. Đột biến bỏ điều kiện đường dẫn làm test Nguyên tắc I đỏ (bản gốc khôi phục, sha khớp)
 - [X] T144 CRITICAL - Khóa dòng slot (`select ... for update`) trước khi `cancelAppointment` đổi `slots.status` sang `available` trong `src/services/appointmentService.js`, giữ nguyên phản hồi và mã lỗi của API hủy lịch, kèm test, theo Constitution V (contradicts; CR-16) Bằng chứng (2026-12-15): test mới trong `tests/offerTriggers.test.js` "T144 Principle V cancelling locks the slot row with select ... for update before writing slots.status and keeps the HT-API-16 response": một giao dịch khác giữ khóa slot, test đọc câu lệnh đang chờ khóa trong `pg_stat_activity`; trước khi sửa là `update slots set status = $2 where id = $1` (đỏ), sau khi thêm `slotRepository.findForUpdate` trước hai lệnh cập nhật là `select id, status from slots where id = $1 for update` (xanh); phản hồi HT-API-16 giữ nguyên. Thứ tự khóa lịch hẹn -> slot như trước; không luồng nào khóa slot rồi chờ khóa một lịch hẹn đã có, nên không sinh chu trình khóa. Kiểm chứng Phase 15: `npm test` hai lần trên CSDL kiểm thử riêng mới: 283 test, 283 đạt, 0 lỗi, 0 bỏ qua; `npx eslint .` sạch
+
+Ghi chú sau Phase 15 (2026-12-15): `/speckit-analyze` chạy lại sau khi hiện thực T143, T144 (chỉ đọc): 0 CRITICAL,
+1 HIGH (C1: diễn giải Nguyên tắc III của CR-08 chưa có dòng Complexity Tracking), còn lại MEDIUM, LOW ở tài liệu.
+**Human quyết định ngày 2026-12-15**: ghi C1 vào `plan.md` Complexity Tracking (không sửa constitution), sửa mọi lệch
+tài liệu, giữ A1 (chữ "ngắn" của FR-025 lấy từ constitution). Việc T143, T144 hiện thực trước lần analyze này
+(C2) cũng ghi ở Complexity Tracking. Phạm vi thật của T143: middleware áp cho mọi đường dẫn `/api/waiting-list`,
+`/api/my-offers`, `/api/offers`, nên API-02, API-04 cũng trả thông báo tiếng Việt khi request GET kèm body JSON hỏng
+(thử trên máy chủ tạm ngày 2026-12-15); `contracts/README.md` mục 3 đã ghi theo phạm vi này.

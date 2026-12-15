@@ -5,8 +5,9 @@ tính năng nằm trên nhánh git `feature/waitlist` và các nhánh con tách 
 
 **Created**: 2026-11-25
 
-**Status**: Đã làm rõ (D-01 đến D-54) và đã qua `/speckit-analyze` (2026-12-09); CT-01 đã hiện thực ở workshop
-Day 3, phần còn lại theo `tasks.md`
+**Status**: Đã làm rõ (D-01 đến D-54); đã qua `/speckit-analyze` (2026-12-09, chạy lại 2026-12-15 sau Phase 15);
+đã hiện thực đủ T001 đến T144 của `tasks.md` (CT-01 ở workshop Day 3, CT-02 đến CT-10 ở Phần B), đã qua code
+review (bước 23) và `/speckit-converge` (bước 24, 2026-12-15)
 
 **Input**: User description: "Quản lý linh hoạt danh sách chờ (waiting list) cho MedBook. Hiện hệ thống không có cơ chế nào khi một khung giờ khám trống đột ngột; nhân viên phải gọi/nhắn từng bệnh nhân. Tính năng mới: khi một slot trở nên khả dụng (do hủy lịch hoặc nhân viên mở lại slot), hệ thống tự xác định bệnh nhân phù hợp nhất trong danh sách chờ theo mức ưu tiên y tế, thời gian chờ và sự phù hợp chuyên khoa/bác sĩ; gửi đề xuất cho bệnh nhân; bệnh nhân phản hồi trong X phút; nếu từ chối hoặc không phản hồi thì chuyển sang bệnh nhân kế tiếp; xử lý xung đột lịch; thông báo đầy đủ cho các bên (bệnh nhân, nhân viên). Vai trò: bệnh nhân (patient), nhân viên (staff). Cần ít nhất 3 user story chính + acceptance criteria Given-When-Then (happy path và edge case: danh sách chờ trống, tất cả từ chối, hết hạn, xung đột lịch, hai người cùng nhận). Giữ nguyên mọi hành vi hiện có của MedBook; tuân thủ constitution."
 
@@ -304,7 +305,7 @@ Quy ước dùng trong tiêu chí chấp nhận: "slot S" là một khung giờ 
 mạch) bắt đầu sau thời điểm xét hơn 30 phút theo giờ Asia/Ho_Chi_Minh, trừ khi tiêu chí nêu khác.
 Bệnh nhân An, Linh, Huy, Nhi, Nam; nhân viên Mai; bác sĩ Hùng và Tuấn (Tim mạch) là dữ liệu mẫu hiện có.
 Cách chia story, mức ưu tiên P1 đến P4 và MoSCoW là **AI đề xuất** (riêng US-06 là Could Have theo
-Human), chờ Human checkpoint.
+Human); không có mã quyết định riêng, đã dùng làm thứ tự hiện thực ở `tasks.md`.
 
 ### User Story 1 - Nhân viên đưa bệnh nhân vào danh sách chờ (Priority: P1)
 

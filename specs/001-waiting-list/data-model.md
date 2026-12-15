@@ -8,7 +8,8 @@
 D-27, D-28, D-29, D-30, D-31, D-33, D-34, D-35; phiên 2026-12-09: D-38, D-39 cho điều kiện (e) của BR-03 tính theo
 bệnh nhân và chỉ đếm `declined`, `expired`; D-40 cho mục chờ chỉ định bác sĩ không còn slot vẫn giữ `active`; D-46
 cho việc chặn chấp nhận slot đã bắt đầu; trạng thái mục chờ và đề xuất theo danh mục đã chốt). Tên cột, kiểu dữ liệu, chỉ mục và ràng buộc kiểm tra là
-**AI đề xuất**, chờ Human checkpoint. Mã `ENT-xx` là của tính năng mới; `HT-ENT-xx` là bảng hiện có.
+**AI đề xuất** (không có mã quyết định riêng; đã hiện thực ở `src/db/migrate.js`, Human rà diff ở checkpoint T042 của
+`tasks.md`); riêng hai chỉ mục kiểm trùng giờ là Human quyết định (CR-01, 2026-12-15). Mã `ENT-xx` là của tính năng mới; `HT-ENT-xx` là bảng hiện có.
 
 ## 1. Tổng quan thay đổi
 
@@ -17,7 +18,7 @@ cho việc chặn chấp nhận slot đã bắt đầu; trạng thái mục ch�
 | `waiting_list_entries` (ENT-01) | THÊM | Mục chờ |
 | `appointment_offers` (ENT-02) | THÊM | Đề xuất lịch hẹn, thực thể độc lập (D-24) |
 | `patients`, `users`, `specializations`, `doctors`, `slots`, `appointments` (HT-ENT-01 đến 06) | KHÔNG đổi cột, không đổi ràng buộc | `slots.status` giữ hai giá trị `available`, `booked` (D-18) |
-| `appointments` | Tùy chọn: thêm chỉ mục `appointments(patient_id)` | Không đổi hành vi; phục vụ kiểm tra trùng giờ (HT-GAP-15). AI đề xuất, có thể hoãn |
+| `appointments`, `slots` | THÊM chỉ mục: `appointments_active_patient_idx` trên `appointments(patient_id)` với điều kiện `status in ('booked', 'confirmed')`; `slots_date_idx` trên `slots(date)` | Không đổi hành vi; phục vụ kiểm tra trùng giờ (HT-GAP-15, D-31, FR-027). Human quyết định sửa ngay ở bước 23 (CR-01, 2026-12-15; `bai-nop/day3/04-code-review-report.md`) |
 
 Migration: bổ sung vào `src/db/migrate.js` bằng `create table if not exists` và
 `create [unique] index if not exists`, chạy lại nhiều lần không lỗi. `resetData()` của `src/db/seed.js`
