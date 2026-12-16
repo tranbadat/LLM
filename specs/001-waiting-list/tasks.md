@@ -621,7 +621,9 @@ AI đề xuất trong Phase 12 (ngoài các quyết định D-52, D-53); **Human
   `supersededReason` hợp lệ hiện "Đề xuất không còn hiệu lực".
 - Hẹn giờ: bắt đầu ngay sau khi vẽ khung người dùng (trước khi nạp dữ liệu, để lỗi nạp lần đầu vẫn được thử lại ở
   chu kỳ sau); hẹn giờ đếm ngược chạy suốt khi bệnh nhân đăng nhập, kể cả khi không có thẻ `pending`.
-- Câu chữ giao diện: mô tả khu "Khung giờ trống được giữ cho bạn trong thời hạn phản hồi. Tự cập nhật mỗi 30 giây.",
+- Câu chữ giao diện: mô tả khu "Khung giờ trống phù hợp với bạn, chưa được giữ chỗ: ai chấp nhận hoặc đặt trước thì
+  được. Tự cập nhật mỗi 30 giây." (sửa ngày 2026-12-16: câu cũ "được giữ cho bạn trong thời hạn phản hồi" trái BR
+  "đề xuất không giữ slot", D-18),
   "Thêm bệnh nhân chờ khung giờ trống và theo dõi đề xuất đang chờ phản hồi."; danh sách trống "Chưa có đề xuất nào.
   Khi có khung giờ trống phù hợp, đề xuất sẽ hiện ở đây.", "Không có mục chờ nào ở trạng thái đã chọn."; toast "Đã chấp
   nhận đề xuất, lịch hẹn đang chờ nhân viên xác nhận", "Đã từ chối đề xuất", "Đã thêm vào danh sách chờ", "Đã gỡ mục
